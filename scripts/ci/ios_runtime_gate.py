@@ -37,13 +37,22 @@ def create_fresh_device(inventory, selected):
     return {**selected, 'udid': identifier, 'state': 'Shutdown'}
 
 
+def _run_recovery_command(command):
+    """Keep optional diagnostics/cleanup bounded without cancelling the boot retry."""
+    try:
+        subprocess.run(command, stdout=sys.stderr, stderr=sys.stderr, timeout=30, check=False)
+    except (subprocess.TimeoutExpired, OSError) as error:
+        # Report secondary failures without replacing the original boot error.
+        print(f'simulator recovery command failed: {error}', file=sys.stderr)
+
+
 def _shutdown_delete(udid):
     """Best-effort cleanup of a stuck disposable simulator."""
     for command in (
         ['xcrun', 'simctl', 'shutdown', udid],
         ['xcrun', 'simctl', 'delete', udid],
     ):
-        subprocess.run(command, stdout=sys.stderr, stderr=sys.stderr, timeout=30, check=False)
+        _run_recovery_command(command)
 
 
 def boot_device(device, *, boot_timeout=30, ready_timeout=300):
@@ -59,16 +68,13 @@ def boot_device(device, *, boot_timeout=30, ready_timeout=300):
 def prepare_device(inventory, *, fresh=False, boot_attempts=2):
     """Select (optionally create) a simulator and boot with one infrastructure retry."""
     template = select_device(inventory)
-    last_error = None
     for attempt in range(1, boot_attempts + 1):
         device = create_fresh_device(inventory, template) if fresh else template
         try:
             return boot_device(device)
         except (subprocess.TimeoutExpired, subprocess.CalledProcessError) as error:
-            last_error = error
             print(f'simulator boot attempt {attempt}/{boot_attempts} failed: {error}', file=sys.stderr)
-            subprocess.run(['xcrun', 'simctl', 'list', 'devices', 'available'],
-                stdout=sys.stderr, stderr=sys.stderr, timeout=30, check=False)
+            _run_recovery_command(['xcrun', 'simctl', 'list', 'devices', 'available'])
             if fresh:
                 _shutdown_delete(device['udid'])
             if attempt >= boot_attempts:

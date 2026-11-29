@@ -1,9 +1,14 @@
 import argparse
 import os
+import sys
 from dataclasses import dataclass
-from urllib.parse import urlparse
+from pathlib import Path
 
 from dotenv import dotenv_values
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from app.services.openai_provider_policy import is_approved_openai_base_url
 
 
 @dataclass
@@ -263,15 +268,15 @@ def _run_checks(env: dict[str, str]) -> list[CheckResult]:
     elif openai_key:
         checks.append(CheckResult("OK", "OPENAI_API_KEY is configured."))
 
-    openai_host = (urlparse(openai_base_url).hostname or "").lower()
     if openai_key or protected_env:
-        if openai_host == "api.openai.com":
-            checks.append(CheckResult("OK", "OPENAI_BASE_URL host is on the approved inference allowlist."))
+        if is_approved_openai_base_url(openai_base_url):
+            checks.append(CheckResult("OK", "OPENAI_BASE_URL is on the approved HTTPS inference allowlist."))
         else:
             checks.append(
                 CheckResult(
                     "ERROR",
-                    f"OPENAI_BASE_URL host {openai_host!r} is not approved for final inference.",
+                    "OPENAI_BASE_URL must use an approved HTTPS inference host "
+                    "without URL credentials or a non-standard port.",
                 )
             )
 

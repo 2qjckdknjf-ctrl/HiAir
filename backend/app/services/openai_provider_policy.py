@@ -18,22 +18,40 @@ def normalize_openai_base_url(url: str) -> str:
 
 
 def openai_base_url_host(url: str) -> str:
-    parsed = urlparse(normalize_openai_base_url(url))
-    return (parsed.hostname or "").lower()
+    try:
+        parsed = urlparse(normalize_openai_base_url(url))
+        return (parsed.hostname or "").lower()
+    except ValueError:
+        return ""
 
 
 def is_approved_openai_base_url(url: str) -> bool:
-    host = openai_base_url_host(url)
-    if not host:
+    normalized = normalize_openai_base_url(url)
+    # urlparse removes some embedded control characters. Reject those rather
+    # than authorizing a different URL from the configured HTTP request.
+    if any(ord(character) < 32 or ord(character) == 127 for character in normalized):
         return False
-    return host in APPROVED_OPENAI_BASE_URL_HOSTS
+    try:
+        parsed = urlparse(normalized)
+        return (
+            parsed.scheme == "https"
+            and (parsed.hostname or "").lower() in APPROVED_OPENAI_BASE_URL_HOSTS
+            and parsed.port in (None, 443)
+            and parsed.username is None
+            and parsed.password is None
+        )
+    except ValueError:
+        # Malformed authorities and ports must fail closed, including at
+        # runtime where deterministic explanations remain available.
+        return False
 
 
 def assert_approved_openai_base_url(url: str) -> str:
     normalized = normalize_openai_base_url(url)
     if not is_approved_openai_base_url(normalized):
         raise ValueError(
-            "OPENAI_BASE_URL host is not on the approved inference allowlist "
+            "OPENAI_BASE_URL must use the approved HTTPS inference allowlist "
+            "without URL credentials or a non-standard port "
             f"(got host={openai_base_url_host(normalized)!r})"
         )
     return normalized

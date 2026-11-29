@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 
 import httpx
-
+import pytest
 from app.models.air import (
     ProfileType,
     RecommendationCard,
@@ -255,6 +255,47 @@ def test_unapproved_provider_blocks_llm(monkeypatch) -> None:
         freshness="live",
     )
     assert source == "template_fallback"
+    assert text
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://api.openai.com/v1/chat/completions",
+        "https://user:password@api.openai.com/v1/chat/completions",
+        "https://api.openai.com:8443/v1/chat/completions",
+        "https://api.openai.com:invalid/v1/chat/completions",
+        "https://[api.openai.com/v1/chat/completions",
+        "https://api.openai.com\n/v1/chat/completions",
+    ],
+)
+def test_unsafe_endpoint_falls_back_before_constructing_http_client(monkeypatch, url) -> None:
+    clients_created = []
+    events = []
+
+    def unexpected_client(*args, **kwargs):
+        clients_created.append((args, kwargs))
+        raise AssertionError("Unsafe inference endpoint must not create an HTTP client")
+
+    monkeypatch.setattr(ai_explanation_service, "settings", _llm_settings(openai_base_url=url))
+    monkeypatch.setattr(ai_explanation_service, "ensure_prompt_version", lambda **kwargs: None)
+    monkeypatch.setattr(ai_explanation_service, "save_explanation_event", lambda **kwargs: events.append(kwargs))
+    monkeypatch.setattr(ai_explanation_service, "_openai_rate_limit_allowed", lambda profile_id: True)
+    monkeypatch.setattr(ai_explanation_service.httpx, "Client", unexpected_client)
+
+    text, source = ai_explanation_service.generate_explanation(
+        build_profile(),
+        build_risk(),
+        RecommendationCard(headline="h", summary="s", actions=["a"]),
+        data_quality="complete",
+        freshness="live",
+    )
+
+    assert source == "template_fallback"
+    assert text
+    assert clients_created == []
+    assert len(events) == 1
+    assert events[0]["failure_reason"] == "unapproved_inference_provider"
 
 
 def test_prompt_excludes_location_and_raw_health() -> None:
