@@ -41,7 +41,14 @@ if [[ -n "${OPENAI_API_KEY:-}" ]]; then
   if "${PYTHON_BIN}" backend/scripts/seed_ai_live_probe.py; then
     "${PYTHON_BIN}" backend/scripts/check_ai_connection.py --require-live
   else
-    echo "[deploy] seed_ai_live_probe skipped (no profiles); live LLM already verified in smoke when key is set"
+    probe_status=$?
+    if [[ "${probe_status}" -eq 3 ]]; then
+      # Only the probe's explicit empty-profile result permits bootstrap.
+      echo "[deploy] no profiles; live LLM persistence not verified (bootstrap only)"
+    else
+      echo "[deploy] live LLM probe failed (exit ${probe_status}); deployment stopped" >&2
+      exit "${probe_status}"
+    fi
   fi
 fi
 

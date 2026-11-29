@@ -41,6 +41,10 @@ _FORBIDDEN_HEALTH_TOKENS = (
 )
 
 
+class ExplanationEventPersistenceError(RuntimeError):
+    """A strict release probe has no committed event receipt for its LLM response."""
+
+
 def _classify_llm_failure(exc: Exception) -> str:
     if isinstance(exc, httpx.TimeoutException):
         return "llm_timeout"
@@ -160,6 +164,7 @@ def generate_explanation(
     allow_llm: bool = True,
     data_quality: str | None = None,
     freshness: str | None = None,
+    require_event_persistence: bool = False,
 ) -> tuple[str, str]:
     lang = normalize_language(language)
     if not allow_llm:
@@ -287,8 +292,9 @@ def generate_explanation(
                 logger.exception("failed_to_save_ai_event")
             return fallback_text, "template_fallback"
         record_ai_explanation(used_fallback=False, guardrail_blocked=False)
+        event_id = None
         try:
-            save_explanation_event(
+            event_id = save_explanation_event(
                 profile_id=profile.profile_id,
                 risk_assessment_id=risk_assessment_id,
                 prompt_key=PROMPT_KEY,
@@ -301,7 +307,12 @@ def generate_explanation(
             )
         except Exception:
             logger.exception("failed_to_save_ai_event")
+        if require_event_persistence and (not isinstance(event_id, str) or not event_id.strip()):
+            raise ExplanationEventPersistenceError("Missing committed explanation event receipt")
         return content, "llm"
+    except ExplanationEventPersistenceError:
+        # Do not turn a failed persistence gate into a second fallback event.
+        raise
     except Exception as exc:
         logger.exception("llm_explanation_failed")
         fallback_text = _fallback_explanation(risk, recommendation, lang)
