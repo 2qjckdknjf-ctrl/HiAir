@@ -226,3 +226,345 @@ final class SupabaseAuthLogoutTransportTests: XCTestCase {
         XCTAssertNil(APIClient.getAuthState())
     }
 }
+
+// MARK: - Account-bound refresh regressions (all transport stays inside URLProtocol)
+
+private final class AuthRefreshRaceURLProtocol: URLProtocol, @unchecked Sendable {
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var onRequest: ((AuthRefreshRaceURLProtocol) -> Void)?
+
+    static func install(_ handler: ((AuthRefreshRaceURLProtocol) -> Void)?) {
+        lock.lock()
+        onRequest = handler
+        lock.unlock()
+    }
+
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        Self.lock.lock()
+        let handler = Self.onRequest
+        Self.lock.unlock()
+        handler?(self)
+    }
+
+    func complete(status: Int, body: Data = Data("{}".utf8)) {
+        let response = HTTPURLResponse(
+            url: request.url!, statusCode: status, httpVersion: "HTTP/1.1",
+            headerFields: ["Content-Type": "application/json"]
+        )!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: body)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+
+    override func stopLoading() {}
+}
+
+@MainActor
+private final class AuthRefreshRaceHarness {
+    let api: APIClient
+    let auth: SupabaseAuthService
+    let firstDeleteStarted = XCTestExpectation(description: "first delete reached transport")
+    let refreshStarted = XCTestExpectation(description: "refresh reached transport")
+    private(set) var deletes: [URLRequest] = []
+    private(set) var refreshes: [URLRequest] = []
+    private var pendingDelete: AuthRefreshRaceURLProtocol?
+    private var pendingRefresh: AuthRefreshRaceURLProtocol?
+    var holdRefresh = false
+
+    init() {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [AuthRefreshRaceURLProtocol.self]
+        let session = URLSession(configuration: configuration)
+        auth = SupabaseAuthService(
+            urlSession: session,
+            supabaseURL: URL(string: "https://auth.test.hiair.invalid")!,
+            anonKey: "test-anon-key"
+        )
+        api = APIClient(
+            baseURL: URL(string: "https://api.test.hiair.invalid")!,
+            session: session,
+            authService: auth
+        )
+        AuthRefreshRaceURLProtocol.install { [weak self] transport in
+            Task { @MainActor in self?.receive(transport) }
+        }
+    }
+
+    private func receive(_ transport: AuthRefreshRaceURLProtocol) {
+        if transport.request.url?.path == "/api/v1/health/data" {
+            deletes.append(transport.request)
+            if deletes.count == 1 {
+                pendingDelete = transport
+                firstDeleteStarted.fulfill()
+            } else {
+                transport.complete(status: 204)
+            }
+        } else if transport.request.url?.path == "/auth/v1/token" {
+            refreshes.append(transport.request)
+            pendingRefresh = transport
+            refreshStarted.fulfill()
+            if !holdRefresh { finishRefresh() }
+        } else {
+            XCTFail("Unexpected test transport path")
+            transport.complete(status: 500)
+        }
+    }
+
+    func rejectFirstDelete() {
+        let transport = pendingDelete
+        pendingDelete = nil
+        transport?.complete(status: 401)
+    }
+
+    func finishRefresh(status: Int = 200, userId: String = "user-a") {
+        let payload: [String: Any] = [
+            "user": ["id": userId, "email": "a@example.com"],
+            "access_token": "refreshed-a", "refresh_token": "rotated-refresh-a",
+        ]
+        let body = try! JSONSerialization.data(withJSONObject: payload)
+        let transport = pendingRefresh
+        pendingRefresh = nil
+        transport?.complete(status: status, body: body)
+    }
+
+    func tearDown() {
+        AuthRefreshRaceURLProtocol.install(nil)
+        APIClient.setAuthState(nil)
+        APIClient.setAuthInvalidatedHandler(nil)
+    }
+}
+
+final class APIClientAuthRefreshIsolationTests: XCTestCase {
+    private let accountA = APIClient.AuthState(userId: "user-a", accessToken: "bearer-a", refreshToken: "refresh-a")
+    private let accountB = APIClient.AuthState(userId: "user-b", accessToken: "bearer-b", refreshToken: "refresh-b")
+
+    @MainActor
+    private func assertDelayedUnauthorizedCannotChangeSession(_ replacement: APIClient.AuthState, relogin: Bool = false) async {
+        let harness = AuthRefreshRaceHarness()
+        defer { harness.tearDown() }
+        APIClient.setAuthState(accountA)
+        var invalidations = 0
+        APIClient.setAuthInvalidatedHandler { _ in invalidations += 1 }
+        let deletion = Task {
+            try await harness.api.deleteHealthData(userId: accountA.userId, accessToken: accountA.accessToken)
+        }
+        await fulfillment(of: [harness.firstDeleteStarted], timeout: 2)
+        if relogin { APIClient.setAuthState(nil) }
+        APIClient.setAuthState(replacement)
+        harness.rejectFirstDelete()
+        do {
+            try await deletion.value
+            XCTFail("The old request must keep its original 401")
+        } catch {}
+        XCTAssertEqual(harness.deletes.count, 1)
+        XCTAssertEqual(harness.deletes.first?.value(forHTTPHeaderField: "Authorization"), "Bearer bearer-a")
+        XCTAssertTrue(harness.refreshes.isEmpty, "An old request must not refresh the replacement session")
+        XCTAssertEqual(APIClient.getAuthState(), replacement)
+        XCTAssertEqual(invalidations, 0)
+    }
+
+    @MainActor
+    func testDelayedDelete401CannotRetryUsingAccountB() async {
+        await assertDelayedUnauthorizedCannotChangeSession(accountB)
+    }
+
+    @MainActor
+    func testDelayedDelete401CannotInvalidateAccountBWithoutRefreshToken() async {
+        await assertDelayedUnauthorizedCannotChangeSession(
+            APIClient.AuthState(userId: "user-b", accessToken: "bearer-b", refreshToken: "")
+        )
+    }
+
+    @MainActor
+    func testDelayedDelete401CannotCrossLogoutAndLoginOfSameAccount() async {
+        // Reusing the exact same token values still represents a new session lifetime.
+        await assertDelayedUnauthorizedCannotChangeSession(accountA, relogin: true)
+    }
+
+    @MainActor
+    func testRefreshResponseFromAIsDiscardedAfterBLogin() async throws {
+        let harness = AuthRefreshRaceHarness()
+        defer { harness.tearDown() }
+        harness.holdRefresh = true
+        APIClient.setAuthState(accountA)
+        var sessionPosts = 0
+        let observer = NotificationCenter.default.addObserver(
+            forName: SupabaseAuthService.sessionDidChange, object: nil, queue: nil
+        ) { _ in sessionPosts += 1 }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        let refresh = Task { try await harness.auth.refreshSession() }
+        await fulfillment(of: [harness.refreshStarted], timeout: 2)
+        APIClient.setAuthState(accountB)
+        harness.finishRefresh()
+        let result = try await refresh.value
+        XCTAssertNil(result)
+        XCTAssertEqual(sessionPosts, 0)
+        XCTAssertEqual(APIClient.getAuthState(), accountB)
+    }
+
+    @MainActor
+    func testRefreshResponseCannotCrossSameAccountRelogin() async throws {
+        let harness = AuthRefreshRaceHarness()
+        defer { harness.tearDown() }
+        harness.holdRefresh = true
+        APIClient.setAuthState(accountA)
+        let refresh = Task { try await harness.auth.refreshSession() }
+        await fulfillment(of: [harness.refreshStarted], timeout: 2)
+        APIClient.setAuthState(nil)
+        APIClient.setAuthState(accountA)
+        harness.finishRefresh()
+        let result = try await refresh.value
+        XCTAssertNil(result)
+        XCTAssertEqual(APIClient.getAuthState(), accountA)
+    }
+
+    @MainActor
+    func testLegitimateRefreshRetriesDeleteWithRefreshedOwnersToken() async throws {
+        let harness = AuthRefreshRaceHarness()
+        defer { harness.tearDown() }
+        APIClient.setAuthState(accountA)
+        let originalSnapshot = APIClient.getAuthSnapshot()
+        var sessionPosts = 0
+        let observer = NotificationCenter.default.addObserver(
+            forName: SupabaseAuthService.sessionDidChange, object: nil, queue: nil
+        ) { _ in sessionPosts += 1 }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        let deletion = Task {
+            try await harness.api.deleteHealthData(userId: accountA.userId, accessToken: accountA.accessToken)
+        }
+        await fulfillment(of: [harness.firstDeleteStarted], timeout: 2)
+        harness.rejectFirstDelete()
+        try await deletion.value
+        XCTAssertEqual(harness.refreshes.count, 1)
+        XCTAssertEqual(harness.deletes.map { $0.value(forHTTPHeaderField: "Authorization") }, ["Bearer bearer-a", "Bearer refreshed-a"])
+        XCTAssertEqual(APIClient.getAuthState()?.userId, accountA.userId)
+        XCTAssertEqual(APIClient.getAuthState()?.accessToken, "refreshed-a")
+        XCTAssertEqual(APIClient.getAuthState()?.refreshToken, "rotated-refresh-a")
+        XCTAssertEqual(APIClient.getAuthSnapshot().generation, originalSnapshot.generation)
+        XCTAssertEqual(sessionPosts, 1)
+    }
+
+    @MainActor
+    func testDeleteRefreshInFlightCannotInstallOrRetryAfterBLogin() async {
+        let harness = AuthRefreshRaceHarness()
+        defer { harness.tearDown() }
+        harness.holdRefresh = true
+        APIClient.setAuthState(accountA)
+        var invalidations = 0
+        APIClient.setAuthInvalidatedHandler { _ in invalidations += 1 }
+        let deletion = Task {
+            try await harness.api.deleteHealthData(userId: accountA.userId, accessToken: accountA.accessToken)
+        }
+        await fulfillment(of: [harness.firstDeleteStarted], timeout: 2)
+        harness.rejectFirstDelete()
+        await fulfillment(of: [harness.refreshStarted], timeout: 2)
+        APIClient.setAuthState(accountB)
+        harness.finishRefresh()
+        do {
+            try await deletion.value
+            XCTFail("The old deletion must not be retried")
+        } catch {}
+        XCTAssertEqual(harness.deletes.count, 1)
+        XCTAssertEqual(APIClient.getAuthState(), accountB)
+        XCTAssertEqual(invalidations, 0)
+    }
+}
+
+extension APIClientAuthRefreshIsolationTests {
+    @MainActor
+    func testRefreshResponseWithForeignOwnerIsRejected() async throws {
+        let harness = AuthRefreshRaceHarness()
+        defer { harness.tearDown() }
+        harness.holdRefresh = true
+        APIClient.setAuthState(accountA)
+        var sessionPosts = 0
+        let observer = NotificationCenter.default.addObserver(
+            forName: SupabaseAuthService.sessionDidChange, object: nil, queue: nil
+        ) { _ in sessionPosts += 1 }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        let refresh = Task { try await harness.auth.refreshSession() }
+        await fulfillment(of: [harness.refreshStarted], timeout: 2)
+        harness.finishRefresh(userId: accountB.userId)
+        let result = try await refresh.value
+        XCTAssertNil(result)
+        XCTAssertEqual(APIClient.getAuthState(), accountA)
+        XCTAssertEqual(sessionPosts, 0)
+    }
+
+    @MainActor
+    func testOwnedUnauthorizedWithoutRefreshTokenStillInvalidatesItsSession() async {
+        let harness = AuthRefreshRaceHarness()
+        defer { harness.tearDown() }
+        let state = APIClient.AuthState(userId: "user-a", accessToken: "bearer-a", refreshToken: "")
+        APIClient.setAuthState(state)
+        var invalidatedSnapshots: [APIClient.AuthSnapshot] = []
+        APIClient.setAuthInvalidatedHandler { invalidatedSnapshots.append($0) }
+        let deletion = Task {
+            try await harness.api.deleteHealthData(userId: state.userId, accessToken: state.accessToken)
+        }
+        await fulfillment(of: [harness.firstDeleteStarted], timeout: 2)
+        harness.rejectFirstDelete()
+        do {
+            try await deletion.value
+            XCTFail("The owned request must keep its 401")
+        } catch {}
+        XCTAssertNil(APIClient.getAuthState())
+        XCTAssertEqual(invalidatedSnapshots.count, 1)
+        XCTAssertEqual(invalidatedSnapshots.first, APIClient.getAuthSnapshot())
+        XCTAssertEqual(harness.deletes.count, 1)
+        XCTAssertTrue(harness.refreshes.isEmpty)
+    }
+}
+
+extension APIClientAuthRefreshIsolationTests {
+    @MainActor
+    func testCallerWithEarlierBearerCanRetryAfterSameSessionAlreadyRotated() async throws {
+        let harness = AuthRefreshRaceHarness()
+        defer { harness.tearDown() }
+        APIClient.setAuthState(accountA)
+        let refreshed = SupabaseAuthSession(
+            userId: accountA.userId, email: "a@example.com",
+            accessToken: "refreshed-a", refreshToken: "rotated-a"
+        )
+        _ = try XCTUnwrap(APIClient.installRefreshedSession(refreshed, ifCurrent: APIClient.getAuthSnapshot()))
+        // Settings may still hold A1 when the global session already holds A2.
+        let deletion = Task {
+            try await harness.api.deleteHealthData(userId: accountA.userId, accessToken: accountA.accessToken)
+        }
+        await fulfillment(of: [harness.firstDeleteStarted], timeout: 2)
+        harness.rejectFirstDelete()
+        try await deletion.value
+        XCTAssertTrue(harness.refreshes.isEmpty, "A newer token from this login is already available")
+        XCTAssertEqual(harness.deletes.map { $0.value(forHTTPHeaderField: "Authorization") }, ["Bearer bearer-a", "Bearer refreshed-a"])
+        XCTAssertEqual(APIClient.getAuthState()?.accessToken, "refreshed-a")
+    }
+
+    @MainActor
+    func testEarlierBearersAreNotEligibleAfterAnotherAccountLogsIn() async throws {
+        let harness = AuthRefreshRaceHarness()
+        defer { harness.tearDown() }
+        APIClient.setAuthState(accountA)
+        let refreshed = SupabaseAuthSession(
+            userId: accountA.userId, email: "a@example.com",
+            accessToken: "refreshed-a", refreshToken: "rotated-a"
+        )
+        _ = try XCTUnwrap(APIClient.installRefreshedSession(refreshed, ifCurrent: APIClient.getAuthSnapshot()))
+        APIClient.setAuthState(nil)
+        APIClient.setAuthState(accountB)
+        let deletion = Task {
+            try await harness.api.deleteHealthData(userId: accountA.userId, accessToken: accountA.accessToken)
+        }
+        await fulfillment(of: [harness.firstDeleteStarted], timeout: 2)
+        harness.rejectFirstDelete()
+        do {
+            try await deletion.value
+            XCTFail("A previous login's bearer must never authorize a retry")
+        } catch {}
+        XCTAssertTrue(harness.refreshes.isEmpty)
+        XCTAssertEqual(harness.deletes.count, 1)
+        XCTAssertEqual(APIClient.getAuthState(), accountB)
+    }
+}
