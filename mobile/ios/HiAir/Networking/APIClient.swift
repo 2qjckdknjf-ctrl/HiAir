@@ -73,8 +73,10 @@ final class SupabaseAuthService: AuthRemoteSessionRevoking {
     static let shared = SupabaseAuthService()
     static let sessionDidChange = Notification.Name("hiair.supabase.session.did.change")
     static let sessionOAuthFailed = Notification.Name("hiair.supabase.session.oauth.failed")
+    static let authSnapshotKey = "authSnapshot"
 
     private let urlSession: URLSession
+    private let notificationCenter: NotificationCenter
     private let supabaseURL: URL?
     private let anonKey: String
     private let redirectURI: String
@@ -189,9 +191,11 @@ final class SupabaseAuthService: AuthRemoteSessionRevoking {
         oauthWebSession: OAuthWebSessionStarting? = nil,
         appleSignIn: AppleSignInStarting? = nil,
         appleCredentialState: AppleIDCredentialStateChecking? = nil,
-        appleUserIdentifiers: AppleUserIdentifierStoring? = nil
+        appleUserIdentifiers: AppleUserIdentifierStoring? = nil,
+        notificationCenter: NotificationCenter = .default
     ) {
         self.urlSession = urlSession
+        self.notificationCenter = notificationCenter
         self.supabaseURL = supabaseURL
         self.anonKey = anonKey
         self.redirectURI = redirectURI
@@ -202,19 +206,23 @@ final class SupabaseAuthService: AuthRemoteSessionRevoking {
     }
 
     func restoreSessionIfNeeded() async throws -> SupabaseAuthSession? {
-        if await shouldInvalidateAppleSession() {
-            clearAppleLinkedSession()
+        let snapshot = APIClient.getAuthSnapshot()
+        let invalidated = await shouldInvalidateAppleSession()
+        guard APIClient.isCurrentAuthSnapshot(snapshot) else { return nil }
+        if invalidated {
+            clearAppleLinkedSession(ifCurrent: snapshot)
             return nil
         }
-        guard let state = APIClient.getAuthState(), !state.refreshToken.isEmpty else {
+        guard let state = snapshot.state, !state.refreshToken.isEmpty else {
             return nil
         }
-        return try await refreshSession()
+        return try await refreshSession(expectedSnapshot: snapshot)
     }
 
     func enforceAppleCredentialStateIfNeeded() async {
+        let snapshot = APIClient.getAuthSnapshot()
         if await shouldInvalidateAppleSession() {
-            clearAppleLinkedSession()
+            clearAppleLinkedSession(ifCurrent: snapshot)
         }
     }
 
@@ -281,8 +289,10 @@ final class SupabaseAuthService: AuthRemoteSessionRevoking {
         return session
     }
 
-    func refreshSession() async throws -> SupabaseAuthSession? {
-        guard let state = APIClient.getAuthState(), !state.refreshToken.isEmpty else {
+    func refreshSession(expectedSnapshot: APIClient.AuthSnapshot? = nil) async throws -> SupabaseAuthSession? {
+        let snapshot = expectedSnapshot ?? APIClient.getAuthSnapshot()
+        guard APIClient.isCurrentAuthSnapshot(snapshot),
+              let state = snapshot.state, !state.refreshToken.isEmpty else {
             return nil
         }
         let payload = ["refresh_token": state.refreshToken]
@@ -293,8 +303,17 @@ final class SupabaseAuthService: AuthRemoteSessionRevoking {
             body: payload
         )
         let session = try parseSession(from: data, fallbackEmail: "")
-        notifySessionChanged(session)
-        return session
+        // A late refresh cannot publish credentials into a different login, even
+        // when the same account signed out and signed back in with the same tokens.
+        guard let refreshedSnapshot = APIClient.installRefreshedSession(session, ifCurrent: snapshot) else {
+            return nil
+        }
+        let installed = SupabaseAuthSession(
+            userId: session.userId, email: session.email, accessToken: session.accessToken,
+            refreshToken: refreshedSnapshot.state?.refreshToken ?? session.refreshToken
+        )
+        notifySessionChanged(installed, expectedSnapshot: refreshedSnapshot)
+        return installed
     }
 
     /// Best-effort remote revoke using a captured bearer.
@@ -490,7 +509,7 @@ final class SupabaseAuthService: AuthRemoteSessionRevoking {
     }
 
     private func notifyOAuthFailed(_ message: String) {
-        NotificationCenter.default.post(name: Self.sessionOAuthFailed, object: message)
+        notificationCenter.post(name: Self.sessionOAuthFailed, object: message)
     }
 
     private func shouldInvalidateAppleSession() async -> Bool {
@@ -503,10 +522,13 @@ final class SupabaseAuthService: AuthRemoteSessionRevoking {
         return state == .revoked || state == .transferred
     }
 
-    private func clearAppleLinkedSession() {
+    private func clearAppleLinkedSession(ifCurrent snapshot: APIClient.AuthSnapshot) {
+        guard let clearedSnapshot = APIClient.clearAuthState(ifCurrent: snapshot) else { return }
         appleUserIdentifiers.clear()
-        APIClient.setAuthState(nil)
-        NotificationCenter.default.post(name: Self.sessionDidChange, object: nil)
+        notificationCenter.post(
+            name: Self.sessionDidChange, object: nil,
+            userInfo: [Self.authSnapshotKey: clearedSnapshot]
+        )
     }
 
     private func request(
@@ -655,30 +677,46 @@ final class SupabaseAuthService: AuthRemoteSessionRevoking {
         notifySessionChanged(session)
     }
 
-    private func notifySessionChanged(_ session: SupabaseAuthSession) {
-        NotificationCenter.default.post(name: Self.sessionDidChange, object: session)
+    private func notifySessionChanged(_ session: SupabaseAuthSession, expectedSnapshot: APIClient.AuthSnapshot? = nil) {
+        let snapshot = expectedSnapshot ?? APIClient.getAuthSnapshot()
+        guard APIClient.isCurrentAuthSnapshot(snapshot) else { return }
+        notificationCenter.post(
+            name: Self.sessionDidChange, object: session,
+            userInfo: [Self.authSnapshotKey: snapshot]
+        )
     }
 }
 
 final class APIClient {
-    struct AuthState {
+    struct AuthState: Equatable, Sendable {
         let userId: String
         let accessToken: String
         let refreshToken: String
     }
 
+    struct AuthSnapshot: Equatable, Sendable {
+        let state: AuthState?
+        let generation: UInt64
+    }
+
     private static let authStateLock = NSLock()
     private static var authState: AuthState?
-    private static var authInvalidatedHandler: (() -> Void)?
+    private static var authGeneration: UInt64 = 0
+    // Callers can retain an earlier bearer after rotation. Only fingerprints
+    // observed within this login may authorize a retry with its newer token.
+    private static var sessionAccessTokenFingerprints = Set<Data>()
+    private static var authInvalidatedHandler: ((AuthSnapshot) -> Void)?
 
     private let baseURL: URL
     private let session: URLSession
+    private let authService: SupabaseAuthService?
     /// Test seam: when set, `listProfiles` throws before networking (TF164 `invalid_url` reproduction).
     var testForceListProfilesError: Error?
 
-    init(baseURL: URL, session: URLSession = .shared) {
+    init(baseURL: URL, session: URLSession = .shared, authService: SupabaseAuthService? = nil) {
         self.baseURL = baseURL
         self.session = session
+        self.authService = authService
     }
 
     static func configuredURLSession() -> URLSession {
@@ -708,27 +746,97 @@ final class APIClient {
     static func setAuthState(_ state: AuthState?) {
         authStateLock.lock()
         defer { authStateLock.unlock() }
+        if authState != state {
+            authGeneration &+= 1
+            sessionAccessTokenFingerprints.removeAll()
+            if let state, !state.accessToken.isEmpty {
+                sessionAccessTokenFingerprints.insert(accessTokenFingerprint(state.accessToken))
+            }
+        }
         authState = state
     }
 
-    static func setAuthInvalidatedHandler(_ handler: (() -> Void)?) {
+    static func setAuthInvalidatedHandler(_ handler: ((AuthSnapshot) -> Void)?) {
         authStateLock.lock()
         defer { authStateLock.unlock() }
         authInvalidatedHandler = handler
     }
 
     static func getAuthState() -> AuthState? {
-        authStateLock.lock()
-        defer { authStateLock.unlock() }
-        return authState
+        getAuthSnapshot().state
     }
 
-    private static func clearAuthStateAndNotify() {
+    static func getAuthSnapshot() -> AuthSnapshot {
         authStateLock.lock()
+        defer { authStateLock.unlock() }
+        return AuthSnapshot(state: authState, generation: authGeneration)
+    }
+
+    static func isCurrentAuthSnapshot(_ snapshot: AuthSnapshot) -> Bool {
+        getAuthSnapshot() == snapshot
+    }
+
+    private static func accessTokenFingerprint(_ token: String) -> Data {
+        Data(SHA256.hash(data: Data(token.utf8)))
+    }
+
+    private static func authSnapshot(for request: URLRequest) -> AuthSnapshot? {
+        guard let bearer = request.value(forHTTPHeaderField: "Authorization"),
+              bearer.hasPrefix("Bearer ") else { return nil }
+        let fingerprint = accessTokenFingerprint(String(bearer.dropFirst(7)))
+        authStateLock.lock()
+        defer { authStateLock.unlock() }
+        guard authState != nil, sessionAccessTokenFingerprints.contains(fingerprint) else { return nil }
+        return AuthSnapshot(state: authState, generation: authGeneration)
+    }
+
+    private static func currentAuthSnapshot(inSession snapshot: AuthSnapshot) -> AuthSnapshot? {
+        let current = getAuthSnapshot()
+        guard current.generation == snapshot.generation,
+              let owner = snapshot.state?.userId, !owner.isEmpty,
+              current.state?.userId == owner else { return nil }
+        return current
+    }
+
+    static func installRefreshedSession(_ session: SupabaseAuthSession, ifCurrent snapshot: AuthSnapshot) -> AuthSnapshot? {
+        authStateLock.lock()
+        defer { authStateLock.unlock() }
+        guard authGeneration == snapshot.generation, authState == snapshot.state,
+              let previous = snapshot.state, session.userId == previous.userId,
+              !session.accessToken.isEmpty else { return nil }
+        authState = AuthState(
+            userId: session.userId, accessToken: session.accessToken,
+            refreshToken: session.refreshToken.isEmpty ? previous.refreshToken : session.refreshToken
+        )
+        sessionAccessTokenFingerprints.insert(accessTokenFingerprint(session.accessToken))
+        // Rotation belongs to the same login; another request may reuse these tokens.
+        return AuthSnapshot(state: authState, generation: authGeneration)
+    }
+
+    static func clearAuthState(ifCurrent snapshot: AuthSnapshot) -> AuthSnapshot? {
+        authStateLock.lock()
+        defer { authStateLock.unlock() }
+        guard authGeneration == snapshot.generation, authState == snapshot.state else { return nil }
         authState = nil
+        authGeneration &+= 1
+        sessionAccessTokenFingerprints.removeAll()
+        return AuthSnapshot(state: nil, generation: authGeneration)
+    }
+
+    private static func clearAuthStateAndNotify(ifCurrent snapshot: AuthSnapshot) {
+        authStateLock.lock()
+        guard authGeneration == snapshot.generation, authState == snapshot.state else {
+            authStateLock.unlock()
+            return
+        }
+        authState = nil
+        authGeneration &+= 1
+        sessionAccessTokenFingerprints.removeAll()
+        let invalidatedSnapshot = AuthSnapshot(state: nil, generation: authGeneration)
         let handler = authInvalidatedHandler
         authStateLock.unlock()
-        handler?()
+        // Handlers can re-enter APIClient; never invoke them under the lock.
+        handler?(invalidatedSnapshot)
     }
 
     private static func resolveBaseURL() -> URL {
@@ -798,39 +906,47 @@ final class APIClient {
     }
 
     private func sendRequestWithAutoRefresh(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        let requestSnapshot = Self.authSnapshot(for: request)
         let (data, httpResponse) = try await sendRequest(request)
-        guard httpResponse.statusCode == 401 else {
+        guard httpResponse.statusCode == 401, let snapshot = requestSnapshot,
+              let current = Self.currentAuthSnapshot(inSession: snapshot) else {
             return (data, httpResponse)
         }
-        let refreshed = try await refreshAccessToken()
-        guard refreshed else {
-            Self.clearAuthStateAndNotify()
+        // Another request may already have rotated this login's credentials.
+        let refreshed: AuthSnapshot?
+        if let token = current.state?.accessToken,
+           request.value(forHTTPHeaderField: "Authorization") != "Bearer \(token)" {
+            refreshed = current
+        } else {
+            refreshed = try await refreshAccessToken(expectedSnapshot: current)
+        }
+        guard let refreshed,
+              let retry = Self.currentAuthSnapshot(inSession: refreshed),
+              let retryState = retry.state, !retryState.accessToken.isEmpty else {
+            Self.clearAuthStateAndNotify(ifCurrent: snapshot)
             return (data, httpResponse)
         }
         var retriedRequest = request
-        if let state = Self.getAuthState(), !state.accessToken.isEmpty {
-            retriedRequest.setValue("Bearer \(state.accessToken)", forHTTPHeaderField: "Authorization")
-        }
+        retriedRequest.setValue("Bearer \(retryState.accessToken)", forHTTPHeaderField: "Authorization")
         return try await sendRequest(retriedRequest)
     }
 
-    private func refreshAccessToken() async throws -> Bool {
-        guard let state = Self.getAuthState(),
+    @MainActor
+    private func refreshAccessToken(expectedSnapshot snapshot: AuthSnapshot) async throws -> AuthSnapshot? {
+        guard let currentBeforeRefresh = Self.currentAuthSnapshot(inSession: snapshot) else { return nil }
+        // Rotation can finish while this request hops to the main actor.
+        if currentBeforeRefresh.state != snapshot.state { return currentBeforeRefresh }
+        guard let state = snapshot.state,
               !state.refreshToken.isEmpty
         else {
-            return false
+            return nil
         }
-        guard let refreshed = try await SupabaseAuthService.shared.refreshSession() else {
-            Self.clearAuthStateAndNotify()
-            return false
+        let refreshed = try await (authService ?? SupabaseAuthService.shared).refreshSession(expectedSnapshot: snapshot)
+        guard let current = Self.currentAuthSnapshot(inSession: snapshot) else { return nil }
+        if refreshed != nil || current.state != snapshot.state {
+            return current
         }
-        let nextState = AuthState(
-            userId: refreshed.userId,
-            accessToken: refreshed.accessToken,
-            refreshToken: refreshed.refreshToken.isEmpty ? state.refreshToken : refreshed.refreshToken
-        )
-        Self.setAuthState(nextState)
-        return true
+        return nil
     }
 
     func signup(email: String, password: String) async throws -> AuthResponse {

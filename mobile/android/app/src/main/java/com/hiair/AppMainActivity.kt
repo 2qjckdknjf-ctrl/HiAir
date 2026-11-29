@@ -75,6 +75,7 @@ class AppMainActivity : AppCompatActivity(), WearableHealthHost, LocationBootstr
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.hiair.analytics.ProductAnalytics.bind(this)
         sessionStore = SessionStore(this)
         onboardingStore = OnboardingStore(this)
         rootShell.symptomLogViewModel.attachFavoritesStore(SymptomFavoritesStore(this))
@@ -102,6 +103,10 @@ class AppMainActivity : AppCompatActivity(), WearableHealthHost, LocationBootstr
             )
         }
         ApiClient.configureAuth(
+            identityProvider = {
+                val state = rootShell.settingsViewModel.state
+                ApiClient.AuthState(state.userId, state.accessToken, state.refreshToken)
+            },
             provider = {
                 val state = rootShell.settingsViewModel.state
                 if (state.userId.isBlank() || state.accessToken.isBlank() || state.refreshToken.isBlank()) {

@@ -85,6 +85,11 @@ final class HealthKitService: ObservableObject {
     @Published private(set) var pendingCleanupUserId: String = ""
     @Published private(set) var pendingCleanupKind: WearableRemoteCleanupKind?
 
+    private var pendingCleanups: [String: WearableRemoteCleanupKind] = [:]
+    /// Per-owner revisions keep a late completion from clearing a newer cleanup.
+    private var cleanupRevisions: [String: UInt64] = [:]
+    private var consentSavesInFlight: [String: Int] = [:]
+
     private let store = HKHealthStore()
     private let apiClient: APIClient
     private let consentVersion = "health-intelligence-v1"
@@ -109,6 +114,7 @@ final class HealthKitService: ObservableObject {
     /// Test seam: replace remote revoke/delete network calls.
     var testRemoteRevokeHandler: (() async throws -> Void)?
     var testRemoteDeleteHandler: (() async throws -> Void)?
+    var testRemoteConsentSaveHandler: (() async throws -> Void)?
     /// Counts times the upload gate was reached (before hook / network).
     private(set) var testUploadGateReachedCount: Int = 0
     /// Counts upload attempts that passed the consent/generation gate after the hook.
@@ -129,7 +135,8 @@ final class HealthKitService: ObservableObject {
     }
 
     func hasDurableConsent(for userId: String) -> Bool {
-        !userId.isEmpty && defaults.bool(forKey: consentPersistedKey(for: userId))
+        !userId.isEmpty && pendingCleanups[userId] == nil
+            && defaults.bool(forKey: consentPersistedKey(for: userId))
     }
 
     /// Bind / rehydrate account-scoped Health presentation after login.
@@ -142,7 +149,7 @@ final class HealthKitService: ObservableObject {
         }
         restorePendingCleanupMarkers()
         // Unfinished cleanup for this owner outranks Connected presentation.
-        if pendingCleanupUserId == userId, let kind = pendingCleanupKind {
+        if let kind = pendingCleanups[userId] {
             connectionState = kind == .deleteHealthData ? .revokeFailed : .remoteRevokePending
             return
         }
@@ -159,6 +166,11 @@ final class HealthKitService: ObservableObject {
     func reconcileServerConsent(userId: String, isActive: Bool) {
         guard !userId.isEmpty else { return }
         guard boundUserId.isEmpty || boundUserId == userId else { return }
+        if pendingCleanups[userId] != nil {
+            clearConsentPersisted(for: userId)
+            presentPendingCleanup(for: userId)
+            return
+        }
         if isActive {
             if !hasDurableConsent(for: userId) {
                 ProductAnalytics.track("health_consent_rehydrated", properties: ["source": "server"])
@@ -198,6 +210,7 @@ final class HealthKitService: ObservableObject {
     func clearAccountSession() {
         cancelPendingSync()
         boundUserId = ""
+        refreshPendingCleanupPresentation()
         consentFailureMessageKey = "wearable.consent.failed"
         // Preserve pending cleanup ownership across logout; presentation returns on rebind.
         if pendingCleanupKind != nil, !pendingCleanupUserId.isEmpty {
@@ -214,6 +227,10 @@ final class HealthKitService: ObservableObject {
 
     private func markSystemAuthorized(for userId: String) {
         guard !userId.isEmpty else { return }
+        guard pendingCleanups[userId] == nil else {
+            presentPendingCleanup(for: userId)
+            return
+        }
         defaults.set(true, forKey: authorizationCompletedKey(for: userId))
         boundUserId = userId
         connectionState = .systemAuthorized
@@ -221,6 +238,11 @@ final class HealthKitService: ObservableObject {
 
     private func markConsentPersisted(for userId: String) {
         guard !userId.isEmpty else { return }
+        guard pendingCleanups[userId] == nil else {
+            clearConsentPersisted(for: userId)
+            presentPendingCleanup(for: userId)
+            return
+        }
         defaults.set(true, forKey: consentPersistedKey(for: userId))
         defaults.set(true, forKey: authorizationCompletedKey(for: userId))
         boundUserId = userId
@@ -526,34 +548,54 @@ final class HealthKitService: ObservableObject {
             ])
         }
         let expectedUserId = userId
+        guard pendingCleanups[expectedUserId] == nil else {
+            presentPendingCleanup(for: expectedUserId)
+            throw NSError(domain: "com.hiair.healthkit", code: 409, userInfo: [
+                NSLocalizedDescriptionKey: "pending_remote_cleanup",
+            ])
+        }
+        let cleanupRevision = cleanupRevisions[expectedUserId] ?? 0
+        consentSavesInFlight[expectedUserId, default: 0] += 1
+        defer {
+            let remaining = (consentSavesInFlight[expectedUserId] ?? 1) - 1
+            if remaining == 0 { consentSavesInFlight.removeValue(forKey: expectedUserId) }
+            else { consentSavesInFlight[expectedUserId] = remaining }
+        }
         if boundUserId.isEmpty || boundUserId == expectedUserId {
             connectionState = .consentSaving
             consentFailureMessageKey = "wearable.consent.failed"
         }
         let tiers = enabledTiers
         do {
-            _ = try await apiClient.saveWearableConsent(
-                userId: expectedUserId,
-                accessToken: accessToken,
-                payload: WearableConsentPayload(
-                    platform: "ios",
-                    source: "apple_health",
-                    stepsEnabled: tiers.contains(1),
-                    heartRateEnabled: tiers.contains(2),
-                    restingHeartRateEnabled: tiers.contains(2),
-                    hrvEnabled: tiers.contains(2),
-                    sleepEnabled: tiers.contains(1),
-                    activityEnabled: tiers.contains(1),
-                    sleepStagesEnabled: tiers.contains(1),
-                    respiratoryEnabled: tiers.contains(3),
-                    temperatureEnabled: tiers.contains(3),
-                    workoutsEnabled: tiers.contains(1),
-                    fitnessEnabled: tiers.contains(2),
-                    bodyMetricsEnabled: tiers.contains(4),
-                    sensitiveMetricsEnabled: false,
-                    consentVersion: consentVersion
+            if let testRemoteConsentSaveHandler {
+                try await testRemoteConsentSaveHandler()
+            } else {
+                _ = try await apiClient.saveWearableConsent(
+                    userId: expectedUserId,
+                    accessToken: accessToken,
+                    payload: WearableConsentPayload(
+                        platform: "ios",
+                        source: "apple_health",
+                        stepsEnabled: tiers.contains(1),
+                        heartRateEnabled: tiers.contains(2),
+                        restingHeartRateEnabled: tiers.contains(2),
+                        hrvEnabled: tiers.contains(2),
+                        sleepEnabled: tiers.contains(1),
+                        activityEnabled: tiers.contains(1),
+                        sleepStagesEnabled: tiers.contains(1),
+                        respiratoryEnabled: tiers.contains(3),
+                        temperatureEnabled: tiers.contains(3),
+                        workoutsEnabled: tiers.contains(1),
+                        fitnessEnabled: tiers.contains(2),
+                        bodyMetricsEnabled: tiers.contains(4),
+                        sensitiveMetricsEnabled: false,
+                        consentVersion: consentVersion
+                    )
                 )
-            )
+            }
+            guard cleanupRevision == (cleanupRevisions[expectedUserId] ?? 0) else {
+                throw CancellationError()
+            }
             // Persist durable consent for the account that succeeded on the server.
             // Never steal live bind/connectionState if the session already switched away.
             if boundUserId.isEmpty || boundUserId == expectedUserId {
@@ -567,6 +609,8 @@ final class HealthKitService: ObservableObject {
                 )
             }
         } catch {
+            // A revoke/delete that started while this save awaited owns consent now.
+            guard cleanupRevision == (cleanupRevisions[expectedUserId] ?? 0) else { throw error }
             if boundUserId.isEmpty || boundUserId == expectedUserId {
                 switch ProfileEnsureMapper.outcome(for: error).category {
                 case .server: consentFailureMessageKey = "wearable.consent.server_unavailable"
@@ -982,29 +1026,33 @@ final class HealthKitService: ObservableObject {
     }
 
     func revokeConsent(userId: String, accessToken: String) async {
+        guard !userId.isEmpty, boundUserId.isEmpty || boundUserId == userId else { return }
+        let revision = persistPendingCleanup(userId: userId, kind: .revokeConsent)
         revokeLocalConsentImmediately(userId: userId, presenting: .revoking)
-        persistPendingCleanup(userId: userId, kind: .revokeConsent)
         do {
             if let testRemoteRevokeHandler {
                 try await testRemoteRevokeHandler()
             } else {
                 _ = try await apiClient.revokeWearableConsent(userId: userId, accessToken: accessToken)
             }
+            guard cleanupRevisions[userId] == revision else { return }
+            clearPendingCleanup(for: userId, completed: .revokeConsent)
             guard boundUserId.isEmpty || boundUserId == userId else { return }
-            clearPendingCleanup(for: userId)
-            connectionState = .notConnected
+            if pendingCleanups[userId] != nil { presentPendingCleanup(for: userId) }
+            else { connectionState = .notConnected }
         } catch {
+            guard cleanupRevisions[userId] == revision else { return }
             guard boundUserId.isEmpty || boundUserId == userId else { return }
-            persistPendingCleanup(userId: userId, kind: .revokeConsent)
-            connectionState = .remoteRevokePending
+            connectionState = pendingCleanups[userId] == .deleteHealthData ? .revokeFailed : .remoteRevokePending
             lastSyncError = error.localizedDescription
             ProductAnalytics.track("health_revoke_remote_failed", properties: ["error_code": "remote"])
         }
     }
 
     func deleteHealthData(userId: String, accessToken: String) async {
+        guard !userId.isEmpty, boundUserId.isEmpty || boundUserId == userId else { return }
+        let revision = persistPendingCleanup(userId: userId, kind: .deleteHealthData)
         revokeLocalConsentImmediately(userId: userId, presenting: .revoking)
-        persistPendingCleanup(userId: userId, kind: .deleteHealthData)
         let prefix = anchorKeyPrefix
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(prefix) {
             defaults.removeObject(forKey: key)
@@ -1016,12 +1064,14 @@ final class HealthKitService: ObservableObject {
                 _ = try await apiClient.deleteHealthData(userId: userId, accessToken: accessToken)
                 _ = try await apiClient.deleteWearableData(userId: userId, accessToken: accessToken)
             }
+            guard cleanupRevisions[userId] == revision else { return }
+            clearPendingCleanup(for: userId, completed: .deleteHealthData)
             guard boundUserId.isEmpty || boundUserId == userId else { return }
-            clearPendingCleanup(for: userId)
-            connectionState = .notConnected
+            if pendingCleanups[userId] != nil { presentPendingCleanup(for: userId) }
+            else { connectionState = .notConnected }
         } catch {
+            guard cleanupRevisions[userId] == revision else { return }
             guard boundUserId.isEmpty || boundUserId == userId else { return }
-            persistPendingCleanup(userId: userId, kind: .deleteHealthData)
             connectionState = .revokeFailed
             lastSyncError = error.localizedDescription
             ProductAnalytics.track("health_delete_remote_failed", properties: ["error_code": "remote"])
@@ -1030,42 +1080,80 @@ final class HealthKitService: ObservableObject {
 
     /// Retry the unfinished remote cleanup for the same owner — never reconnect or resume upload.
     func retryPendingRemoteCleanup(userId: String, accessToken: String) async {
-        let owner = pendingCleanupUserId.isEmpty ? userId : pendingCleanupUserId
-        guard owner == userId else {
-            // Different account must not inherit another user's pending cleanup.
-            return
-        }
-        switch pendingCleanupKind {
-        case .deleteHealthData, .none where connectionState == .revokeFailed:
+        guard !userId.isEmpty, boundUserId == userId,
+              let kind = pendingCleanups[userId] else { return }
+        switch kind {
+        case .deleteHealthData:
             await deleteHealthData(userId: userId, accessToken: accessToken)
-        case .revokeConsent, .none:
+        case .revokeConsent:
             await revokeConsent(userId: userId, accessToken: accessToken)
         }
     }
 
-    private func clearPendingCleanup(for userId: String) {
-        guard pendingCleanupUserId.isEmpty || pendingCleanupUserId == userId else { return }
-        pendingCleanupUserId = ""
-        pendingCleanupKind = nil
-        defaults.removeObject(forKey: Self.pendingCleanupUserIdKey)
-        defaults.removeObject(forKey: Self.pendingCleanupKindKey)
+    private func clearPendingCleanup(for userId: String, completed kind: WearableRemoteCleanupKind) {
+        // Revoking consent cannot fulfill an earlier request to delete stored data.
+        guard kind == .deleteHealthData || pendingCleanups[userId] == .revokeConsent else { return }
+        // A grant already in flight may reach the server after this cleanup. Keep the
+        // durable barrier even if the app exits before that grant's callback arrives.
+        guard consentSavesInFlight[userId, default: 0] == 0 else { return }
+        pendingCleanups.removeValue(forKey: userId)
+        savePendingCleanups()
+        refreshPendingCleanupPresentation()
     }
 
-    private func persistPendingCleanup(userId: String, kind: WearableRemoteCleanupKind) {
-        pendingCleanupUserId = userId
-        pendingCleanupKind = kind
-        defaults.set(userId, forKey: Self.pendingCleanupUserIdKey)
-        defaults.set(kind.rawValue, forKey: Self.pendingCleanupKindKey)
+    private func persistPendingCleanup(userId: String, kind: WearableRemoteCleanupKind) -> UInt64 {
+        let revision = (cleanupRevisions[userId] ?? 0) &+ 1
+        cleanupRevisions[userId] = revision
+        pendingCleanups[userId] = Self.strongerCleanup(pendingCleanups[userId], kind)
+        savePendingCleanups()
+        refreshPendingCleanupPresentation()
+        return revision
+    }
+
+    private static func strongerCleanup(
+        _ existing: WearableRemoteCleanupKind?, _ requested: WearableRemoteCleanupKind
+    ) -> WearableRemoteCleanupKind {
+        existing == .deleteHealthData || requested == .deleteHealthData ? .deleteHealthData : .revokeConsent
+    }
+
+    private func savePendingCleanups() {
+        defaults.set(pendingCleanups.mapValues { $0.rawValue }, forKey: Self.pendingCleanupsKey)
+    }
+
+    private func refreshPendingCleanupPresentation() {
+        // Prefer the bound owner; retain another queued owner for logout diagnostics.
+        let owner = pendingCleanups[boundUserId] != nil ? boundUserId
+            : (pendingCleanups[pendingCleanupUserId] != nil ? pendingCleanupUserId
+                : pendingCleanups.keys.sorted().first ?? "")
+        pendingCleanupUserId = owner
+        pendingCleanupKind = pendingCleanups[owner]
+    }
+
+    private func presentPendingCleanup(for userId: String) {
+        guard boundUserId.isEmpty || boundUserId == userId, let kind = pendingCleanups[userId] else { return }
+        refreshPendingCleanupPresentation()
+        connectionState = kind == .deleteHealthData ? .revokeFailed : .remoteRevokePending
     }
 
     private func restorePendingCleanupMarkers() {
+        pendingCleanups = (defaults.dictionary(forKey: Self.pendingCleanupsKey) ?? [:]).reduce(into: [:]) { result, entry in
+            guard !entry.key.isEmpty, let raw = entry.value as? String,
+                  let kind = WearableRemoteCleanupKind(rawValue: raw) else { return }
+            result[entry.key] = kind
+        }
         let userId = defaults.string(forKey: Self.pendingCleanupUserIdKey) ?? ""
         let kindRaw = defaults.string(forKey: Self.pendingCleanupKindKey) ?? ""
-        guard !userId.isEmpty, let kind = WearableRemoteCleanupKind(rawValue: kindRaw) else { return }
-        pendingCleanupUserId = userId
-        pendingCleanupKind = kind
+        if !userId.isEmpty, let kind = WearableRemoteCleanupKind(rawValue: kindRaw) {
+            pendingCleanups[userId] = Self.strongerCleanup(pendingCleanups[userId], kind)
+            // Write the merged map before dropping the legacy marker so migration is repeatable.
+            savePendingCleanups()
+            defaults.removeObject(forKey: Self.pendingCleanupUserIdKey)
+            defaults.removeObject(forKey: Self.pendingCleanupKindKey)
+        }
+        refreshPendingCleanupPresentation()
     }
 
+    private static let pendingCleanupsKey = "hiair.health.pendingCleanups"
     private static let pendingCleanupUserIdKey = "hiair.health.pendingCleanupUserId"
     private static let pendingCleanupKindKey = "hiair.health.pendingCleanupKind"
 
@@ -1074,6 +1162,7 @@ final class HealthKitService: ObservableObject {
         testBeforeUploadHook = nil
         testRemoteRevokeHandler = nil
         testRemoteDeleteHandler = nil
+        testRemoteConsentSaveHandler = nil
         testUploadGateReachedCount = 0
         testUploadAttemptCount = 0
         authorizationTimeoutNanoseconds = 60_000_000_000

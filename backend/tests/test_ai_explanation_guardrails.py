@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 
 import httpx
-
+import pytest
 from app.models.air import (
     ProfileType,
     RecommendationCard,
@@ -67,6 +67,8 @@ def test_fallback_when_api_key_missing(monkeypatch) -> None:
         build_risk(),
         RecommendationCard(headline="h", summary="s", actions=["a"]),
         risk_assessment_id="assessment-1",
+        data_quality="complete",
+        freshness="live",
     )
     assert source == "template_fallback"
     assert "уровень риска" in text
@@ -106,6 +108,8 @@ def test_guardrail_blocks_unsafe_text(monkeypatch) -> None:
         build_risk(),
         RecommendationCard(headline="h", summary="s", actions=["a"]),
         risk_assessment_id="assessment-1",
+        data_quality="complete",
+        freshness="live",
     )
     assert source == "template_fallback"
     assert "диагноз" not in text.lower()
@@ -145,6 +149,8 @@ def test_llm_success_when_api_returns_safe_text(monkeypatch) -> None:
         build_risk(),
         RecommendationCard(headline="h", summary="s", actions=["a"]),
         risk_assessment_id="assessment-1",
+        data_quality="complete",
+        freshness="live",
     )
     assert source == "llm"
     assert "улице" in text
@@ -164,6 +170,8 @@ def test_rate_limit_falls_back(monkeypatch) -> None:
         build_risk(),
         RecommendationCard(headline="h", summary="s", actions=["a"]),
         risk_assessment_id="assessment-1",
+        data_quality="complete",
+        freshness="live",
     )
     assert source == "template_fallback"
     assert text
@@ -185,6 +193,8 @@ def test_allow_llm_false_skips_openai(monkeypatch) -> None:
         build_risk(),
         RecommendationCard(headline="Stay indoors now", summary="s", actions=["a"]),
         allow_llm=False,
+        data_quality="complete",
+        freshness="live",
     )
     assert source == "template_fallback"
     assert text
@@ -207,3 +217,116 @@ def test_classify_llm_failure_server_status() -> None:
     response = httpx.Response(status_code=503, request=request)
     exc = httpx.HTTPStatusError("status", request=request, response=response)
     assert ai_explanation_service._classify_llm_failure(exc) == "llm_server_error"
+
+
+def test_stale_data_blocks_llm(monkeypatch) -> None:
+    monkeypatch.setattr(ai_explanation_service, "settings", _llm_settings())
+    monkeypatch.setattr(ai_explanation_service, "ensure_prompt_version", lambda **kwargs: None)
+    monkeypatch.setattr(ai_explanation_service, "save_explanation_event", lambda **kwargs: "event-1")
+
+    def _boom(*args, **kwargs):
+        raise AssertionError("OpenAI must not be called for stale data")
+
+    monkeypatch.setattr(ai_explanation_service.httpx, "Client", _boom)
+    text, source = ai_explanation_service.generate_explanation(
+        build_profile(),
+        build_risk(),
+        RecommendationCard(headline="h", summary="s", actions=["a"]),
+        freshness="stale",
+        data_quality="complete",
+    )
+    assert source == "template_fallback"
+    assert text
+
+
+def test_unapproved_provider_blocks_llm(monkeypatch) -> None:
+    monkeypatch.setattr(
+        ai_explanation_service,
+        "settings",
+        _llm_settings(openai_base_url="https://evil.example/v1/chat/completions"),
+    )
+    monkeypatch.setattr(ai_explanation_service, "ensure_prompt_version", lambda **kwargs: None)
+    monkeypatch.setattr(ai_explanation_service, "save_explanation_event", lambda **kwargs: "event-1")
+    text, source = ai_explanation_service.generate_explanation(
+        build_profile(),
+        build_risk(),
+        RecommendationCard(headline="h", summary="s", actions=["a"]),
+        data_quality="complete",
+        freshness="live",
+    )
+    assert source == "template_fallback"
+    assert text
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://api.openai.com/v1/chat/completions",
+        "https://user:password@api.openai.com/v1/chat/completions",
+        "https://api.openai.com:8443/v1/chat/completions",
+        "https://api.openai.com:invalid/v1/chat/completions",
+        "https://[api.openai.com/v1/chat/completions",
+        "https://api.openai.com\n/v1/chat/completions",
+    ],
+)
+def test_unsafe_endpoint_falls_back_before_constructing_http_client(monkeypatch, url) -> None:
+    clients_created = []
+    events = []
+
+    def unexpected_client(*args, **kwargs):
+        clients_created.append((args, kwargs))
+        raise AssertionError("Unsafe inference endpoint must not create an HTTP client")
+
+    monkeypatch.setattr(ai_explanation_service, "settings", _llm_settings(openai_base_url=url))
+    monkeypatch.setattr(ai_explanation_service, "ensure_prompt_version", lambda **kwargs: None)
+    monkeypatch.setattr(ai_explanation_service, "save_explanation_event", lambda **kwargs: events.append(kwargs))
+    monkeypatch.setattr(ai_explanation_service, "_openai_rate_limit_allowed", lambda profile_id: True)
+    monkeypatch.setattr(ai_explanation_service.httpx, "Client", unexpected_client)
+
+    text, source = ai_explanation_service.generate_explanation(
+        build_profile(),
+        build_risk(),
+        RecommendationCard(headline="h", summary="s", actions=["a"]),
+        data_quality="complete",
+        freshness="live",
+    )
+
+    assert source == "template_fallback"
+    assert text
+    assert clients_created == []
+    assert len(events) == 1
+    assert events[0]["failure_reason"] == "unapproved_inference_provider"
+
+
+def test_prompt_excludes_location_and_raw_health() -> None:
+    payload = ai_explanation_service.build_prompt_payload(
+        build_profile(),
+        build_risk(),
+        RecommendationCard(headline="h", summary="s", actions=["a"]),
+        language="en",
+        health_context=[
+            "recovery_band_moderate",
+            "lat=41.387912",
+            "user_id=abc",
+            "heart_rate=72",
+            "sleep_raw=stream",
+        ],
+    )
+    encoded = str(payload)
+    assert "41.387912" not in encoded
+    assert "user_id" not in encoded
+    assert "heart_rate" not in encoded
+    assert "sleep_raw" not in encoded
+    assert payload["personal_health_observations"] == ["recovery_band_moderate"]
+    assert "home_lat" not in encoded
+    assert build_profile().home_lat is not None
+
+
+def test_multilingual_fallback_es_it_fr() -> None:
+    for language, needle in (("es", "riesgo"), ("it", "rischio"), ("fr", "risque")):
+        text = ai_explanation_service._fallback_explanation(
+            build_risk(),
+            RecommendationCard(headline="h", summary="summary", actions=["hydrate"]),
+            language,
+        )
+        assert needle in text.lower()
