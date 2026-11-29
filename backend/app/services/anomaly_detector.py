@@ -90,6 +90,19 @@ def detect_anomalies(
             mu = mean(prior)
             sigma = pstdev(prior)
             if sigma <= 0:
+                # A z-score is undefined for an exactly constant history. Flag
+                # an actual change without inventing a statistical magnitude;
+                # the separate verification stage still decides its meaning.
+                if item.aqi != mu:
+                    candidates.append(
+                        AnomalyCandidate(
+                            provider=provider,
+                            location_key=location_key,
+                            observed_at=item.observed_at,
+                            aqi=item.aqi,
+                            reason="aqi_constant_baseline_deviation",
+                        )
+                    )
                 continue
             z_score = (item.aqi - mu) / sigma
             if abs(z_score) >= z_threshold:
