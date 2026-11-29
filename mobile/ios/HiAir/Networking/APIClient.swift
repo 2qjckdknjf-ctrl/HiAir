@@ -76,6 +76,7 @@ final class SupabaseAuthService: AuthRemoteSessionRevoking {
     static let authSnapshotKey = "authSnapshot"
 
     private let urlSession: URLSession
+    private let notificationCenter: NotificationCenter
     private let supabaseURL: URL?
     private let anonKey: String
     private let redirectURI: String
@@ -190,9 +191,11 @@ final class SupabaseAuthService: AuthRemoteSessionRevoking {
         oauthWebSession: OAuthWebSessionStarting? = nil,
         appleSignIn: AppleSignInStarting? = nil,
         appleCredentialState: AppleIDCredentialStateChecking? = nil,
-        appleUserIdentifiers: AppleUserIdentifierStoring? = nil
+        appleUserIdentifiers: AppleUserIdentifierStoring? = nil,
+        notificationCenter: NotificationCenter = .default
     ) {
         self.urlSession = urlSession
+        self.notificationCenter = notificationCenter
         self.supabaseURL = supabaseURL
         self.anonKey = anonKey
         self.redirectURI = redirectURI
@@ -506,7 +509,7 @@ final class SupabaseAuthService: AuthRemoteSessionRevoking {
     }
 
     private func notifyOAuthFailed(_ message: String) {
-        NotificationCenter.default.post(name: Self.sessionOAuthFailed, object: message)
+        notificationCenter.post(name: Self.sessionOAuthFailed, object: message)
     }
 
     private func shouldInvalidateAppleSession() async -> Bool {
@@ -522,7 +525,7 @@ final class SupabaseAuthService: AuthRemoteSessionRevoking {
     private func clearAppleLinkedSession(ifCurrent snapshot: APIClient.AuthSnapshot) {
         guard let clearedSnapshot = APIClient.clearAuthState(ifCurrent: snapshot) else { return }
         appleUserIdentifiers.clear()
-        NotificationCenter.default.post(
+        notificationCenter.post(
             name: Self.sessionDidChange, object: nil,
             userInfo: [Self.authSnapshotKey: clearedSnapshot]
         )
@@ -677,7 +680,7 @@ final class SupabaseAuthService: AuthRemoteSessionRevoking {
     private func notifySessionChanged(_ session: SupabaseAuthSession, expectedSnapshot: APIClient.AuthSnapshot? = nil) {
         let snapshot = expectedSnapshot ?? APIClient.getAuthSnapshot()
         guard APIClient.isCurrentAuthSnapshot(snapshot) else { return }
-        NotificationCenter.default.post(
+        notificationCenter.post(
             name: Self.sessionDidChange, object: session,
             userInfo: [Self.authSnapshotKey: snapshot]
         )

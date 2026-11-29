@@ -231,12 +231,14 @@ final class SupabaseAuthLogoutTransportTests: XCTestCase {
 
 private final class AuthRefreshRaceURLProtocol: URLProtocol, @unchecked Sendable {
     private static let lock = NSLock()
-    nonisolated(unsafe) private static var onRequest: ((AuthRefreshRaceURLProtocol) -> Void)?
+    nonisolated(unsafe) private static var handlers: [String: (AuthRefreshRaceURLProtocol) -> Void] = [:]
+    private let completionLock = NSLock()
+    private var finished = false
 
-    static func install(_ handler: ((AuthRefreshRaceURLProtocol) -> Void)?) {
+    static func install(hosts: [String], handler: ((AuthRefreshRaceURLProtocol) -> Void)?) {
         lock.lock()
-        onRequest = handler
-        lock.unlock()
+        defer { lock.unlock() }
+        for host in hosts { handlers[host] = handler }
     }
 
     override class func canInit(with request: URLRequest) -> Bool { true }
@@ -244,12 +246,25 @@ private final class AuthRefreshRaceURLProtocol: URLProtocol, @unchecked Sendable
 
     override func startLoading() {
         Self.lock.lock()
-        let handler = Self.onRequest
+        let handler = (request.url?.host).flatMap { Self.handlers[$0] }
         Self.lock.unlock()
-        handler?(self)
+        guard let handler else {
+            fail(URLError(.resourceUnavailable))
+            return
+        }
+        handler(self)
+    }
+
+    private func claimCompletion() -> Bool {
+        completionLock.lock()
+        defer { completionLock.unlock() }
+        guard !finished else { return false }
+        finished = true
+        return true
     }
 
     func complete(status: Int, body: Data = Data("{}".utf8)) {
+        guard claimCompletion() else { return }
         let response = HTTPURLResponse(
             url: request.url!, statusCode: status, httpVersion: "HTTP/1.1",
             headerFields: ["Content-Type": "application/json"]
@@ -259,64 +274,135 @@ private final class AuthRefreshRaceURLProtocol: URLProtocol, @unchecked Sendable
         client?.urlProtocolDidFinishLoading(self)
     }
 
-    override func stopLoading() {}
+    func fail(_ error: Error) {
+        guard claimCompletion() else { return }
+        client?.urlProtocol(self, didFailWithError: error)
+    }
+
+    override func stopLoading() { _ = claimCompletion() }
 }
 
-@MainActor
-private final class AuthRefreshRaceHarness {
+private final class AuthRefreshRaceHarness: @unchecked Sendable {
     let api: APIClient
     let auth: SupabaseAuthService
+    let notificationCenter = NotificationCenter()
     let firstDeleteStarted = XCTestExpectation(description: "first delete reached transport")
     let refreshStarted = XCTestExpectation(description: "refresh reached transport")
-    private(set) var deletes: [URLRequest] = []
-    private(set) var refreshes: [URLRequest] = []
+    private let session: URLSession
+    private let hosts: [String]
+    private let lock = NSLock()
+    private var capturedDeletes: [URLRequest] = []
+    private var capturedRefreshes: [URLRequest] = []
     private var pendingDelete: AuthRefreshRaceURLProtocol?
     private var pendingRefresh: AuthRefreshRaceURLProtocol?
-    var holdRefresh = false
+    private var shouldHoldRefresh = false
+    private var closed = false
 
+    var deletes: [URLRequest] {
+        lock.lock()
+        defer { lock.unlock() }
+        return capturedDeletes
+    }
+
+    var refreshes: [URLRequest] {
+        lock.lock()
+        defer { lock.unlock() }
+        return capturedRefreshes
+    }
+
+    var holdRefresh: Bool {
+        get {
+            lock.lock()
+            defer { lock.unlock() }
+            return shouldHoldRefresh
+        }
+        set {
+            lock.lock()
+            shouldHoldRefresh = newValue
+            lock.unlock()
+        }
+    }
+
+    @MainActor
     init() {
+        let identifier = UUID().uuidString.lowercased()
+        let apiHost = "api.\(identifier).hiair.invalid"
+        let authHost = "auth.\(identifier).hiair.invalid"
+        hosts = [apiHost, authHost]
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [AuthRefreshRaceURLProtocol.self]
-        let session = URLSession(configuration: configuration)
+        session = URLSession(configuration: configuration)
         auth = SupabaseAuthService(
             urlSession: session,
-            supabaseURL: URL(string: "https://auth.test.hiair.invalid")!,
-            anonKey: "test-anon-key"
+            supabaseURL: URL(string: "https://\(authHost)")!,
+            anonKey: "test-anon-key",
+            notificationCenter: notificationCenter
         )
         api = APIClient(
-            baseURL: URL(string: "https://api.test.hiair.invalid")!,
+            baseURL: URL(string: "https://\(apiHost)")!,
             session: session,
             authService: auth
         )
-        AuthRefreshRaceURLProtocol.install { [weak self] transport in
-            Task { @MainActor in self?.receive(transport) }
+        AuthRefreshRaceURLProtocol.install(hosts: hosts) { [weak self] transport in
+            guard let self else {
+                transport.fail(URLError(.cancelled))
+                return
+            }
+            self.receive(transport)
         }
     }
 
     private func receive(_ transport: AuthRefreshRaceURLProtocol) {
+        lock.lock()
+        guard !closed else {
+            lock.unlock()
+            transport.fail(URLError(.cancelled))
+            return
+        }
         if transport.request.url?.path == "/api/v1/health/data" {
-            deletes.append(transport.request)
-            if deletes.count == 1 {
+            capturedDeletes.append(transport.request)
+            let first = capturedDeletes.count == 1
+            if first {
                 pendingDelete = transport
+            }
+            lock.unlock()
+            // The barrier proves entry into URLProtocol, with the held response
+            // already installed. No unrelated MainActor work is part of it.
+            if first {
                 firstDeleteStarted.fulfill()
             } else {
                 transport.complete(status: 204)
             }
         } else if transport.request.url?.path == "/auth/v1/token" {
-            refreshes.append(transport.request)
+            capturedRefreshes.append(transport.request)
+            guard pendingRefresh == nil else {
+                lock.unlock()
+                XCTFail("Unexpected second held refresh")
+                transport.fail(URLError(.badServerResponse))
+                return
+            }
             pendingRefresh = transport
+            let held = shouldHoldRefresh
+            lock.unlock()
             refreshStarted.fulfill()
-            if !holdRefresh { finishRefresh() }
+            if !held { finishRefresh() }
         } else {
+            lock.unlock()
             XCTFail("Unexpected test transport path")
             transport.complete(status: 500)
         }
     }
 
     func rejectFirstDelete() {
+        finishFirstDelete(status: 401)
+    }
+
+    func finishFirstDelete(status: Int) {
+        lock.lock()
         let transport = pendingDelete
         pendingDelete = nil
-        transport?.complete(status: 401)
+        lock.unlock()
+        transport?.complete(status: status)
     }
 
     func finishRefresh(status: Int = 200, userId: String = "user-a") {
@@ -325,21 +411,53 @@ private final class AuthRefreshRaceHarness {
             "access_token": "refreshed-a", "refresh_token": "rotated-refresh-a",
         ]
         let body = try! JSONSerialization.data(withJSONObject: payload)
+        lock.lock()
         let transport = pendingRefresh
         pendingRefresh = nil
+        lock.unlock()
         transport?.complete(status: status, body: body)
     }
 
     func tearDown() {
-        AuthRefreshRaceURLProtocol.install(nil)
-        APIClient.setAuthState(nil)
-        APIClient.setAuthInvalidatedHandler(nil)
+        lock.lock()
+        closed = true
+        let pending = [pendingDelete, pendingRefresh].compactMap { $0 }
+        pendingDelete = nil
+        pendingRefresh = nil
+        lock.unlock()
+        AuthRefreshRaceURLProtocol.install(hosts: hosts, handler: nil)
+        for transport in pending { transport.fail(URLError(.cancelled)) }
+        session.invalidateAndCancel()
     }
 }
 
 final class APIClientAuthRefreshIsolationTests: XCTestCase {
     private let accountA = APIClient.AuthState(userId: "user-a", accessToken: "bearer-a", refreshToken: "refresh-a")
     private let accountB = APIClient.AuthState(userId: "user-b", accessToken: "bearer-b", refreshToken: "refresh-b")
+
+    @MainActor
+    override func tearDown() async throws {
+        APIClient.setAuthState(nil)
+        APIClient.setAuthInvalidatedHandler(nil)
+        try await super.tearDown()
+    }
+
+    @MainActor
+    private func waitForTransport<Value: Sendable>(
+        _ expectation: XCTestExpectation,
+        operation: Task<Value, Error>,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) async -> Bool {
+        let result = await XCTWaiter.fulfillment(of: [expectation], timeout: 2)
+        guard result == .completed else {
+            XCTFail("Required transport did not start within 2 seconds: \(expectation.expectationDescription)", file: file, line: line)
+            operation.cancel()
+            _ = await operation.result
+            return false
+        }
+        return true
+    }
 
     @MainActor
     private func assertDelayedUnauthorizedCannotChangeSession(_ replacement: APIClient.AuthState, relogin: Bool = false) async {
@@ -351,7 +469,7 @@ final class APIClientAuthRefreshIsolationTests: XCTestCase {
         let deletion = Task {
             try await harness.api.deleteHealthData(userId: accountA.userId, accessToken: accountA.accessToken)
         }
-        await fulfillment(of: [harness.firstDeleteStarted], timeout: 2)
+        guard await waitForTransport(harness.firstDeleteStarted, operation: deletion) else { return }
         if relogin { APIClient.setAuthState(nil) }
         APIClient.setAuthState(replacement)
         harness.rejectFirstDelete()
@@ -391,12 +509,12 @@ final class APIClientAuthRefreshIsolationTests: XCTestCase {
         harness.holdRefresh = true
         APIClient.setAuthState(accountA)
         var sessionPosts = 0
-        let observer = NotificationCenter.default.addObserver(
+        let observer = harness.notificationCenter.addObserver(
             forName: SupabaseAuthService.sessionDidChange, object: nil, queue: nil
         ) { _ in sessionPosts += 1 }
-        defer { NotificationCenter.default.removeObserver(observer) }
+        defer { harness.notificationCenter.removeObserver(observer) }
         let refresh = Task { try await harness.auth.refreshSession() }
-        await fulfillment(of: [harness.refreshStarted], timeout: 2)
+        guard await waitForTransport(harness.refreshStarted, operation: refresh) else { return }
         APIClient.setAuthState(accountB)
         harness.finishRefresh()
         let result = try await refresh.value
@@ -412,11 +530,12 @@ final class APIClientAuthRefreshIsolationTests: XCTestCase {
         harness.holdRefresh = true
         APIClient.setAuthState(accountA)
         let refresh = Task { try await harness.auth.refreshSession() }
-        await fulfillment(of: [harness.refreshStarted], timeout: 2)
+        guard await waitForTransport(harness.refreshStarted, operation: refresh) else { return }
         APIClient.setAuthState(nil)
         APIClient.setAuthState(accountA)
         harness.finishRefresh()
         let result = try await refresh.value
+        XCTAssertEqual(harness.refreshes.count, 1)
         XCTAssertNil(result)
         XCTAssertEqual(APIClient.getAuthState(), accountA)
     }
@@ -428,14 +547,14 @@ final class APIClientAuthRefreshIsolationTests: XCTestCase {
         APIClient.setAuthState(accountA)
         let originalSnapshot = APIClient.getAuthSnapshot()
         var sessionPosts = 0
-        let observer = NotificationCenter.default.addObserver(
+        let observer = harness.notificationCenter.addObserver(
             forName: SupabaseAuthService.sessionDidChange, object: nil, queue: nil
         ) { _ in sessionPosts += 1 }
-        defer { NotificationCenter.default.removeObserver(observer) }
+        defer { harness.notificationCenter.removeObserver(observer) }
         let deletion = Task {
             try await harness.api.deleteHealthData(userId: accountA.userId, accessToken: accountA.accessToken)
         }
-        await fulfillment(of: [harness.firstDeleteStarted], timeout: 2)
+        guard await waitForTransport(harness.firstDeleteStarted, operation: deletion) else { return }
         harness.rejectFirstDelete()
         try await deletion.value
         XCTAssertEqual(harness.refreshes.count, 1)
@@ -445,6 +564,69 @@ final class APIClientAuthRefreshIsolationTests: XCTestCase {
         XCTAssertEqual(APIClient.getAuthState()?.refreshToken, "rotated-refresh-a")
         XCTAssertEqual(APIClient.getAuthSnapshot().generation, originalSnapshot.generation)
         XCTAssertEqual(sessionPosts, 1)
+    }
+
+    @MainActor
+    func testInjectedAuthServicePostsOnlyToItsOwnNotificationCenter() async throws {
+        let harness = AuthRefreshRaceHarness()
+        defer { harness.tearDown() }
+        APIClient.setAuthState(accountA)
+        var privatePosts = 0
+        var defaultPosts = 0
+        let privateObserver = harness.notificationCenter.addObserver(
+            forName: SupabaseAuthService.sessionDidChange, object: nil, queue: nil
+        ) { _ in privatePosts += 1 }
+        let defaultObserver = NotificationCenter.default.addObserver(
+            forName: SupabaseAuthService.sessionDidChange, object: nil, queue: nil
+        ) { _ in defaultPosts += 1 }
+        defer {
+            harness.notificationCenter.removeObserver(privateObserver)
+            NotificationCenter.default.removeObserver(defaultObserver)
+        }
+
+        let refreshed = try await harness.auth.refreshSession()
+
+        XCTAssertEqual(refreshed?.accessToken, "refreshed-a")
+        XCTAssertEqual(harness.refreshes.count, 1)
+        XCTAssertEqual(privatePosts, 1, "The real service must still notify its own consumers")
+        XCTAssertEqual(defaultPosts, 0, "A test service must not install fake credentials in the host app")
+    }
+
+    @MainActor
+    func testOldTransportRemainsOwnedAfterNewHarnessRegistersAndCancelsIndependently() async throws {
+        let older = AuthRefreshRaceHarness()
+        let newer = AuthRefreshRaceHarness()
+        defer {
+            older.tearDown()
+            newer.tearDown()
+        }
+        APIClient.setAuthState(accountA)
+        // Start an older session's request after the newer handler is registered.
+        let oldDeletion = Task {
+            try await older.api.deleteHealthData(userId: accountA.userId, accessToken: accountA.accessToken)
+        }
+        guard await waitForTransport(older.firstDeleteStarted, operation: oldDeletion) else { return }
+        XCTAssertEqual(older.deletes.count, 1)
+        XCTAssertTrue(newer.deletes.isEmpty)
+
+        let newDeletion = Task {
+            try await newer.api.deleteHealthData(userId: accountA.userId, accessToken: accountA.accessToken)
+        }
+        guard await waitForTransport(newer.firstDeleteStarted, operation: newDeletion) else { return }
+        older.tearDown()
+        // Late completion/duplicate teardown cannot deliver a second response.
+        older.finishFirstDelete(status: 204)
+        do {
+            try await oldDeletion.value
+            XCTFail("Teardown must cancel the held request")
+        } catch {
+            XCTAssertEqual((error as? URLError)?.code, .cancelled)
+        }
+        XCTAssertEqual(APIClient.getAuthState(), accountA, "Transport cleanup does not reset another fixture's auth")
+        newer.finishFirstDelete(status: 204)
+        try await newDeletion.value
+        XCTAssertEqual(newer.deletes.count, 1)
+        XCTAssertTrue(newer.refreshes.isEmpty)
     }
 
     @MainActor
@@ -458,9 +640,9 @@ final class APIClientAuthRefreshIsolationTests: XCTestCase {
         let deletion = Task {
             try await harness.api.deleteHealthData(userId: accountA.userId, accessToken: accountA.accessToken)
         }
-        await fulfillment(of: [harness.firstDeleteStarted], timeout: 2)
+        guard await waitForTransport(harness.firstDeleteStarted, operation: deletion) else { return }
         harness.rejectFirstDelete()
-        await fulfillment(of: [harness.refreshStarted], timeout: 2)
+        guard await waitForTransport(harness.refreshStarted, operation: deletion) else { return }
         APIClient.setAuthState(accountB)
         harness.finishRefresh()
         do {
@@ -481,12 +663,12 @@ extension APIClientAuthRefreshIsolationTests {
         harness.holdRefresh = true
         APIClient.setAuthState(accountA)
         var sessionPosts = 0
-        let observer = NotificationCenter.default.addObserver(
+        let observer = harness.notificationCenter.addObserver(
             forName: SupabaseAuthService.sessionDidChange, object: nil, queue: nil
         ) { _ in sessionPosts += 1 }
-        defer { NotificationCenter.default.removeObserver(observer) }
+        defer { harness.notificationCenter.removeObserver(observer) }
         let refresh = Task { try await harness.auth.refreshSession() }
-        await fulfillment(of: [harness.refreshStarted], timeout: 2)
+        guard await waitForTransport(harness.refreshStarted, operation: refresh) else { return }
         harness.finishRefresh(userId: accountB.userId)
         let result = try await refresh.value
         XCTAssertNil(result)
@@ -505,7 +687,7 @@ extension APIClientAuthRefreshIsolationTests {
         let deletion = Task {
             try await harness.api.deleteHealthData(userId: state.userId, accessToken: state.accessToken)
         }
-        await fulfillment(of: [harness.firstDeleteStarted], timeout: 2)
+        guard await waitForTransport(harness.firstDeleteStarted, operation: deletion) else { return }
         harness.rejectFirstDelete()
         do {
             try await deletion.value
@@ -534,7 +716,7 @@ extension APIClientAuthRefreshIsolationTests {
         let deletion = Task {
             try await harness.api.deleteHealthData(userId: accountA.userId, accessToken: accountA.accessToken)
         }
-        await fulfillment(of: [harness.firstDeleteStarted], timeout: 2)
+        guard await waitForTransport(harness.firstDeleteStarted, operation: deletion) else { return }
         harness.rejectFirstDelete()
         try await deletion.value
         XCTAssertTrue(harness.refreshes.isEmpty, "A newer token from this login is already available")
@@ -557,7 +739,7 @@ extension APIClientAuthRefreshIsolationTests {
         let deletion = Task {
             try await harness.api.deleteHealthData(userId: accountA.userId, accessToken: accountA.accessToken)
         }
-        await fulfillment(of: [harness.firstDeleteStarted], timeout: 2)
+        guard await waitForTransport(harness.firstDeleteStarted, operation: deletion) else { return }
         harness.rejectFirstDelete()
         do {
             try await deletion.value
