@@ -1,7 +1,9 @@
 {
   "marketing_version": "1.2",
-  "ios_build": 303,
+  "ios_build": 346,
   "android_version_name": "1.2.0",
-  "android_version_code": 303,
-  "public_submission": "OWNER_VERIFICATION_REQUIRED"
+  "android_version_code": 305,
+  "public_submission": "OWNER_VERIFICATION_REQUIRED",
+  "source_sha": "1d1ec8f24affe4307c5b62ef71834bdaaffe0122",
+  "note": "iOS CURRENT_PROJECT_VERSION 346; Android default versionCode 305; physical certification still BLOCKED"
 }
