@@ -208,9 +208,13 @@
 
 .premium-hero__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(330px, 0.72fr);
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.72fr);
   align-items: center;
-  gap: clamp(50px, 8vw, 110px);
+  gap: clamp(1.75rem, 5vw, 4.5rem);
+}
+
+.premium-hero__grid > * {
+  min-width: 0;
 }
 
 .premium-hero__copy {
@@ -220,8 +224,10 @@
 .premium-hero h1 {
   max-width: 740px;
   margin-bottom: 24px;
-  font-size: clamp(3.5rem, 6.4vw, 6.7rem);
-  line-height: 0.96;
+  font-size: clamp(2.6rem, 5.4vw, 4.75rem);
+  line-height: 1.02;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .premium-hero__lead {
@@ -1200,7 +1206,7 @@
   }
 
   .premium-hero h1 {
-    font-size: clamp(3.25rem, 15vw, 5rem);
+    font-size: clamp(2.35rem, 11vw, 3.4rem);
   }
 
   .premium-hero__lead {
