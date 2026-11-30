@@ -241,15 +241,14 @@ Delivery: separate implementation branch; gap matrix IMPLEMENTED/PARTIAL/MISSING
 
 | ID | Status | Evidence |
 |---|---|---|
-| P0 analytics/privacy gates + CI fixture | DONE (code on #108) | Account-scoped consent; phase0 openai redaction fixture; hosted Backend/Android/iOS PASS on `9b1ad605` |
+| P0 analytics/privacy gates + CI fixture | DONE (merged #108) | Account-scoped consent; phase0 openai redaction fixture; #107+#108 MERGED to main `1d1ec8f2` |
 | P0 Risk Engine differential replay | DONE (tests) | `backend/tests/test_risk_engine_differential_replay.py` — identical replay, missing≠zero, source label does not change thresholds |
 | P0 dashboard LOADING recovery | DONE (hardening) | Owner mismatch / blank profile always clear spinner; regression tests added |
 | P0 iOS CI simulator boot flake | DONE (CI gate) | `ios_runtime_gate.prepare_device` retries once after `bootstatus` TimeoutExpired; unit cert still fail-closed |
-| P2 AdvMMN | BLOCKED_RESEARCH | Open-access abstract available (Scientific Reports 2026-11-26); no product adoption; no Spanish-station holdout pilot run; Risk Engine unchanged |
-| P1 Growth Content Factory synthetic video | BLOCKED | Cross-repo coordination; no publication/experiment activation authorized |
+| P0 external credentials/legal URLs | DONE (local env + public pages) | `check_external_readiness` credentials MISSING=0; privacy/terms HTTP 200 on hiair.io |
+| P2 AdvMMN | RESEARCH_CLOSED_NO_ADOPTION | DOI `10.1038/s41598-026-81611-w` CC BY 4.0 verified; Spanish holdout NOT_RUN; Risk Engine unchanged — `docs/audit/ADVMMN_RESEARCH_GATE_2026-11-30.md` |
+| P1 Growth Content Factory synthetic video | EXTERNAL_BLOCKED / REPO_NOT_CONFIRMED | No Growth CF repo found; HiAir coordination package recorded; no publication — `docs/audit/GROWTH_CONTENT_FACTORY_COORDINATION_2026-11-30.md` |
 | P1 GigaChat / d1.3-ultra / GigaAM / v2.video | WATCH only | Digest candidates; not installed; adapters unchanged |
-| HIAIR-REL-001 physical device | BLOCKED | External hardware / Sandbox Apple Account |
+| HIAIR-REL-001 physical device | BLOCKED | iPhone 17 Pro paired but unavailable; Android unavailable; QA report Current release certification Status BLOCKED |
 
-**Exact-head CI @ `9b1ad605`:** Backend PASS ([46188607928](https://github.com/2qjckdknjf-ctrl/HiAir/actions/runs/46188607928)); Android PASS ([46188607968](https://github.com/2qjckdknjf-ctrl/HiAir/actions/runs/46188607968)); iOS PASS 270/0 ([46188607989](https://github.com/2qjckdknjf-ctrl/HiAir/actions/runs/46188607989)).
-
-Independent formal GitHub APPROVED: not present. Assistant source reviews on #108 reported CLEAR (not formal approval). Merge/release not authorized by autonomous session.
+Production API smoke @ `1d1ec8f2` PASS (live AI). Strict external readiness: MISSING=0, BLOCKED=1 (physical QA only).

@@ -1,4 +1,65 @@
-# Current device certification — build 302
+# Current device certification — build 346
+
+## Current release certification
+
+Status: **BLOCKED**
+
+Candidate source: `origin/main` @ `1d1ec8f24affe4307c5b62ef71834bdaaffe0122` (PR #108 merged).  
+App version: **1.2**. Build number: **346** (`mobile/ios/project.yml` `CURRENT_PROJECT_VERSION`).  
+Production API readback: `deploy_git_sha=1d1ec8f2` (post-deploy smoke PASS with live AI on 2026-11-30).  
+Physical iPhone 17 Pro UDID `00008150-001E4C911100C01C`: paired, **unavailable** (last connection 2026-11-30 05:24 local). Physical Android: unavailable.
+
+Owner: release / mobile QA. Open issues: HIAIR-REL-001 physical matrix; HIAIR-RESTORE-308 TestFlight restore acceptance; Play public page (#80).
+
+### iOS device matrix
+
+| Critical flow | Result | Evidence |
+|---|---|---|
+| install/open app | **BLOCKED** | Physical device unavailable; no signed install readback on UDID |
+| onboarding | **NOT RUN** | Requires physical/TestFlight session |
+| login | **NOT RUN** | Requires physical/TestFlight session |
+| logout | **NOT RUN** | Requires physical/TestFlight session |
+| session restore | **NOT RUN** | HIAIR-RESTORE-308 still pending on-device |
+| dashboard load | **NOT RUN** | Prior 307 PASS historical only; not re-run on 346 |
+| planner load | **NOT RUN** | |
+| symptom log create | **NOT RUN** | |
+| insights load | **NOT RUN** | Prior 302 PASS historical only |
+| morning briefing settings | **NOT RUN** | |
+| notification permission | **NOT RUN** | |
+| push token registration | **NOT RUN** | |
+| privacy export | **NOT RUN** | |
+| account delete | **NOT RUN** | |
+| offline/poor network | **NOT RUN** | |
+| RU localization | **NOT RUN** | |
+| EN localization | **NOT RUN** | |
+
+### Android device matrix
+
+| Critical flow | Result | Evidence |
+|---|---|---|
+| install/open app | **BLOCKED** | Physical Android unavailable |
+| onboarding | **NOT RUN** | |
+| login | **NOT RUN** | |
+| logout | **NOT RUN** | |
+| session restore | **NOT RUN** | |
+| dashboard load | **NOT RUN** | |
+| planner load | **NOT RUN** | |
+| symptom log create | **NOT RUN** | |
+| insights load | **NOT RUN** | |
+| morning briefing settings | **NOT RUN** | |
+| notification permission | **NOT RUN** | |
+| push token registration | **NOT RUN** | |
+| privacy export | **NOT RUN** | |
+| account delete | **NOT RUN** | |
+| offline/poor network | **NOT RUN** | |
+| RU localization | **NOT RUN** | |
+| EN localization | **NOT RUN** | |
+
+Hosted CI on merge head (not a substitute for physical certification): Backend/Android/iOS PASS on PR #108. Risk Engine thresholds unchanged.
+
+---
+
+## Historical context (not current certification)
 
 Status: **PARTIAL — 302 primary Insights verified; full physical/store matrix remains partial**.
 
