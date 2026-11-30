@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var GROWTH_OS_EVENTS_URL_FROM_BUILD = "__GROWTH_OS_EVENTS_URL__";
+  var GROWTH_OS_EVENTS_URL_FROM_BUILD = "https://growth-os-sable-psi.vercel.app/api/v1/events";
 
   const API_BASE =
     window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
