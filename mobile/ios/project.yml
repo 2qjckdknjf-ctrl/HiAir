@@ -47,9 +47,9 @@ targets:
         INFOPLIST_FILE: HiAir/Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: com.hiair.app
         SWIFT_VERSION: 5.0
-        CURRENT_PROJECT_VERSION: 346
+        CURRENT_PROJECT_VERSION: 347
         # Live App Store is 1.1 (Apple ID 6773610034). Do not upload 1.0.1.
-        # Next intentional train is 1.2. Bump only on an explicit iOS release.
+        # App Store train 1.2 — build 347 (StoreKit scheme + subscription hardening).
         MARKETING_VERSION: "1.2"
         INFOPLIST_KEY_CFBundleDisplayName: HiAir
         INFOPLIST_KEY_UILaunchStoryboardName: LaunchScreen
@@ -122,7 +122,6 @@ targets:
         OTHER_LDFLAGS: "$(inherited) -framework StoreKitTest"
 schemes:
   HiAir:
-    storeKitConfiguration: HiAir/Configuration/HiAirPremium.storekit
     build:
       targets:
         HiAir: all
@@ -130,6 +129,8 @@ schemes:
         HiAirUITests: [test]
     run:
       config: Debug
+      # XcodeGen only honors storeKitConfiguration under run: (LaunchAction).
+      storeKitConfiguration: HiAir/Configuration/HiAirPremium.storekit
     test:
       config: Debug
       targets:
