@@ -338,9 +338,9 @@ final class AppSession: ObservableObject {
             defaults.removeObject(forKey: Keys.displayPlaceName)
         }
 
-        APIClient.setAuthInvalidatedHandler { [weak self] in
+        APIClient.setAuthInvalidatedHandler { [weak self] snapshot in
             Task { @MainActor in
-                self?.expireSessionAfterAuthFailure()
+                self?.expireSessionAfterAuthFailure(ifCurrent: snapshot)
             }
         }
         authObserver = NotificationCenter.default.addObserver(
@@ -349,14 +349,15 @@ final class AppSession: ObservableObject {
             queue: .main
         ) { [weak self] note in
             let session = note.object as? SupabaseAuthSession
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                guard let session else {
-                    self.logout()
-                    return
+            let snapshot = note.userInfo?[SupabaseAuthService.authSnapshotKey] as? APIClient.AuthSnapshot
+                ?? APIClient.getAuthSnapshot()
+            // queue:.main delivers synchronously on the main executor. Install
+            // credentials before another UI persist can write the old tokens back.
+            MainActor.assumeIsolated {
+                guard let self, self.receiveAuthSessionChange(session, ifCurrent: snapshot) else { return }
+                Task { @MainActor [weak self] in
+                    await self?.refreshEntitlement()
                 }
-                self.installAuthSession(session)
-                await self.refreshEntitlement()
             }
         }
         oauthFailedObserver = NotificationCenter.default.addObserver(
@@ -593,6 +594,18 @@ final class AppSession: ObservableObject {
         ProductAnalytics.track("onboarding_completed")
     }
 
+    @discardableResult
+    func receiveAuthSessionChange(_ auth: SupabaseAuthSession?, ifCurrent snapshot: APIClient.AuthSnapshot) -> Bool {
+        // Notification delivery may have been queued before a different login.
+        guard APIClient.isCurrentAuthSnapshot(snapshot) else { return false }
+        guard let auth else {
+            logout()
+            return false
+        }
+        installAuthSession(auth)
+        return true
+    }
+
     /// Apply Supabase tokens in one shot so `persist()` does not clear API auth mid-update.
     /// Claims durable-store ownership before writing so this account becomes the sole writer.
     func installAuthSession(_ auth: SupabaseAuthSession) {
@@ -604,6 +617,10 @@ final class AppSession: ObservableObject {
             cancelInFlightProfileEnsure(clearOutcome: true)
         }
         durableOwnershipGeneration = durableOwnership.claim(userId: auth.userId)
+        // Publish complete credentials once. Intermediate didSet/persist writes
+        // would otherwise roll back a refresh and create spurious generations.
+        let wasHydrating = isHydratingFromStore
+        isHydratingFromStore = true
         userId = auth.userId
         email = auth.email
         accessToken = auth.accessToken
@@ -619,6 +636,8 @@ final class AppSession: ObservableObject {
             locationRevision += 1
             lastProfileEnsureOutcome = nil
         }
+        isHydratingFromStore = wasHydrating
+        persist()
         HealthKitService.shared.bindAccount(userId: auth.userId)
         Task {
             await PlaceGeocodingService.shared.bindAccount(userId: auth.userId)
@@ -839,6 +858,11 @@ final class AppSession: ObservableObject {
     /// Test seam: allow a later foreground refresh cycle without waiting wall-clock debounce.
     func resetForegroundRefreshDebounceForTests() {
         lastForegroundRefreshAt = nil
+    }
+
+    func expireSessionAfterAuthFailure(ifCurrent snapshot: APIClient.AuthSnapshot) {
+        guard APIClient.isCurrentAuthSnapshot(snapshot) else { return }
+        expireSessionAfterAuthFailure()
     }
 
     func expireSessionAfterAuthFailure() {
@@ -1374,15 +1398,17 @@ final class AppSession: ObservableObject {
     }
 
     private func restoreSupabaseSession() async {
+        let snapshot = APIClient.getAuthSnapshot()
         do {
             guard let session = try await supabaseAuth.restoreSessionIfNeeded() else {
                 return
             }
-            userId = session.userId
-            email = session.email
-            accessToken = session.accessToken
-            refreshToken = session.refreshToken
-            authNotice = ""
+            let current = APIClient.getAuthSnapshot()
+            guard current.generation == snapshot.generation,
+                  current.state?.userId == session.userId,
+                  current.state?.accessToken == session.accessToken,
+                  current.state?.refreshToken == session.refreshToken else { return }
+            installAuthSession(session)
         } catch {
             // Keep local session as source of truth when restore fails.
         }
@@ -2175,6 +2201,8 @@ enum HiAirL10n {
             "settings.ai_guide_open": "ИИ-гид",
             "settings.onboarding_reopen": "Показать онбординг снова",
             "settings.notifications_off_hint": "Уведомления выключены. Вы можете пропустить важные предупреждения о жаре и воздухе.",
+            "settings.product_analytics": "Продуктовая аналитика",
+            "settings.product_analytics_hint": "Только обезличенные события использования (без локации и здоровья). Можно отключить в любой момент.",
             "settings.privacy_export": "Экспортировать мои данные",
             "settings.privacy_export_ready": "Секций данных",
             "settings.privacy_export_done": "Экспорт данных готов.",
@@ -3079,6 +3107,8 @@ enum HiAirL10n {
             "settings.ai_guide_open": "AI Assistant",
             "settings.onboarding_reopen": "Open onboarding again",
             "settings.notifications_off_hint": "Notifications are off. You may miss important heat and air alerts.",
+            "settings.product_analytics": "Product analytics",
+            "settings.product_analytics_hint": "Privacy-minimized usage events only (no location or health). You can turn this off anytime.",
             "settings.privacy_export": "Export my data",
             "settings.privacy_export_ready": "Data sections",
             "settings.privacy_export_done": "Data export is ready.",

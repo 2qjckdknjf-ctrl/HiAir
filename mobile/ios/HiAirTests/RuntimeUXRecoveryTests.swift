@@ -539,6 +539,245 @@ final class HealthSyncCoordinatorRaceTests: XCTestCase {
     }
 
     @MainActor
+    func testPendingDeleteSurvivesAnotherAccountsSuccessfulRevokeAndRelaunch() async throws {
+        let service = await seedConnected("user-a")
+        service.testRemoteDeleteHandler = { throw URLError(.notConnectedToInternet) }
+        await service.deleteHealthData(userId: "user-a", accessToken: "token-a")
+        service.clearAccountSession()
+        service.bindAccount(userId: "user-b")
+        service.testRemoteRevokeHandler = {}
+        await service.revokeConsent(userId: "user-b", accessToken: "token-b")
+
+        let restored = HealthKitService(defaults: try XCTUnwrap(isolatedDefaults))
+        restored.bindAccount(userId: "user-a")
+        XCTAssertEqual(restored.pendingCleanupUserId, "user-a")
+        XCTAssertEqual(restored.pendingCleanupKind, .deleteHealthData)
+        XCTAssertEqual(restored.connectionState, .revokeFailed)
+        XCTAssertFalse(restored.hasDurableConsent(for: "user-a"))
+        var deleteAttempts = 0
+        var revokeAttempts = 0
+        restored.testRemoteDeleteHandler = { deleteAttempts += 1 }
+        restored.testRemoteRevokeHandler = { revokeAttempts += 1 }
+        await restored.retryPendingRemoteCleanup(userId: "user-b", accessToken: "token-b")
+        XCTAssertEqual(deleteAttempts, 0)
+        XCTAssertEqual(revokeAttempts, 0)
+        restored.bindAccount(userId: "user-b")
+        await restored.retryPendingRemoteCleanup(userId: "user-b", accessToken: "token-b")
+        XCTAssertEqual(deleteAttempts, 0)
+        XCTAssertEqual(revokeAttempts, 0)
+        restored.bindAccount(userId: "user-a")
+        await restored.retryPendingRemoteCleanup(userId: "user-a", accessToken: "token-a")
+        XCTAssertEqual(deleteAttempts, 1)
+        XCTAssertNil(restored.pendingCleanupKind)
+    }
+
+    @MainActor
+    func testEachAccountsFailedCleanupSurvivesRelaunchAndBlocksServerRehydration() async throws {
+        let service = await seedConnected("user-a")
+        service.testRemoteDeleteHandler = { throw URLError(.notConnectedToInternet) }
+        await service.deleteHealthData(userId: "user-a", accessToken: "token-a")
+        service.clearAccountSession()
+        service.bindAccount(userId: "user-b")
+        service.testRemoteRevokeHandler = { throw URLError(.notConnectedToInternet) }
+        await service.revokeConsent(userId: "user-b", accessToken: "token-b")
+
+        let restored = HealthKitService(defaults: try XCTUnwrap(isolatedDefaults))
+        restored.bindAccount(userId: "user-b")
+        XCTAssertEqual(restored.pendingCleanupUserId, "user-b")
+        XCTAssertEqual(restored.pendingCleanupKind, .revokeConsent)
+        XCTAssertEqual(restored.connectionState, .remoteRevokePending)
+        restored.bindAccount(userId: "user-a")
+        XCTAssertEqual(restored.pendingCleanupUserId, "user-a")
+        XCTAssertEqual(restored.pendingCleanupKind, .deleteHealthData)
+        restored.reconcileServerConsent(userId: "user-a", isActive: true)
+        XCTAssertFalse(restored.hasDurableConsent(for: "user-a"))
+        XCTAssertEqual(restored.connectionState, .revokeFailed)
+        restored.testCollectHandler = { ([], nil) }
+        await restored.runHealthSyncForTests(userId: "user-a", accessToken: "token-a", profileId: nil)
+        XCTAssertEqual(restored.testUploadAttemptCount, 0)
+        XCTAssertFalse(restored.hasSyncInFlightForTests)
+    }
+
+    @MainActor
+    func testLegacyPendingCleanupMigratesWithoutDroppingOtherAccountOrDowngradingDelete() async throws {
+        let defaults = try XCTUnwrap(isolatedDefaults)
+        defaults.set(["user-a": "deleteHealthData", "user-b": "revokeConsent"], forKey: "hiair.health.pendingCleanups")
+        defaults.set("user-a", forKey: "hiair.health.pendingCleanupUserId")
+        defaults.set("revokeConsent", forKey: "hiair.health.pendingCleanupKind")
+        let service = HealthKitService(defaults: defaults)
+        service.bindAccount(userId: "user-a")
+        XCTAssertEqual(service.pendingCleanupKind, .deleteHealthData)
+        XCTAssertNil(defaults.object(forKey: "hiair.health.pendingCleanupUserId"))
+        XCTAssertNil(defaults.object(forKey: "hiair.health.pendingCleanupKind"))
+
+        let restored = HealthKitService(defaults: defaults)
+        restored.bindAccount(userId: "user-b")
+        XCTAssertEqual(restored.pendingCleanupKind, .revokeConsent)
+        restored.testRemoteRevokeHandler = {}
+        await restored.retryPendingRemoteCleanup(userId: "user-b", accessToken: "token-b")
+        restored.bindAccount(userId: "user-a")
+        XCTAssertEqual(restored.pendingCleanupKind, .deleteHealthData)
+        XCTAssertEqual(restored.connectionState, .revokeFailed)
+    }
+
+    @MainActor
+    func testLegacyOnlyPendingDeleteSurvivesMigrationAndSecondLaunch() async throws {
+        let defaults = try XCTUnwrap(isolatedDefaults)
+        defaults.set("user-a", forKey: "hiair.health.pendingCleanupUserId")
+        defaults.set("deleteHealthData", forKey: "hiair.health.pendingCleanupKind")
+        _ = HealthKitService(defaults: defaults)
+        let restored = HealthKitService(defaults: defaults)
+        restored.bindAccount(userId: "user-a")
+        XCTAssertEqual(restored.pendingCleanupUserId, "user-a")
+        XCTAssertEqual(restored.pendingCleanupKind, .deleteHealthData)
+        XCTAssertEqual(restored.connectionState, .revokeFailed)
+    }
+
+    @MainActor
+    func testSuccessfulRevokeDoesNotDiscardPendingDeleteForSameAccount() async {
+        let service = await seedConnected("user-a")
+        service.testRemoteDeleteHandler = { throw URLError(.timedOut) }
+        await service.deleteHealthData(userId: "user-a", accessToken: "token-a")
+        service.testRemoteRevokeHandler = {}
+        await service.revokeConsent(userId: "user-a", accessToken: "token-a")
+        XCTAssertEqual(service.pendingCleanupKind, .deleteHealthData)
+        XCTAssertEqual(service.connectionState, .revokeFailed)
+        var deleteAttempts = 0
+        service.testRemoteDeleteHandler = { deleteAttempts += 1 }
+        await service.retryPendingRemoteCleanup(userId: "user-a", accessToken: "token-a")
+        XCTAssertEqual(deleteAttempts, 1)
+        XCTAssertNil(service.pendingCleanupKind)
+    }
+
+    @MainActor
+    func testLateRevokeSuccessCannotClearANewerPendingDelete() async {
+        let service = await seedConnected("user-a")
+        let started = expectation(description: "revoke started")
+        var finishRevoke: CheckedContinuation<Void, Never>?
+        service.testRemoteRevokeHandler = {
+            await withCheckedContinuation { continuation in
+                finishRevoke = continuation
+                started.fulfill()
+            }
+        }
+        let revoke = Task { await service.revokeConsent(userId: "user-a", accessToken: "token-a") }
+        await fulfillment(of: [started], timeout: 2)
+        service.testRemoteDeleteHandler = { throw URLError(.timedOut) }
+        await service.deleteHealthData(userId: "user-a", accessToken: "token-a")
+        finishRevoke?.resume()
+        await revoke.value
+        XCTAssertEqual(service.pendingCleanupKind, .deleteHealthData)
+        XCTAssertEqual(service.connectionState, .revokeFailed)
+    }
+
+    @MainActor
+    func testLateDeleteSuccessCannotClearANewerFailedDelete() async {
+        let service = await seedConnected("user-a")
+        let started = expectation(description: "first delete started")
+        var finishDelete: CheckedContinuation<Void, Never>?
+        service.testRemoteDeleteHandler = {
+            await withCheckedContinuation { continuation in
+                finishDelete = continuation
+                started.fulfill()
+            }
+        }
+        let firstDelete = Task { await service.deleteHealthData(userId: "user-a", accessToken: "token-a") }
+        await fulfillment(of: [started], timeout: 2)
+        service.testRemoteDeleteHandler = { throw URLError(.timedOut) }
+        await service.deleteHealthData(userId: "user-a", accessToken: "token-a")
+        finishDelete?.resume()
+        await firstDelete.value
+        XCTAssertEqual(service.pendingCleanupKind, .deleteHealthData)
+        XCTAssertEqual(service.connectionState, .revokeFailed)
+    }
+
+    @MainActor
+    func testLateRevokeFailureCannotResurrectCleanupAfterNewerDeleteSucceeded() async {
+        let service = await seedConnected("user-a")
+        let started = expectation(description: "revoke started")
+        var finishRevoke: CheckedContinuation<Void, Error>?
+        service.testRemoteRevokeHandler = {
+            try await withCheckedThrowingContinuation { continuation in
+                finishRevoke = continuation
+                started.fulfill()
+            }
+        }
+        let revoke = Task { await service.revokeConsent(userId: "user-a", accessToken: "token-a") }
+        await fulfillment(of: [started], timeout: 2)
+        service.testRemoteDeleteHandler = {}
+        await service.deleteHealthData(userId: "user-a", accessToken: "token-a")
+        finishRevoke?.resume(throwing: URLError(.timedOut))
+        await revoke.value
+        XCTAssertNil(service.pendingCleanupKind)
+        XCTAssertEqual(service.connectionState, .notConnected)
+    }
+
+    @MainActor
+    func testCleanupBarrierSurvivesRelaunchBeforeAnInFlightGrantCompletes() async throws {
+        let defaults = try XCTUnwrap(isolatedDefaults)
+        for kind in [WearableRemoteCleanupKind.revokeConsent, .deleteHealthData] {
+            let service = await seedConnected("user-a")
+            let started = expectation(description: "consent save started before \(kind)")
+            var finishSave: CheckedContinuation<Void, Never>?
+            service.testRemoteConsentSaveHandler = {
+                await withCheckedContinuation { continuation in
+                    finishSave = continuation
+                    started.fulfill()
+                }
+            }
+            let save = Task {
+                do {
+                    try await service.saveConsent(userId: "user-a", accessToken: "token-a")
+                    return false
+                } catch is CancellationError {
+                    return true
+                } catch {
+                    return false
+                }
+            }
+            await fulfillment(of: [started], timeout: 2)
+            service.testRemoteRevokeHandler = {}
+            service.testRemoteDeleteHandler = {}
+            if kind == .deleteHealthData {
+                await service.deleteHealthData(userId: "user-a", accessToken: "token-a")
+            } else {
+                await service.revokeConsent(userId: "user-a", accessToken: "token-a")
+            }
+
+            // Simulate a new process before the original grant's response arrives.
+            let relaunched = HealthKitService(defaults: defaults)
+            relaunched.bindAccount(userId: "user-a")
+            XCTAssertEqual(relaunched.pendingCleanupKind, kind)
+            XCTAssertFalse(relaunched.hasDurableConsent(for: "user-a"))
+            relaunched.reconcileServerConsent(userId: "user-a", isActive: true)
+            XCTAssertFalse(relaunched.hasDurableConsent(for: "user-a"))
+            var newGrants = 0
+            relaunched.testRemoteConsentSaveHandler = { newGrants += 1 }
+            do {
+                try await relaunched.saveConsent(userId: "user-a", accessToken: "token-a")
+                XCTFail("Pending cleanup must block another consent grant")
+            } catch {}
+            XCTAssertEqual(newGrants, 0)
+
+            finishSave?.resume()
+            let discarded = await save.value
+            XCTAssertTrue(discarded)
+            XCTAssertEqual(service.pendingCleanupKind, kind)
+            service.reconcileServerConsent(userId: "user-a", isActive: true)
+            XCTAssertFalse(service.hasDurableConsent(for: "user-a"))
+
+            let retry = HealthKitService(defaults: defaults)
+            retry.bindAccount(userId: "user-a")
+            retry.testRemoteDeleteHandler = {}
+            retry.testRemoteRevokeHandler = {}
+            await retry.retryPendingRemoteCleanup(userId: "user-a", accessToken: "token-a")
+            XCTAssertNil(retry.pendingCleanupKind)
+            XCTAssertEqual(retry.connectionState, .notConnected)
+            XCTAssertFalse(retry.hasDurableConsent(for: "user-a"))
+        }
+    }
+
+    @MainActor
     func testDashboardStyleSyncRevokePreventsUpload() async {
         let service = await seedConnected("user-a")
         service.testCollectHandler = { ([], nil) }

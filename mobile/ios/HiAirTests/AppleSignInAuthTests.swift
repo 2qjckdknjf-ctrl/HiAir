@@ -16,10 +16,25 @@ private final class FakeAppleSignIn: AppleSignInStarting {
 private final class FakeAppleCredentialState: AppleIDCredentialStateChecking {
     var state: AppleIDCredentialState = .authorized
     var lastUserID: String?
+    var hold = false
+    var didStart: (() -> Void)?
+    private var continuation: CheckedContinuation<AppleIDCredentialState, Never>?
 
     func state(forUserID userID: String) async -> AppleIDCredentialState {
         lastUserID = userID
+        if hold {
+            return await withCheckedContinuation { continuation in
+                self.continuation = continuation
+                didStart?()
+            }
+        }
         return state
+    }
+
+    func release(_ state: AppleIDCredentialState) {
+        let pending = continuation
+        continuation = nil
+        pending?.resume(returning: state)
     }
 }
 
@@ -100,6 +115,8 @@ final class AppleSignInAuthTests: XCTestCase {
         appleUsers.clear()
         appleSignIn.startCount = 0
         credentialState.state = .authorized
+        credentialState.hold = false
+        credentialState.didStart = nil
     }
 
     override func tearDown() async throws {
@@ -185,7 +202,7 @@ final class AppleSignInAuthTests: XCTestCase {
         ]
         APIClient.setAuthState(
             APIClient.AuthState(
-                userId: "user-old",
+                userId: "user-restored",
                 accessToken: "access-old",
                 refreshToken: "refresh-old"
             )
@@ -223,5 +240,45 @@ final class AppleSignInAuthTests: XCTestCase {
         XCTAssertNil(APIClient.getAuthState())
         XCTAssertEqual(AppleAuthURLProtocol.requests.count, 0)
         XCTAssertEqual(credentialState.lastUserID, "apple.user.revoked")
+    }
+
+    private func assertDelayedRevocationCannotClearNewLogin(restore: Bool) async throws {
+        appleUsers.save("apple.user.a")
+        APIClient.setAuthState(APIClient.AuthState(userId: "user-a", accessToken: "bearer-a", refreshToken: "refresh-a"))
+        let started = expectation(description: "Apple credential check reached suspension")
+        credentialState.hold = true
+        credentialState.didStart = { started.fulfill() }
+        let service = makeService()
+        var nilPosts = 0
+        let observer = NotificationCenter.default.addObserver(
+            forName: SupabaseAuthService.sessionDidChange, object: nil, queue: nil
+        ) { note in
+            if note.object == nil { nilPosts += 1 }
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        let check = Task { @MainActor () throws -> SupabaseAuthSession? in
+            if restore { return try await service.restoreSessionIfNeeded() }
+            await service.enforceAppleCredentialStateIfNeeded()
+            return nil
+        }
+        await fulfillment(of: [started], timeout: 2)
+        let accountB = APIClient.AuthState(userId: "user-b", accessToken: "bearer-b", refreshToken: "refresh-b")
+        APIClient.setAuthState(accountB)
+        appleUsers.save("apple.user.b")
+        credentialState.release(.revoked)
+        let result = try await check.value
+        XCTAssertNil(result)
+        XCTAssertEqual(APIClient.getAuthState(), accountB)
+        XCTAssertEqual(appleUsers.current(), "apple.user.b")
+        XCTAssertEqual(nilPosts, 0)
+        XCTAssertTrue(AppleAuthURLProtocol.requests.isEmpty)
+    }
+
+    func testDelayedAppleRevocationDuringRestoreCannotClearAccountB() async throws {
+        try await assertDelayedRevocationCannotClearNewLogin(restore: true)
+    }
+
+    func testDelayedAppleRevocationDuringEnforcementCannotClearAccountB() async throws {
+        try await assertDelayedRevocationCannotClearNewLogin(restore: false)
     }
 }

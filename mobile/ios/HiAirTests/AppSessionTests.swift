@@ -653,3 +653,118 @@ final class AppSessionLogoutRemoteRevokeTests: XCTestCase {
         XCTAssertEqual(APIClient.getAuthState()?.accessToken, "bearer-b")
     }
 }
+
+extension AppSessionLogoutRemoteRevokeTests {
+    @MainActor
+    func testQueuedRefreshDeliveryCannotReplaceNewAccount() async throws {
+        let harness = IsolatedSessionDurableHarness()
+        defer { harness.tearDown() }
+        let session = harness.makeSession(revoker: RecordingRemoteSessionRevoker())
+        installLocalSession(session, userId: "user-a", accessToken: "bearer-a", refreshToken: "refresh-a")
+        let refreshedA = SupabaseAuthSession(
+            userId: "user-a", email: "a@example.com", accessToken: "refreshed-a", refreshToken: "rotated-a"
+        )
+        let snapshot = try XCTUnwrap(APIClient.installRefreshedSession(refreshedA, ifCurrent: APIClient.getAuthSnapshot()))
+        // Exercise a delivery queued before B using the production consumer.
+        // No suspension occurs until B is installed, so delivery is deterministically late.
+        let queuedDelivery = Task { @MainActor in
+            session.receiveAuthSessionChange(refreshedA, ifCurrent: snapshot)
+        }
+        installLocalSession(session, userId: "user-b", accessToken: "bearer-b", refreshToken: "refresh-b")
+        let accepted = await queuedDelivery.value
+        XCTAssertFalse(accepted)
+        XCTAssertEqual(session.userId, "user-b")
+        XCTAssertEqual(session.accessToken, "bearer-b")
+        XCTAssertEqual(harness.peekAuth().userId, "user-b")
+        XCTAssertEqual(harness.peekAuth().access, "bearer-b")
+        XCTAssertEqual(APIClient.getAuthState()?.userId, "user-b")
+        XCTAssertEqual(APIClient.getAuthState()?.accessToken, "bearer-b")
+    }
+
+    @MainActor
+    func testQueuedAuthInvalidationCannotExpireNewAccount() async {
+        let harness = IsolatedSessionDurableHarness()
+        defer { harness.tearDown() }
+        let session = harness.makeSession(revoker: RecordingRemoteSessionRevoker())
+        installLocalSession(session, userId: "user-a", accessToken: "bearer-a", refreshToken: "refresh-a")
+        APIClient.setAuthState(nil)
+        let invalidatedSnapshot = APIClient.getAuthSnapshot()
+        let queuedInvalidation = Task { @MainActor in
+            session.expireSessionAfterAuthFailure(ifCurrent: invalidatedSnapshot)
+        }
+        installLocalSession(session, userId: "user-b", accessToken: "bearer-b", refreshToken: "refresh-b")
+        await queuedInvalidation.value
+        XCTAssertEqual(session.userId, "user-b")
+        XCTAssertEqual(session.accessToken, "bearer-b")
+        XCTAssertEqual(session.authNotice, "")
+        XCTAssertEqual(harness.peekAuth().userId, "user-b")
+        XCTAssertEqual(harness.peekAuth().access, "bearer-b")
+        XCTAssertEqual(APIClient.getAuthState()?.userId, "user-b")
+    }
+
+    @MainActor
+    func testInstallingRefreshedCredentialsDoesNotChangeSessionGeneration() throws {
+        let harness = IsolatedSessionDurableHarness()
+        defer { harness.tearDown() }
+        let session = harness.makeSession(revoker: RecordingRemoteSessionRevoker())
+        installLocalSession(session, userId: "user-a", accessToken: "bearer-a", refreshToken: "refresh-a")
+        let originalSnapshot = APIClient.getAuthSnapshot()
+        let refreshed = SupabaseAuthSession(
+            userId: "user-a", email: "a@example.com", accessToken: "refreshed-a", refreshToken: "rotated-a"
+        )
+        let refreshedSnapshot = try XCTUnwrap(APIClient.installRefreshedSession(refreshed, ifCurrent: originalSnapshot))
+        session.installAuthSession(refreshed)
+        XCTAssertEqual(APIClient.getAuthSnapshot(), refreshedSnapshot)
+        XCTAssertEqual(refreshedSnapshot.generation, originalSnapshot.generation)
+        XCTAssertEqual(harness.peekAuth().access, "refreshed-a")
+        XCTAssertEqual(harness.peekAuth().refresh, "rotated-a")
+    }
+}
+
+private final class SessionNotificationNoNetworkProtocol: URLProtocol {
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        client?.urlProtocol(self, didFailWithError: URLError(.cancelled))
+    }
+    override func stopLoading() {}
+}
+
+extension AppSessionLogoutRemoteRevokeTests {
+    @MainActor
+    func testRefreshNotificationPersistsNewTokensBeforeUnrelatedUIPersist() throws {
+        let harness = IsolatedSessionDurableHarness()
+        defer { harness.tearDown() }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [SessionNotificationNoNetworkProtocol.self]
+        let api = APIClient(
+            baseURL: URL(string: "https://api.test.hiair.invalid")!,
+            session: URLSession(configuration: configuration)
+        )
+        let session = AppSession(
+            remoteSessionRevoker: RecordingRemoteSessionRevoker(),
+            defaults: harness.defaults, credentials: harness.credentials,
+            durableOwnership: harness.ownership, apiClient: api
+        )
+        defer {
+            session.cancelLifecycleForTests()
+            APIClient.setAuthState(nil)
+        }
+        installLocalSession(session, userId: "user-a", accessToken: "bearer-a", refreshToken: "refresh-a")
+        let refreshed = SupabaseAuthSession(
+            userId: "user-a", email: "a@example.com", accessToken: "refreshed-a", refreshToken: "rotated-a"
+        )
+        let snapshot = try XCTUnwrap(APIClient.installRefreshedSession(refreshed, ifCurrent: APIClient.getAuthSnapshot()))
+        NotificationCenter.default.post(
+            name: SupabaseAuthService.sessionDidChange, object: refreshed,
+            userInfo: [SupabaseAuthService.authSnapshotKey: snapshot]
+        )
+        // No await: the UI write follows notification posting in the same actor turn.
+        session.preferredLanguage = "en"
+        XCTAssertEqual(session.accessToken, "refreshed-a")
+        XCTAssertEqual(session.refreshToken, "rotated-a")
+        XCTAssertEqual(harness.peekAuth().access, "refreshed-a")
+        XCTAssertEqual(harness.peekAuth().refresh, "rotated-a")
+        XCTAssertEqual(APIClient.getAuthSnapshot(), snapshot)
+    }
+}

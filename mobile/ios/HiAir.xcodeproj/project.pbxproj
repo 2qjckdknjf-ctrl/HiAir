@@ -102,6 +102,7 @@
 		E181DAAD698B8A895596F5C9 /* HiAirHumanDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B225391F981853BB27DC62E7 /* HiAirHumanDate.swift */; };
 		E28D30B53EBF55C4AD19399C /* HiAirShadow.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDCAAB0F752D4878B739FE9A /* HiAirShadow.swift */; };
 		E3FD1B7D4C89BE80F522389A /* HiAirV2Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = E040EF10D98811C8A05BAB8D /* HiAirV2Theme.swift */; };
+		E55C3E40F8507D629A8E8E4A /* ProductAnalyticsConsentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37A3E5CE7AFB3AFC15104F8 /* ProductAnalyticsConsentTests.swift */; };
 		E7ED5E21F3AE2BC0F37ECEF1 /* IPadSandboxPurchaseUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49FFC765953D210929DB1427 /* IPadSandboxPurchaseUITests.swift */; };
 		E8574E435130C15C6FC138B9 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BE2C91E83B123C0F9EC463D0 /* PrivacyInfo.xcprivacy */; };
 		E8BD8007A0F000FF990B49F1 /* ForecastDTOTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6035BCFBCB2EFEFE6B28CB45 /* ForecastDTOTests.swift */; };
@@ -209,6 +210,7 @@
 		A0B75F7FAF52543E6F33F582 /* TimeOfDayBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeOfDayBackground.swift; sourceTree = "<group>"; };
 		A2D7F3A710D505EA46FFC5E8 /* AccountEligibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountEligibilityTests.swift; sourceTree = "<group>"; };
 		A364D644D684423921A0EDAA /* StoreProductFetching.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreProductFetching.swift; sourceTree = "<group>"; };
+		A37A3E5CE7AFB3AFC15104F8 /* ProductAnalyticsConsentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductAnalyticsConsentTests.swift; sourceTree = "<group>"; };
 		A6F8963CB387D9686FCCA407 /* MatrixStateScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatrixStateScreenshotTests.swift; sourceTree = "<group>"; };
 		A995EC21CCEE6CB54421DDCF /* SubscriptionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionService.swift; sourceTree = "<group>"; };
 		AA4DA4D6012AFA1C4003ECBD /* UITestBootstrap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestBootstrap.swift; sourceTree = "<group>"; };
@@ -414,6 +416,7 @@
 				CCFBA10AF3A09D3861286628 /* InfoPlistPackagingTests.swift */,
 				054B7A2FF4D2727CF1F416F0 /* InsightsLoadingTests.swift */,
 				AF5EDBAE81558D23A4B388E6 /* PaywallLocalizationContractTests.swift */,
+				A37A3E5CE7AFB3AFC15104F8 /* ProductAnalyticsConsentTests.swift */,
 				2DAE1DA0A37DFC548AF3687D /* ProfileEnsureTests.swift */,
 				5AC2FF57561B3EFDA6CC22DA /* RuntimeUXRecoveryTests.swift */,
 				67847104B8F30C42099F2318 /* SettingsDisconnectLocalFirstTests.swift */,
@@ -655,6 +658,7 @@
 				620932E297A0EFA3FE5AA010 /* InfoPlistPackagingTests.swift in Sources */,
 				5AEA09683A4C48D2D8B8AF67 /* InsightsLoadingTests.swift in Sources */,
 				7321D183C576FE8BB94645C3 /* PaywallLocalizationContractTests.swift in Sources */,
+				E55C3E40F8507D629A8E8E4A /* ProductAnalyticsConsentTests.swift in Sources */,
 				630FD44D484D2D68453486A9 /* ProfileEnsureTests.swift in Sources */,
 				116362F5B5F2F56299C94173 /* RuntimeUXRecoveryTests.swift in Sources */,
 				79DDAA28852A36E88E5C25D4 /* SettingsDisconnectLocalFirstTests.swift in Sources */,
@@ -768,7 +772,7 @@
 				CODE_SIGN_ENTITLEMENTS = HiAir/HiAir.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 308;
+				CURRENT_PROJECT_VERSION = 347;
 				DEVELOPMENT_TEAM = 43A4KW5BKB;
 				GENERATE_INFOPLIST_FILE = YES;
 				HIAIR_AUTH_REDIRECT_URI = "hiair://auth/callback";
@@ -855,7 +859,7 @@
 				CODE_SIGN_ENTITLEMENTS = HiAir/HiAir.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 308;
+				CURRENT_PROJECT_VERSION = 347;
 				DEVELOPMENT_TEAM = 43A4KW5BKB;
 				GENERATE_INFOPLIST_FILE = YES;
 				HIAIR_AUTH_REDIRECT_URI = "hiair://auth/callback";

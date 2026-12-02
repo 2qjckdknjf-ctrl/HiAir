@@ -1,8 +1,14 @@
 import argparse
 import os
+import sys
 from dataclasses import dataclass
+from pathlib import Path
 
 from dotenv import dotenv_values
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from app.services.openai_provider_policy import is_approved_openai_base_url
 
 
 @dataclass
@@ -248,6 +254,10 @@ def _run_checks(env: dict[str, str]) -> list[CheckResult]:
     _check_positive_int(env, checks, "RETENTION_SECRET_ROTATION_EVENTS_DAYS")
 
     openai_key = env.get("OPENAI_API_KEY", "").strip()
+    openai_base_url = env.get(
+        "OPENAI_BASE_URL",
+        "https://api.openai.com/v1/chat/completions",
+    ).strip()
     if protected_env and not openai_key:
         checks.append(
             CheckResult(
@@ -257,6 +267,18 @@ def _run_checks(env: dict[str, str]) -> list[CheckResult]:
         )
     elif openai_key:
         checks.append(CheckResult("OK", "OPENAI_API_KEY is configured."))
+
+    if openai_key or protected_env:
+        if is_approved_openai_base_url(openai_base_url):
+            checks.append(CheckResult("OK", "OPENAI_BASE_URL is on the approved HTTPS inference allowlist."))
+        else:
+            checks.append(
+                CheckResult(
+                    "ERROR",
+                    "OPENAI_BASE_URL must use an approved HTTPS inference host "
+                    "without URL credentials or a non-standard port.",
+                )
+            )
 
     sample_fallback_raw = env.get("ENVIRONMENT_ALLOW_SAMPLE_FALLBACK", "").strip().lower()
     if protected_env:

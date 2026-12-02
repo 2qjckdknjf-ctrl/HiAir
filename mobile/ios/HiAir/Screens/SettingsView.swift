@@ -44,6 +44,24 @@ final class SettingsViewModel: ObservableObject {
     @Published var userId = ""
     @Published var accessToken = ""
     @Published var pushAlertsEnabled = true
+    @Published var productAnalyticsEnabled = false
+
+    func refreshProductAnalyticsConsent(userId: String) {
+        productAnalyticsEnabled = ProductAnalytics.consentGranted(for: userId)
+    }
+
+    func setProductAnalyticsEnabled(_ enabled: Bool, userId: String) {
+        guard ProductAnalytics.setAnalyticsConsent(enabled, userId: userId) else { return }
+        refreshProductAnalyticsConsent(userId: userId)
+    }
+
+    func productAnalyticsBinding(userId: String) -> Binding<Bool> {
+        // Capture the account rendered by this control, not a later session value.
+        Binding(
+            get: { ProductAnalytics.consentGranted(for: userId) },
+            set: { [weak self] enabled in self?.setProductAnalyticsEnabled(enabled, userId: userId) }
+        )
+    }
     @Published var riskThreshold = "high"
     @Published var quietHoursStart = 22
     @Published var quietHoursEnd = 7
@@ -1711,6 +1729,10 @@ struct SettingsView: View {
                             .font(AuroraTokens.Typography.bodyMD)
                             .foregroundStyle(HiAirV2Theme.secondaryText)
                     }
+                    Toggle(session.l("settings.product_analytics"), isOn: viewModel.productAnalyticsBinding(userId: session.userId))
+                    Text(session.l("settings.product_analytics_hint"))
+                        .font(AuroraTokens.Typography.caption)
+                        .foregroundStyle(HiAirV2Theme.tertiaryText)
                     Button(viewModel.loading ? session.l("settings.loading") : session.l("settings.privacy_export")) {
                         Task { await viewModel.exportPrivacyData() }
                     }
@@ -1766,7 +1788,11 @@ struct SettingsView: View {
         }
         .hiAirPageBackground()
         .accessibilityIdentifier(HiAirAccessibilityID.Settings.root)
+        .onChange(of: session.userId) { userId in
+            viewModel.refreshProductAnalyticsConsent(userId: userId)
+        }
         .onAppear {
+            viewModel.refreshProductAnalyticsConsent(userId: session.userId)
             if viewModel.userId.isEmpty {
                 viewModel.userId = session.userId
             }
