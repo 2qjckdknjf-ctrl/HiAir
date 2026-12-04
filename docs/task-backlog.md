@@ -387,3 +387,14 @@ AC: воспроизводимый протокол + availability decision; п�
 CORE inventory и существующие HIAIR-REL-001/EXT release blockers → закрытие доказанных текущих дефектов → P2 offline research при выполненных gates. Исходный task/preflight, base/main HEAD, caller→permissions→persistence→readback, same-task replay, independent review, no weakening, resume checkpoint и finite queue из Nov29 сохраняются. Первый green не завершает незакрытую очередь; внешняя зависимость блокирует только свой шаг.
 
 Общие Growth/ROMA contracts — только готовый adapter и разрешённые обезличенные aggregate/provenance; отдельные project datasets/DB/storage/credentials сохраняются. LOCAL_PRIMARY + paid REVIEW-only общих Model Arena остаётся политикой, бюджет не разрешает paid executor/default. Не активировать #105 experiments, GigaAM/GigaChat/d1.3/v2.video/AdvMMN, Docker Sandboxes или AIFS/AirMPA по факту наличия в backlog. Merge/deploy/store submission/messages/real data operations требуют конкретного действующего scope.
+
+
+## Сверка release evidence — 2026-12-04 Europe/Madrid
+
+HIAIR-REL-001 / EXT003–005: main `18200fea1cbb3fc54d69b3e710fa8fccd7faa1c4` не изменился после03.12. [#124](https://github.com/2qjckdknjf-ctrl/HiAir/pull/124) MERGED — web Safari/tablet/contrast. Pages47051732771 SUCCESS; [iOS47051645376](https://github.com/2qjckdknjf-ctrl/HiAir/actions/runs/47051645376) на `99d8b8b58b2609e24b0cd01e7d98014ceef11219` SUCCESS при SKIPPED build/unit steps. Он не закрывает прежний SubscriptionServiceTests.testHungPostSyncReadIsUnavailableNotEmptyOrPremium FAIL и не доказывает новый native build.
+
+[External Blocker Ops47068414021](https://github.com/2qjckdknjf-ctrl/HiAir/actions/runs/47068414021),03.12 09:39CET: EXT003/004/005 INCOMPLETE/placeholders. Исторический текст о закрытии external gates сохраняется с датой; текущий independent verdict BLOCKED. RELEASE_TRAIN.json blob `f8403592f386b08764e4e54fc9766030821cd055` всё ещё описывает346/source1d1ec8f2; REAL_DEVICE_QA_REPORT.md blob `27ecd6f63d5c46dd71cdecd3965f71648bdf7863` остаётся BLOCKED. Это требует reconciliation с build347, не нового implementation существующих Forecast/Action/Travel/Health.
+
+P0: actual native test rerun и source→build→store→device provenance; P0: strict EXT003/004/005 evidence; P1: физическая347 QA, restore/account isolation/freshness и SC visual checks. EXT owner2qjckdknjf-ctrl; device verifier не назначен. AC: exact build/device/date/installer receipts, реальные restore и stale/missing-data negatives, полный независимый verdict; skipped/Library QA scenario не PASS. Не публиковать секреты или health data. Risk Engine и experiments OFF сохраняются.
+
+PR104 metadata04.12: mergeable=true/behind, base.sha983229d1 отличается от отдельно разрешённого main18200fea; REF_METADATA_STALE. Вчерашнее mergeable=false не переносить как текущий подтверждённый CONFLICT. Main backlog blob неизменен; эта docs-only запись сохраняет прежний текст и не делает merge/deploy/store submission.
