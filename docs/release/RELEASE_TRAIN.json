@@ -1,9 +1,12 @@
 {
   "marketing_version": "1.2",
-  "ios_build": 346,
+  "ios_build": 347,
   "android_version_name": "1.2.0",
   "android_version_code": 305,
   "public_submission": "OWNER_VERIFICATION_REQUIRED",
-  "source_sha": "1d1ec8f24affe4307c5b62ef71834bdaaffe0122",
-  "note": "iOS CURRENT_PROJECT_VERSION 346; Android default versionCode 305; physical certification still BLOCKED"
+  "source_sha": "18200fea1cbb3fc54d69b3e710fa8fccd7faa1c4",
+  "ios_build_introducing_commit": "95f46ccf4c07e21ea925bffba2d0f4be0a94bbdc",
+  "ios_build_merged_via": "5787ce9a264eb4bc41f79c911eb443bd3d018197",
+  "production_api_deploy_git_sha_observed": "1d1ec8f24affe4307c5b62ef71834bdaaffe0122",
+  "note": "iOS CURRENT_PROJECT_VERSION 347 from 95f46ccf; main tip 18200fea includes #123+#124. Physical iPhone unlocked 2026-12-05: dashboard+catalog PASS; Restore/Action/Insights FAIL. Production API still on 1d1ec8f2 (behind main). Physical certification Status remains BLOCKED / PARTIAL."
 }

@@ -1,0 +1,72 @@
+{
+  "updated_at": "2026-12-05T12:45:00+01:00",
+  "base_sha": "18200fea1cbb3fc54d69b3e710fa8fccd7faa1c4",
+  "branch": "cursor/dec5-release-evidence-closure-2026-12-05",
+  "plan_refs": [
+    "docs/roadmap/HIAIR_PLAN_AMENDMENT_2026-09-23.md",
+    "docs/execution/AI_RECONCILIATION_CURSOR_TASKS_2026-12-02.md",
+    "PR#104 Dec 5 backlog section"
+  ],
+  "tasks": [
+    {
+      "id": "HIAIR-REL-001",
+      "priority": "P0",
+      "status": "PARTIAL_EXTERNAL_BLOCKERS",
+      "notes": "Unlocked physical 347: dashboard+catalog PASS; Restore/Planner/Insights FAIL; RU risk token bug fixed in source only"
+    },
+    {
+      "id": "HIAIR-RESTORE-308",
+      "priority": "P0",
+      "status": "BLOCKED",
+      "notes": "UITest FAIL: Restore did not settle; needs owner Sandbox Apple Account path"
+    },
+    {
+      "id": "CORE-1202-01",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "notes": "Host inventory + Dependabot npm; test_dependabot_config PASS"
+    },
+    {
+      "id": "EXT-003",
+      "priority": "P0",
+      "status": "BLOCKED",
+      "notes": "Owner signatures / evidence form incomplete"
+    },
+    {
+      "id": "EXT-004",
+      "priority": "P0",
+      "status": "BLOCKED",
+      "notes": "Owner governance approvals incomplete"
+    },
+    {
+      "id": "EXT-005",
+      "priority": "P0",
+      "status": "BLOCKED",
+      "notes": "Owner store packet checkboxes incomplete; repo handoff docs exist"
+    },
+    {
+      "id": "HIAIR-1202-01",
+      "priority": "P2",
+      "status": "PROTOCOL_READY_BLOCKED_DATA",
+      "notes": "Protocol written; no downloads/runs"
+    },
+    {
+      "id": "HIAIR-PRED-002-CONFIDENCE",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "notes": "Recommendation evidence contract tests PASS (stability/stale/missing/source-dup); Risk Engine unchanged"
+    },
+    {
+      "id": "HI-1203-01",
+      "priority": "P1",
+      "status": "BLOCKED",
+      "notes": "Video/paid Insights path blocked on Premium restore"
+    },
+    {
+      "id": "HIAIR-LOCALE-RISK-LABEL",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNDEPLOYED",
+      "notes": "localized_risk_level in expl.fallback; unit tests PASS; production API still 1d1ec8f2"
+    }
+  ]
+}

@@ -9,5 +9,8 @@ def test_dependabot_config_covers_backend_actions_android() -> None:
     assert "package-ecosystem: \"github-actions\"" in config
     assert "package-ecosystem: \"gradle\"" in config
     assert "directory: \"/mobile/android\"" in config
-    # web/ has no package.json — npm ecosystem must stay absent.
-    assert "package-ecosystem: \"npm\"" not in config
+    # Cloudflare Containers Worker has package-lock.json; cover that npm directory only.
+    assert "package-ecosystem: \"npm\"" in config
+    assert "directory: \"/infra/cloudflare/hiair-api\"" in config
+    # web/ still has no package.json — do not invent a web npm Dependabot entry.
+    assert "directory: \"/web\"" not in config
