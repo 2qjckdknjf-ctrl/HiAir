@@ -1,28 +1,32 @@
-# Итоговый отчёт — автономная сессия 2026-12-05
+# Итоговый отчёт — автономная сессия 2026-12-05 (продолжение)
 
 ## Вердикт
 
-**RELEASE NOT READY.** Частичные физические доказательства на iPhone 1.2/347 записаны; полный PASS матрицы и store/external closure не достигнуты. Изобретённых PASS нет.
+**PARTIAL_EXTERNAL_BLOCKERS / READY_FOR_OWNER_ACTION**
 
-## Сделано агентом
+Критический API lag закрыт: main и production на `282744e3`. Полная физическая/EXT/store готовность — нет.
 
-- Сверка provenance → build **347** / main `18200fea`
-- CORE-1202 inventory + Dependabot npm (VERIFIED)
-- PRED-002 evidence contract tests (VERIFIED)
-- EXT inventory + комментарии в #4/#5/#6 без поддельных подписей
-- HIAIR-1202 research protocol (PROTOCOL_READY / BLOCKED_DATA)
-- Физический unlocked QA: dashboard **PASS**, catalog **PASS**, Restore/Action/Insights **FAIL**
-- Исправление RU-утечки enum `low` в `expl.fallback` (`localized_risk_level`) + тесты; a11y ID для premium-lock на следующий кандидат
-- Обновлены REAL_DEVICE_QA, RELEASE_TRAIN, autonomous/*
+## Сделано в этом цикле
 
-## Внешние блокеры (owner)
+1. Доведён Bugbot-fix Insights latency gate (`1a4de3f5`)
+2. **PR #125 смержен** в main
+3. **Production API задеплоен** (Actions PASS) — live SHA `282744e3`
+4. Live-AI smoke **PASS** (7 успехов LLM)
+5. EXT #4/#5/#6: фактические чекбоксы без поддельных подписей → 4/8, 4/8, 7/9
+6. Play public probe → 404
 
-1. Sandbox Apple Restore / Premium entitlement → Action + Insights + HI-1203
-2. Deploy production API с main (locale-fix после merge)
-3. EXT-003/004/005 подписи и чекбоксы
-4. Physical Android
-5. Play public storefront (#80)
+## Ранее (та же ветка)
 
-## Следующий шаг владельца
+- Physical 347: dashboard+catalog PASS; Restore/Action/Insights FAIL
+- Locale risk labels, Dependabot npm, PRED evidence, CORE/AirMPA audits
 
-Разблокировать Restore Premium на устройстве **или** явно сузить критерии free-tier; затем дать команду на merge/deploy при необходимости.
+## Owner next
+
+1. Разблокировать iPhone для XCTest → Restore Premium → Action/Insights
+2. Подписи EXT (#4 legal, #5 approvals, #6 screenshot packet)
+3. Physical Android
+4. Публичная Play-страница (#80)
+
+## Статус готовности
+
+Не READY_FOR_RELEASE / не VERIFIED_COMPLETE. Публичный store submit не делать.

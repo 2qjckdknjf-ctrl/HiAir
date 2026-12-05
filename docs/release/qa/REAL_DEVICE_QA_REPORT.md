@@ -4,11 +4,11 @@
 
 Status: **BLOCKED** (partial unlocked-device evidence recorded 2026-12-05; full matrix not PASS)
 
-Candidate source: `origin/main` @ `18200fea1cbb3fc54d69b3e710fa8fccd7faa1c4` (#123 build 347 + #124).  
+Candidate source: `hiair/main` @ `282744e3174ce9aac48c5042c2e90583acaef38e` (PR #125).  
 iOS build introducing commit: `95f46ccf4c07e21ea925bffba2d0f4be0a94bbdc`.  
 App version: **1.2**. Build number: **347** (`mobile/ios/project.yml` `CURRENT_PROJECT_VERSION`).  
-Production API readback (2026-12-05): `deploy_git_sha=1d1ec8f24affe4307c5b62ef71834bdaaffe0122` — **behind** current main; live-AI 24h success count was 0 on this probe.  
-Physical iPhone 17 Pro UDID `00008150-001E4C911100C01C`: **unlocked** for installed-app UITests 2026-12-05; HiAir **1.2 / 347** confirmed. Physical Android: unavailable.
+Production API readback (2026-12-05 post-deploy): `deploy_git_sha=282744e3174ce9aac48c5042c2e90583acaef38e` — **matches** main; live-AI smoke PASS (`llm_success_count=7`).  
+Physical iPhone 17 Pro UDID `00008150-001E4C911100C01C`: HiAir **1.2 / 347** confirmed; XCTest intermittently blocked by device lock. Physical Android: unavailable.
 
 Detailed matrix: `docs/execution/autonomous/PHYSICAL_QA_347_MATRIX_2026-12-05.md`  
 Raw bundles: `.evidence/dec5-autonomous-2026-12-05/physical-347/`
