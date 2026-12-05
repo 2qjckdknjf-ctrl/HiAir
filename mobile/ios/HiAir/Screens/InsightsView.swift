@@ -509,7 +509,7 @@ struct InsightsView: View {
             }
         }
         .v2Card()
-        .accessibilityIdentifier("insights.premium_locked")
+        .accessibilityIdentifier(session.premiumActivationPending ? "insights.premium_pending" : "insights.premium_locked")
     }
 
     private var trendsSection: some View {

@@ -59,13 +59,14 @@ final class PhysicalRuntimePerformanceUITests: XCTestCase {
         tab.tap()
         let primary = app.descendants(matching:.any)["insights.primary.ready"].firstMatch
         let premiumLocked = app.descendants(matching:.any)["insights.premium_locked"].firstMatch
-        if premiumLocked.waitForExistence(timeout: 3) {
+        let loaded = primary.waitForExistence(timeout:max(0, 8 - Date().timeIntervalSince(started)))
+        let seconds = Date().timeIntervalSince(started)
+        if !loaded && premiumLocked.exists {
             XCTFail("Insights is Premium-locked; restore entitlement before paid Insights latency QA")
             return
         }
-        XCTAssertTrue(primary.waitForExistence(timeout:8),"Primary live Insights did not load within the budget")
-        let seconds = Date().timeIntervalSince(started)
-        XCTAssertLessThan(seconds,10,"Includes native tab-tap overhead; server/client timings are in diagnostics")
+        XCTAssertTrue(loaded,"Primary live Insights did not load within the budget")
+        XCTAssertLessThanOrEqual(seconds,8,"Includes native tab-tap overhead; server/client timings are in diagnostics")
         print("Primary physical Insights observed in \(String(format:"%.2f",seconds)) seconds")
     }
 }
