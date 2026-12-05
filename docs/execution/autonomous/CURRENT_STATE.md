@@ -2,31 +2,28 @@
 
 Updated: 2026-12-05 Europe/Madrid  
 Worktree: `/Users/alex/Projects/HIAir-main`  
-Branch: `cursor/dec5-release-evidence-closure-2026-12-05`  
-HEAD: `18200fea1cbb3fc54d69b3e710fa8fccd7faa1c4` (= `origin/main` / `hiair/main`) + local uncommitted session work
+Branch tip (feature): `1a4de3f5`  
+**main / production deploy SHA:** `282744e3174ce9aac48c5042c2e90583acaef38e` (PR #125)
 
 ## Plan source
 
-- Canonical product plan: `docs/roadmap/HIAIR_MASTER_SPEC_2026_2027.md`
-- Active amendment queue: `docs/roadmap/HIAIR_PLAN_AMENDMENT_2026-09-23.md` (§ Единая очередь 2026-10-23)
-- Dec 2–5 Cursor packet (planning PR #104): `docs/execution/AI_RECONCILIATION_CURSOR_TASKS_2026-12-02.md` + `docs/task-backlog.md` § «Сверка 3–5 декабря 2026»
+- `docs/roadmap/HIAIR_MASTER_SPEC_2026_2027.md`
+- `docs/roadmap/HIAIR_PLAN_AMENDMENT_2026-09-23.md`
+- Dec 5 packet: `docs/execution/AI_RECONCILIATION_CURSOR_TASKS_2026-12-02.md`
 - Delivery registry: `docs/_operator/DELIVERY_REGISTRY.json`
 
 ## Verified facts this session
 
 | Surface | Fact |
 |---|---|
-| main | `18200fea` (#123 build 347 + #124 Safari polish MERGED) |
-| Production API `deploy_git_sha` | `1d1ec8f24affe4307c5b62ef71834bdaaffe0122` (behind main) |
-| Live AI smoke (`--require-live-ai`) | FAIL: `llm_success_count=0` in 24h window |
-| External readiness credentials | MISSING=0 |
-| Real-device QA gate | **BLOCKED** / partial unlocked evidence (see PHYSICAL_QA matrix) |
-| Physical iPhone `00008150-001E4C911100C01C` | unlocked; HiAir **1.2 / 347**; dashboard+catalog PASS; Restore/Action/Insights FAIL |
+| main | `282744e3` (PR #125 merged) |
+| Production API `deploy_git_sha` | **`282744e3`** (was `1d1ec8f2`) |
+| Live AI smoke (`--require-live-ai`) | **PASS** (`llm_success_count=7`) |
+| EXT closure | 4/8, 4/8, 7/9 — NOT_READY (signatures/approvals/packet) |
+| Physical iPhone | connected; XCTest often blocked while Locked |
 | Physical Android | unavailable |
-| RU risk label in expl.fallback | source fixed (`localized_risk_level`); not live until API deploy |
-| Docker Sandboxes CLI | not installed on this host → Sandboxes CVE N/A here |
-| Cloudflare containers Dependabot | npm directory coverage added |
+| Play public | 404 for `com.hiair` / `com.hiair.app` |
 
 ## Active queue
 
-See `TASK_REGISTRY.json`. Remaining agent-executable work is exhausted without owner Apple Sandbox / API deploy / EXT signatures / Android device.
+See `TASK_REGISTRY.json`.
