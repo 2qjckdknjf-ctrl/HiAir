@@ -1,6 +1,6 @@
-# Store Metadata — HiAir 0.1.0-beta
+# Store Metadata — HiAir 1.2
 
-**Updated:** 2026-07-07
+**Updated:** 2026-12-05 (version/build reconciled to current candidate; historical 0.1.0-beta rows retained only where still accurate)
 
 ## URLs (live)
 
@@ -20,7 +20,7 @@
 | Subtitle | Daily air quality wellness companion | Template ready |
 | Category | Health & Fitness | Owner: select |
 | Bundle ID | com.hiair.app | Configured |
-| Version | 0.1.0 (13) | Bump on upload |
+| Version | 1.2 (347) | Candidate installed on paired iPhone; ASC channel/public storefront owner-verified separately |
 | Keywords | air quality, heat safety, wellness, symptom log, daily planner | Template ready |
 | Description | See `APP_STORE_HANDOFF.md` | Draft |
 | Review notes | See `REVIEWER_NOTES.md` | Draft |

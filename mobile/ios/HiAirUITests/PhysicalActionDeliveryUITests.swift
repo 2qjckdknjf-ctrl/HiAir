@@ -18,9 +18,15 @@ final class PhysicalActionDeliveryUITests: XCTestCase {
             tab.tap()
         }
         let time = app.descendants(matching: .any)["planner.action.time"].firstMatch
+        let premiumLocked = app.descendants(matching: .any)["planner.action.premium_locked"].firstMatch
         for _ in 0..<10 {
             if time.exists && time.isHittable { break }
+            if premiumLocked.exists { break }
             app.swipeUp()
+        }
+        if premiumLocked.exists {
+            XCTFail("Action configuration is Premium-locked; restore entitlement before Action QA")
+            return
         }
         XCTAssertTrue(time.waitForExistence(timeout: 30), "Missing live Action configuration")
         let calendar = app.buttons["planner.action.calendar"]
@@ -52,6 +58,11 @@ final class PhysicalRuntimePerformanceUITests: XCTestCase {
         let started = Date()
         tab.tap()
         let primary = app.descendants(matching:.any)["insights.primary.ready"].firstMatch
+        let premiumLocked = app.descendants(matching:.any)["insights.premium_locked"].firstMatch
+        if premiumLocked.waitForExistence(timeout: 3) {
+            XCTFail("Insights is Premium-locked; restore entitlement before paid Insights latency QA")
+            return
+        }
         XCTAssertTrue(primary.waitForExistence(timeout:8),"Primary live Insights did not load within the budget")
         let seconds = Date().timeIntervalSince(started)
         XCTAssertLessThan(seconds,10,"Includes native tab-tap overhead; server/client timings are in diagnostics")
