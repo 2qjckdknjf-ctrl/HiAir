@@ -7,11 +7,11 @@
 
   ],
   "settings" : {
-    "_applicationInternalID" : "0",
+    "_applicationInternalID" : "6773610034",
     "_developerTeamID" : "43A4KW5BKB",
     "_failTransactionsEnabled" : false,
-    "_locale" : "ru",
-    "_storefront" : "RUS",
+    "_locale" : "en_US",
+    "_storefront" : "USA",
     "_storeKitErrors" : [
 
     ]
@@ -20,7 +20,16 @@
     {
       "id" : "hiair-premium",
       "localizations" : [
-
+        {
+          "description" : "",
+          "displayName" : "HiAir Premium",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "",
+          "displayName" : "HiAir Premium",
+          "locale" : "ru"
+        }
       ],
       "name" : "HiAir Premium",
       "subscriptions" : [
@@ -41,6 +50,11 @@
               "description" : "HiAir Premium monthly",
               "displayName" : "Premium Monthly",
               "locale" : "en_US"
+            },
+            {
+              "description" : "HiAir Premium на месяц",
+              "displayName" : "Premium Monthly",
+              "locale" : "ru"
             }
           ],
           "productID" : "com.hiair.premium.monthly",
@@ -66,6 +80,11 @@
               "description" : "HiAir Premium yearly",
               "displayName" : "Premium Yearly",
               "locale" : "en_US"
+            },
+            {
+              "description" : "HiAir Premium на год",
+              "displayName" : "Premium Yearly",
+              "locale" : "ru"
             }
           ],
           "productID" : "com.hiair.premium.yearly",

@@ -8,7 +8,7 @@ email-validator
 pyjwt[crypto]
 app-store-server-library==3.1.2
 cryptography==50.0.2
-pyOpenSSL==26.4.0
+pyOpenSSL==26.5.1
 pytest
 pytest-cov
 ruff
