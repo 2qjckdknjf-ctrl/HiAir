@@ -62,6 +62,35 @@
                BlueprintName = "HiAirUITests"
                ReferencedContainer = "container:HiAir.xcodeproj">
             </BuildableReference>
+            <SkippedTests>
+               <Test
+                  Identifier = "ProfileBootstrapUITests">
+               </Test>
+               <Test
+                  Identifier = "TabNavigationUITests">
+               </Test>
+               <Test
+                  Identifier = "AuthScreenUITests">
+               </Test>
+               <Test
+                  Identifier = "MatrixStateScreenshotTests">
+               </Test>
+               <Test
+                  Identifier = "MainTabScrollHittabilityUITests">
+               </Test>
+               <Test
+                  Identifier = "WearableConsentUITests">
+               </Test>
+               <Test
+                  Identifier = "StoreScreenshotTests">
+               </Test>
+               <Test
+                  Identifier = "PaywallScrollSafeAreaUITests">
+               </Test>
+               <Test
+                  Identifier = "IPadSandboxPurchaseUITests">
+               </Test>
+            </SkippedTests>
          </TestableReference>
       </Testables>
       <CommandLineArguments>

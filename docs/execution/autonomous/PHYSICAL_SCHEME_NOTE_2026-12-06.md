@@ -15,6 +15,7 @@ Shared scheme `HiAirPhysicalInstalled` (from `mobile/ios/project.yml`):
 - Builds `HiAir` + `HiAirUITests` only
 - Test/run config: **Release**
 - Injects `HIAIR_RUN_PHYSICAL_QA=1`
+- Skips fixture/simulator UITest classes (ProfileBootstrap, screenshots, etc.) so a bare scheme run cannot wipe the live session
 
 Regenerate after `project.yml` edits:
 
