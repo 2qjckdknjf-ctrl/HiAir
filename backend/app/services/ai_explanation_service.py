@@ -6,7 +6,7 @@ import httpx
 
 from app.core.settings import settings
 from app.models.air import RecommendationCard, RiskAssessmentResult, UserProfileContext
-from app.services.localization import normalize_language, t
+from app.services.localization import localized_risk_level, normalize_language, t
 from app.services.ai_observability_repository import ensure_prompt_version, save_explanation_event
 from app.services.observability import record_ai_explanation
 from app.services.openai_provider_policy import is_approved_openai_base_url
@@ -63,7 +63,8 @@ def _classify_llm_failure(exc: Exception) -> str:
 def _fallback_explanation(risk: RiskAssessmentResult, recommendation: RecommendationCard, language: str) -> str:
     lang = normalize_language(language)
     action = recommendation.actions[0] if recommendation.actions else "-"
-    return t(lang, "expl.fallback", risk=risk.overallRisk.value, summary=recommendation.summary, action=action)
+    risk_label = localized_risk_level(lang, risk.overallRisk.value)
+    return t(lang, "expl.fallback", risk=risk_label, summary=recommendation.summary, action=action)
 
 
 def _is_safe_explanation(text: str) -> bool:

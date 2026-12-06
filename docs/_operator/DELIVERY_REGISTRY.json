@@ -21,10 +21,17 @@
       "owner": "integration",
       "status": "INTERNAL_DELIVERY_DEVICE_CERTIFICATION_PENDING",
       "existing_implementation": "docs/release/RELEASE_TRAIN.json",
-      "merged_sha": "e826a9e482f72d78a746ab5a96dc72bc8df6d5cb",
-      "deployed_sha": "e826a9e482f72d78a746ab5a96dc72bc8df6d5cb",
-      "artifact": "docs/release/RELEASE_MANIFEST_302_2026-10-11.json",
-      "pull_request": 88
+      "merged_sha": "1d1ec8f24affe4307c5b62ef71834bdaaffe0122",
+      "deployed_sha": "1d1ec8f24affe4307c5b62ef71834bdaaffe0122",
+      "artifact": "docs/release/qa/REAL_DEVICE_QA_REPORT.md",
+      "pull_request": 108,
+      "remaining_acceptance": [
+        "Physical iPhone 17 Pro available + install build 346 / TestFlight candidate",
+        "Execute Current release certification matrix to Status PASS",
+        "HIAIR-RESTORE-308 genuine sandbox restore completion",
+        "Physical Android ACTION/Health Connect/Play Billing"
+      ],
+      "evidence_2026_11_30": "Production API smoke PASS on 1d1ec8f2; external credentials DONE; QA report current section Status BLOCKED (device unavailable)"
     },
     {
       "id": "HIAIR-PRED-002",
@@ -155,7 +162,7 @@
     },
     {
       "id": "HIAIR-PERF-002",
-      "scenario": "Fix measured 20–34s dashboard latency, Insights sequential wait and duplicate subscription refresh",
+      "scenario": "Fix measured 20\u201334s dashboard latency, Insights sequential wait and duplicate subscription refresh",
       "owner": "integration",
       "status": "302_INSIGHTS_VERIFIED_HEALTH_RESTORE_FOLLOWUP_IN_VALIDATION",
       "branch": "fix/hiair-runtime-performance-2026-10-11",

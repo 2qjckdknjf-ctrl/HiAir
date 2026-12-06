@@ -49,6 +49,10 @@ _EN_BASE: dict[str, str] = {
     "alert.duplicate.body": "A similar alert was sent recently.",
     "expl.fallback": "Your current risk level is {risk}. {summary} Start with: {action}",
     "expl.prompt.language": "English",
+    "risk.level.low": "low",
+    "risk.level.moderate": "moderate",
+    "risk.level.high": "high",
+    "risk.level.very_high": "very high",
 }
 
 MESSAGES: dict[str, dict[str, str]] = {
@@ -80,21 +84,45 @@ MESSAGES: dict[str, dict[str, str]] = {
         "alert.duplicate.body": "Похожий алерт был отправлен недавно.",
         "expl.fallback": "Сейчас для вас уровень риска: {risk}. {summary} Начните с действия: {action}",
         "expl.prompt.language": "Russian",
+        "risk.level.low": "низкий",
+        "risk.level.moderate": "умеренный",
+        "risk.level.high": "высокий",
+        "risk.level.very_high": "очень высокий",
     },
     "en": dict(_EN_BASE),
     "es": {
         **_EN_BASE,
         "expl.fallback": "Tu nivel de riesgo actual es {risk}. {summary} Empieza con: {action}",
         "expl.prompt.language": "Spanish",
+        "risk.level.low": "bajo",
+        "risk.level.moderate": "moderado",
+        "risk.level.high": "alto",
+        "risk.level.very_high": "muy alto",
     },
     "it": {
         **_EN_BASE,
         "expl.fallback": "Il tuo livello di rischio attuale è {risk}. {summary} Inizia con: {action}",
         "expl.prompt.language": "Italian",
+        "risk.level.low": "basso",
+        "risk.level.moderate": "moderato",
+        "risk.level.high": "alto",
+        "risk.level.very_high": "molto alto",
     },
     "fr": {
         **_EN_BASE,
         "expl.fallback": "Votre niveau de risque actuel est {risk}. {summary} Commencez par : {action}",
         "expl.prompt.language": "French",
+        "risk.level.low": "faible",
+        "risk.level.moderate": "modéré",
+        "risk.level.high": "élevé",
+        "risk.level.very_high": "très élevé",
     },
 }
+
+
+def localized_risk_level(language: str, risk_value: str) -> str:
+    """Human-readable risk label for user-facing copy (never raw enum tokens)."""
+    key = f"risk.level.{risk_value}"
+    label = t(language, key)
+    return label if label != key else risk_value.replace("_", " ")
+
