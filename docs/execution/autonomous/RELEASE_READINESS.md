@@ -1,14 +1,15 @@
-# RELEASE_READINESS — 2026-12-05
+# RELEASE_READINESS — 2026-12-05 post-deploy
 
 | Gate | Status |
 |---|---|
-| Source main tip | `18200fea` present |
-| iOS candidate build | **347** installed on physical iPhone |
-| Physical device matrix | **BLOCKED / PARTIAL** — dashboard+catalog PASS; Restore/Action/Insights FAIL |
-| Production API same-SHA | **FAIL** — live `1d1ec8f2` ≠ main |
-| Live AI 24h | **FAIL** (quiet window; 7d has successes) |
-| EXT-003/004/005 | **NOT_READY** (1/8, 1/8, 1/9) |
+| Source main tip | `282744e3` |
+| Production API same-SHA | **PASS** (`deploy_git_sha=282744e3`) |
+| Live AI smoke | **PASS** |
+| iOS candidate build | **347** installed |
+| Physical device matrix | **BLOCKED / PARTIAL** |
+| EXT-003/004/005 | **NOT_READY** (4/8, 4/8, 7/9) |
 | Android physical | **BLOCKED** |
-| Public store submit | **OWNER instruction required** — do not submit |
+| Play public | **404** |
+| Public store submit | **OWNER instruction required** |
 
-**Overall: NOT READY FOR PUBLIC STORE / FIRST-10 CERTIFICATION CLAIM.**
+**Overall: READY_FOR_OWNER_ACTION — not public-store ready.**
