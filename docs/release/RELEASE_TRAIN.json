@@ -1,7 +1,12 @@
 {
   "marketing_version": "1.2",
-  "ios_build": 303,
+  "ios_build": 347,
   "android_version_name": "1.2.0",
-  "android_version_code": 303,
-  "public_submission": "OWNER_VERIFICATION_REQUIRED"
+  "android_version_code": 305,
+  "public_submission": "OWNER_VERIFICATION_REQUIRED",
+  "source_sha": "282744e3174ce9aac48c5042c2e90583acaef38e",
+  "ios_build_introducing_commit": "95f46ccf4c07e21ea925bffba2d0f4be0a94bbdc",
+  "ios_build_merged_via": "5787ce9a264eb4bc41f79c911eb443bd3d018197",
+  "production_api_deploy_git_sha_observed": "282744e3174ce9aac48c5042c2e90583acaef38e",
+  "note": "PR #125 merged; production API deploy 47533377874 PASS at 282744e3 (locale risk labels live). Physical certification still BLOCKED/PARTIAL (Restore/Action/Insights + intermittent device lock)."
 }

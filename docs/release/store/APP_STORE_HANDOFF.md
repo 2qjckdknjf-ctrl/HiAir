@@ -6,8 +6,11 @@
 - Category: Health & Fitness
 - Primary locale: en-US (RU localized in-app)
 - Bundle ID: `com.hiair.app`
-- Version: `0.1.0` (build **13**)
+- Version: `1.2` (build **347**)
+- Build introducing commit: `95f46ccf4c07e21ea925bffba2d0f4be0a94bbdc`
+- Main tip at reconciliation: `18200fea1cbb3fc54d69b3e710fa8fccd7faa1c4`
 - Privacy manifest: `mobile/ios/HiAir/PrivacyInfo.xcprivacy`
+- Note: historical handoff once listed `0.1.0` / build 13; that row is obsolete for the current candidate. Public App Store marketing version and private ASC processing/channel remain separate owner-verified fields.
 
 ## Description Draft
 HiAir helps users plan daily activity around heat and air quality trends, log symptoms, and receive personalized wellness-oriented suggestions. It is a wellness support app and not a medical device.

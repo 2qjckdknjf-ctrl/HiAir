@@ -494,6 +494,7 @@ struct InsightsView: View {
                 Text(session.l("paywall.verify_pending_no_repurchase"))
                     .font(AuroraTokens.Typography.bodyMD)
                     .foregroundStyle(HiAirV2Theme.secondaryText)
+                    .accessibilityIdentifier("insights.premium_pending")
             } else {
                 Text(session.l("insights.premium_locked.title"))
                     .font(AuroraTokens.Typography.titleMD)
@@ -508,6 +509,7 @@ struct InsightsView: View {
             }
         }
         .v2Card()
+        .accessibilityIdentifier(session.premiumActivationPending ? "insights.premium_pending" : "insights.premium_locked")
     }
 
     private var trendsSection: some View {
