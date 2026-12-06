@@ -2,34 +2,32 @@
 
 ## Current goal
 
-Close Dec 5 P0 release-evidence queue; keep physical/store honesty.
+Close physical/EXT/store evidence for release; keep honesty.
 
 ## Active task
 
-Physical device is intermittently **Locked** for XCTest (devicectl launch can succeed while xcodebuild waits on unlock). Owner unlock for Restore/Action/Insights re-run. Remaining EXT signatures still owner-only.
+Owner: unlock iPhone + approve XCTest LocalAuthentication → Restore/Premium → Action/Insights. Agent queue for independent work is clear aside from major Dependabot reviews.
 
-## Last confirmed results
+## Last confirmed results (2026-12-06)
 
-- **PR #125 MERGED** → `282744e3174ce9aac48c5042c2e90583acaef38e` on `hiair/main`
-- **Production API deploy PASS** (Actions run `47533377874`): live `deploy_git_sha=282744e3` (locale risk labels now live)
-- **post_deploy_api_smoke --require-live-ai PASS** (`llm_success_count=7`)
-- EXT closure after factual checkbox updates: #4 **4/8**, #5 **4/8**, #6 **7/9** (still NOT_READY; no forged signatures)
-- Physical: dashboard+catalog PASS earlier; Restore/Action/Insights still FAIL/blocked; latest restore retry blocked by device lock
-- Android: still no adb device; Play public `com.hiair` **404**
+- Production API `deploy_git_sha=279602283d1f9d16c4d0878453efab6b3e1251f9` (pyopenssl #128 deploy PASS)
+- main tip includes **PR #130** `d4945c9f` (`HiAirPhysicalInstalled` scheme)
+- Live-AI smoke PASS earlier today; Release physical scheme build SUCCEEDED locally
+- XCTest blocked: LocalAuthentication cancelled
+- EXT 4/8, 4/8, 7/9; Android none; Play 404
 
-## Working branch
+## Working tree
 
-`cursor/dec5-release-evidence-closure-2026-12-05` @ `1a4de3f5` (merged via #125). Follow-up docs may be ahead of that tip.
+`/Users/alex/Projects/HIAir-main` on `cursor/dec5-release-evidence-closure-2026-12-05` (merged via #130). Local may have FINAL_REPORT_RU touchups.
 
-## Next concrete actions
+## Next
 
-1. Unlock iPhone → re-run Restore + Action + Insights UITests against installed 347 + live API `282744e3`.
-2. Owner: signed legal (#4), rotation/access approvals (#5), final screenshot packet attach (#6).
-3. Connect physical Android when available.
-4. Play public storefront remains 404 (#80).
+1. Device unlock + XCTest auth  
+2. EXT signatures / screenshot packet  
+3. Android + Play 200  
+4. Review #126/#127 before merge  
 
 ## Do not
 
-- Touch legacy dirty `/Users/alex/Projects/HIAir`
-- Invent device/store PASS or forge EXT signatures
-- Force-push protected main
+- Invent PASS / forge EXT signatures  
+- Blind-merge major Dependabot (#126, #127)  

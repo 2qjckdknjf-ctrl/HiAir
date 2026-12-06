@@ -2,7 +2,9 @@
 
 ## Current release certification
 
-Status: **BLOCKED** (partial unlocked-device evidence recorded 2026-12-05; full matrix not PASS)
+Status: **BLOCKED**
+
+Partial unlocked-device evidence recorded 2026-12-05; full matrix not PASS.
 
 Candidate source: `hiair/main` @ `282744e3174ce9aac48c5042c2e90583acaef38e` (PR #125).  
 iOS build introducing commit: `95f46ccf4c07e21ea925bffba2d0f4be0a94bbdc`.  
@@ -13,7 +15,7 @@ Physical iPhone 17 Pro UDID `00008150-001E4C911100C01C`: HiAir **1.2 / 347** con
 Detailed matrix: `docs/execution/autonomous/PHYSICAL_QA_347_MATRIX_2026-12-05.md`  
 Raw bundles: `.evidence/dec5-autonomous-2026-12-05/physical-347/`
 
-Owner: release / mobile QA. Open issues: HIAIR-REL-001 incomplete rows; HIAIR-RESTORE-308 Apple Sandbox settlement; Play public page (#80). Production API catch-up deploy requires owner approval. Do **not** invent PASS for Restore / Planner Action / paid Insights.
+Owner: release / mobile QA. Open issues: HIAIR-REL-001 incomplete rows; HIAIR-RESTORE-308 Apple Sandbox settlement; Play public page (#80). Production API is on `282744e3` (same family as release evidence). XCTest currently needs device unlock + LocalAuthentication approval. Do **not** invent PASS for Restore / Planner Action / paid Insights.
 
 ### iOS device matrix
 
