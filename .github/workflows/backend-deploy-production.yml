@@ -87,7 +87,7 @@ jobs:
           fetch-depth: 0
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -165,7 +165,7 @@ jobs:
           ref: ${{ needs.resolve-release-sha.outputs.resolved_release_sha }}
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -198,7 +198,7 @@ jobs:
 
       - name: Set up Docker Buildx
         if: steps.cloudflare.outputs.enabled == '1'
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Set up Node.js
         if: steps.cloudflare.outputs.enabled == '1'
