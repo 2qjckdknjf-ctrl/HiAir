@@ -136,3 +136,20 @@ schemes:
       targets:
         - HiAirTests
         - HiAirUITests
+  # Release physical QA against an already-installed candidate. Omits HiAirTests:
+  # @testable HiAir unit tests are incompatible with Release module interfaces
+  # ("Unable to resolve Swift module dependency to a compatible module: HiAir").
+  HiAirPhysicalInstalled:
+    build:
+      targets:
+        HiAir: all
+        HiAirUITests: [test]
+    run:
+      config: Release
+      storeKitConfiguration: HiAir/Configuration/HiAirPremium.storekit
+    test:
+      config: Release
+      targets:
+        - HiAirUITests
+      environmentVariables:
+        HIAIR_RUN_PHYSICAL_QA: "1"
