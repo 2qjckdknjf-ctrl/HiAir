@@ -10,6 +10,7 @@ from app.models.air import (
     UserProfileContext,
 )
 from app.services import ai_explanation_service
+from app.services.localization import localized_risk_level
 
 
 def _llm_settings(**overrides: object) -> SimpleNamespace:
@@ -72,6 +73,15 @@ def test_fallback_when_api_key_missing(monkeypatch) -> None:
     )
     assert source == "template_fallback"
     assert "уровень риска" in text
+    assert "высокий" in text
+    assert "high" not in text  # raw enum token must not leak into RU copy
+
+
+def test_localized_risk_level_labels() -> None:
+    assert localized_risk_level("ru", "low") == "низкий"
+    assert localized_risk_level("en", "low") == "low"
+    assert localized_risk_level("es", "very_high") == "muy alto"
+    assert localized_risk_level("fr", "moderate") == "modéré"
 
 
 def test_guardrail_blocks_unsafe_text(monkeypatch) -> None:
