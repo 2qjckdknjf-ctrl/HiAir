@@ -6,28 +6,30 @@ Close physical/EXT/store evidence for release; keep honesty.
 
 ## Active task
 
-Owner: unlock iPhone + approve XCTest LocalAuthentication → Restore/Premium → Action/Insights. Agent queue for independent work is clear aside from major Dependabot reviews.
+Owner: reconnect/unlock iPhone + XCTest LocalAuthentication → Restore/Premium → Action/Insights. Agent: Dependabot triage advanced; majors held.
 
-## Last confirmed results (2026-12-06)
+## Last confirmed results (2026-12-07)
 
-- Production API `deploy_git_sha=279602283d1f9d16c4d0878453efab6b3e1251f9` (pyopenssl #128 deploy PASS)
-- main tip includes **PR #130** `d4945c9f` (`HiAirPhysicalInstalled` scheme)
-- Live-AI smoke PASS earlier today; Release physical scheme build SUCCEEDED locally
-- XCTest blocked: LocalAuthentication cancelled
-- EXT 4/8, 4/8, 7/9; Android none; Play 404
+- Production API `deploy_git_sha=30114ee5bc9bee23234c3a52434596b6998d91c3` (cryptography #126 deploy PASS)
+- Live-AI smoke **PASS** (`llm_success_count=5`)
+- Physical iPhone UDID **unavailable** (not connected)
+- Play public still **404**; EXT 4/8, 4/8, 7/9
+- Merged Dependabot: #110, #111, #114, #115, #126
+- HOLD: #120/#117 (AGP), #127 containers 0.3.x, billing/health-connect majors
 
 ## Working tree
 
-`/Users/alex/Projects/HIAir-main` on `cursor/dec5-release-evidence-closure-2026-12-05` (merged via #130). Local may have FINAL_REPORT_RU touchups.
+`/Users/alex/Projects/HIAir-main` — sync docs PR from `cursor/dec5-release-evidence-closure-2026-12-05` or fresh tip from `hiair/main` `30114ee5` family.
 
 ## Next
 
-1. Device unlock + XCTest auth  
+1. Reconnect physical iPhone + XCTest auth  
 2. EXT signatures / screenshot packet  
-3. Android + Play 200  
-4. Review #126/#127 before merge  
+3. Android device + Play 200  
+4. Controlled review of #127 containers before merge  
 
 ## Do not
 
 - Invent PASS / forge EXT signatures  
-- Blind-merge major Dependabot (#126, #127)  
+- Merge #120 without AGP upgrade  
+- Blind-merge #127 containers major  
