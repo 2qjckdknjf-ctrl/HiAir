@@ -197,7 +197,7 @@ jobs:
 
       - name: Upload AAB artifact
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: hiair-android-${{ steps.release_meta.outputs.version_name }}
           path: mobile/android/app/build/outputs/bundle/release/
