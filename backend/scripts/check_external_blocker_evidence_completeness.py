@@ -1,12 +1,35 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 REPO = "2qjckdknjf-ctrl/HiAir"
+FORM_FIELDS = {
+    "EXT-003": (
+        "Signed legal review artifact URL",
+        "Final Privacy Policy URL",
+        "Final Terms URL",
+        "Legal approver",
+    ),
+    "EXT-004": (
+        "Secret inventory artifact URL",
+        "Rotation policy approval artifact URL",
+        "Access model approval artifact URL",
+        "Security/Ops approver",
+    ),
+    "EXT-005": (
+        "Final screenshot set artifact URL",
+        "Final localized copy artifact URL",
+        "Privacy/compliance answers artifact URL",
+        "Reviewer-notes final copy URL",
+    ),
+}
+PLACEHOLDER = re.compile(r"\[ADD\]|\[TODO\]|\[TBD\]", re.IGNORECASE)
 
 
 def _run(cmd: list[str]) -> str:
@@ -33,7 +56,7 @@ def _list_ext_issues() -> list[dict[str, object]]:
     return [i for i in issues if str(i["title"]).startswith("EXT-")]
 
 
-def _latest_evidence_form_comment(issue_number: int) -> str | None:
+def _latest_evidence_form_comment(issue_number: int, ext_id: str) -> str | None:
     raw = _run(
         [
             "gh",
@@ -47,11 +70,47 @@ def _latest_evidence_form_comment(issue_number: int) -> str | None:
         ]
     )
     comments = json.loads(raw).get("comments") or []
+    heading = f"Final evidence submission form ({ext_id}):"
     for comment in reversed(comments):
         body = str(comment.get("body", ""))
-        if "Final evidence submission form" in body:
+        # Some original templates were posted with literal escaped LF characters.
+        if "\n" not in body and body.strip().startswith(heading + r"\n"):
+            body = body.replace(r"\n", "\n")
+        first_line = body.strip().partition("\n")[0].strip()
+        if first_line == heading:
             return body
     return None
+
+
+def _incomplete_fields(form: str, ext_id: str) -> list[str]:
+    """Validate form structure, not the existence or approval of artifacts."""
+    fields = (*FORM_FIELDS[ext_id], "Timestamp (UTC)")
+    values: dict[str, list[str]] = {field: [] for field in fields}
+    for line in form.strip().splitlines()[1:]:
+        line = line.strip()
+        if not line.startswith("- "):
+            continue
+        label, separator, value = line[2:].partition(":")
+        if separator and label in values:
+            values[label].append(value.strip())
+
+    incomplete: list[str] = []
+    for field, entries in values.items():
+        if len(entries) != 1 or not entries[0] or PLACEHOLDER.search(entries[0]):
+            incomplete.append(field)
+            continue
+        if entries[0].casefold() in {"add", "todo", "tbd", "pending", "n/a", "none", "-"}:
+            incomplete.append(field)
+            continue
+        if field.endswith(" URL"):
+            try:
+                url = urlsplit(entries[0])
+                valid_link = url.scheme in {"http", "https"} and url.hostname
+            except ValueError:
+                valid_link = False
+            if not valid_link or any(c.isspace() for c in entries[0]):
+                incomplete.append(field)
+    return incomplete
 
 
 def _write_json_report(path: Path, rows: list[dict[str, object]], all_complete: bool) -> None:
@@ -78,7 +137,12 @@ def main() -> int:
     for issue in issues:
         number = int(issue["number"])
         ext_id = str(issue["title"]).split(":", 1)[0]
-        form = _latest_evidence_form_comment(number)
+        if ext_id not in FORM_FIELDS:
+            print(f"- #{number} {ext_id}: UNSUPPORTED_FORM")
+            all_complete = False
+            rows.append({"issue_number": number, "ext_id": ext_id, "status": "UNSUPPORTED_FORM"})
+            continue
+        form = _latest_evidence_form_comment(number, ext_id)
         if form is None:
             print(f"- #{number} {ext_id}: MISSING_FORM")
             all_complete = False
@@ -90,8 +154,9 @@ def main() -> int:
                 }
             )
             continue
-        if "[ADD]" in form:
-            print(f"- #{number} {ext_id}: INCOMPLETE (placeholders remain)")
+        missing = _incomplete_fields(form, ext_id)
+        if missing:
+            print(f"- #{number} {ext_id}: INCOMPLETE ({', '.join(missing)})")
             all_complete = False
             rows.append(
                 {
