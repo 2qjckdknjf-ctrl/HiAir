@@ -4,6 +4,7 @@ import json
 import re
 import subprocess
 import sys
+from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -29,6 +30,7 @@ FORM_FIELDS = {
         "Reviewer-notes final copy URL",
     ),
 }
+UTC_TIMESTAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}(?::[0-9]{2}(?:\.[0-9]{1,6})?)?(?:Z|\+00:00)")
 PLACEHOLDER = re.compile(r"\[ADD\]|\[TODO\]|\[TBD\]", re.IGNORECASE)
 
 
@@ -102,6 +104,16 @@ def _incomplete_fields(form: str, ext_id: str) -> list[str]:
         if entries[0].casefold() in {"add", "todo", "tbd", "pending", "n/a", "none", "-"}:
             incomplete.append(field)
             continue
+        if field == "Timestamp (UTC)":
+            value = entries[0]
+            try:
+                valid_time = UTC_TIMESTAMP.fullmatch(value) and datetime.fromisoformat(
+                    value.replace("Z", "+00:00")
+                ).utcoffset() == timedelta(0)
+            except ValueError:
+                valid_time = False
+            if not valid_time:
+                incomplete.append(field)
         if field.endswith(" URL"):
             try:
                 url = urlsplit(entries[0])
@@ -163,6 +175,7 @@ def main() -> int:
                     "issue_number": number,
                     "ext_id": ext_id,
                     "status": "INCOMPLETE",
+                    "missing_fields": missing,
                 }
             )
         else:

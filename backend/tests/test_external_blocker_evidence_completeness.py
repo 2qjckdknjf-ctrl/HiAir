@@ -88,5 +88,13 @@ class EvidenceGateTest(unittest.TestCase):
             with self.subTest(body=body):
                 self.assert_gate([body], "INCOMPLETE")
 
+    def test_timestamp_must_be_a_real_utc_time(self):
+        for value in ("2026-02-30T12:00:00Z", "2026-12-08T19:00:00", "2026-12-08T20:00:00+01:00"):
+            with self.subTest(value=value):
+                self.assert_gate([COMPLETE.replace("2026-12-08T19:00:00Z", value)], "INCOMPLETE")
+
+    def test_utc_timestamp_accepts_zero_offset(self):
+        self.assert_gate([COMPLETE.replace("19:00:00Z", "19:00:00+00:00")], "COMPLETE")
+
     def test_unknown_blocker_fails_closed(self):
         self.assert_gate([COMPLETE], "UNSUPPORTED_FORM", "EXT-999")
