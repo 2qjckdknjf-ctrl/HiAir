@@ -1,0 +1,71 @@
+{
+  "updated_at": "2026-12-07T00:00:00+01:00",
+  "base_sha": "30114ee5bc9bee23234c3a52434596b6998d91c3",
+  "branch": "cursor/dec5-release-evidence-closure-2026-12-05",
+  "plan_refs": [
+    "docs/roadmap/HIAIR_PLAN_AMENDMENT_2026-09-23.md",
+    "docs/audit/DEPENDABOT_TRIAGE_2026-12-07.md"
+  ],
+  "tasks": [
+    {
+      "id": "HIAIR-REL-001",
+      "priority": "P0",
+      "status": "PARTIAL_EXTERNAL_BLOCKERS",
+      "notes": "API live 30114ee5; iPhone unavailable"
+    },
+    {
+      "id": "HIAIR-RESTORE-308",
+      "priority": "P0",
+      "status": "BLOCKED",
+      "notes": "Device unavailable + Apple Sandbox"
+    },
+    {
+      "id": "DEP-SAFE-ACTIONS",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "notes": "#110 #111 #114 #115 merged"
+    },
+    {
+      "id": "DEP-CRYPTO-126",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "notes": "Merged + deployed; local Apple verifier tests PASS"
+    },
+    {
+      "id": "DEP-CF-127",
+      "priority": "P1",
+      "status": "BLOCKED",
+      "notes": "HOLD major containers bump"
+    },
+    {
+      "id": "DEP-ANDROID-AGP",
+      "priority": "P1",
+      "status": "BLOCKED",
+      "notes": "#120 needs AGP 8.9.1+"
+    },
+    {
+      "id": "EXT-003",
+      "priority": "P0",
+      "status": "PARTIAL",
+      "notes": "4/8"
+    },
+    {
+      "id": "EXT-004",
+      "priority": "P0",
+      "status": "PARTIAL",
+      "notes": "4/8"
+    },
+    {
+      "id": "EXT-005",
+      "priority": "P0",
+      "status": "PARTIAL",
+      "notes": "7/9"
+    },
+    {
+      "id": "API-DEPLOY-MAIN",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "notes": "30114ee5 live; smoke PASS"
+    }
+  ]
+}

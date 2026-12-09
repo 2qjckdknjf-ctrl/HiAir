@@ -136,3 +136,32 @@ schemes:
       targets:
         - HiAirTests
         - HiAirUITests
+  # Release physical QA against an already-installed candidate. Omits HiAirTests:
+  # @testable HiAir unit tests are incompatible with Release module interfaces
+  # ("Unable to resolve Swift module dependency to a compatible module: HiAir").
+  # Skips fixture/simulator UITest classes so a bare `xcodebuild test -scheme
+  # HiAirPhysicalInstalled` cannot wipe the owner's live session.
+  HiAirPhysicalInstalled:
+    build:
+      targets:
+        HiAir: all
+        HiAirUITests: [test]
+    run:
+      config: Release
+      storeKitConfiguration: HiAir/Configuration/HiAirPremium.storekit
+    test:
+      config: Release
+      targets:
+        - name: HiAirUITests
+          skippedTests:
+            - ProfileBootstrapUITests
+            - TabNavigationUITests
+            - AuthScreenUITests
+            - MatrixStateScreenshotTests
+            - MainTabScrollHittabilityUITests
+            - WearableConsentUITests
+            - StoreScreenshotTests
+            - PaywallScrollSafeAreaUITests
+            - IPadSandboxPurchaseUITests
+      environmentVariables:
+        HIAIR_RUN_PHYSICAL_QA: "1"

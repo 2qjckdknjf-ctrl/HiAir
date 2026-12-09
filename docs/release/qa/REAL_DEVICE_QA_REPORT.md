@@ -1,37 +1,44 @@
-# Current device certification — build 346
+# Current device certification — build 347
 
 ## Current release certification
 
 Status: **BLOCKED**
 
-Candidate source: `origin/main` @ `1d1ec8f24affe4307c5b62ef71834bdaaffe0122` (PR #108 merged).  
-App version: **1.2**. Build number: **346** (`mobile/ios/project.yml` `CURRENT_PROJECT_VERSION`).  
-Production API readback: `deploy_git_sha=1d1ec8f2` (post-deploy smoke PASS with live AI on 2026-11-30).  
-Physical iPhone 17 Pro UDID `00008150-001E4C911100C01C`: paired, **unavailable** (last connection 2026-11-30 05:24 local). Physical Android: unavailable.
+Partial unlocked-device evidence recorded 2026-12-05; full matrix not PASS.
 
-Owner: release / mobile QA. Open issues: HIAIR-REL-001 physical matrix; HIAIR-RESTORE-308 TestFlight restore acceptance; Play public page (#80).
+Candidate source: `hiair/main` @ `282744e3174ce9aac48c5042c2e90583acaef38e` (PR #125).  
+iOS build introducing commit: `95f46ccf4c07e21ea925bffba2d0f4be0a94bbdc`.  
+App version: **1.2**. Build number: **347** (`mobile/ios/project.yml` `CURRENT_PROJECT_VERSION`).  
+Production API readback (2026-12-05 post-deploy): `deploy_git_sha=282744e3174ce9aac48c5042c2e90583acaef38e` — **matches** main; live-AI smoke PASS (`llm_success_count=7`).  
+Physical iPhone 17 Pro UDID `00008150-001E4C911100C01C`: HiAir **1.2 / 347** confirmed; XCTest intermittently blocked by device lock. Physical Android: unavailable.
+
+Detailed matrix: `docs/execution/autonomous/PHYSICAL_QA_347_MATRIX_2026-12-05.md`  
+Raw bundles: `.evidence/dec5-autonomous-2026-12-05/physical-347/`
+
+Owner: release / mobile QA. Open issues: HIAIR-REL-001 incomplete rows; HIAIR-RESTORE-308 Apple Sandbox settlement; Play public page (#80). Production API is on `282744e3` (same family as release evidence). XCTest currently needs device unlock + LocalAuthentication approval. Do **not** invent PASS for Restore / Planner Action / paid Insights.
 
 ### iOS device matrix
 
 | Critical flow | Result | Evidence |
 |---|---|---|
-| install/open app | **BLOCKED** | Physical device unavailable; no signed install readback on UDID |
-| onboarding | **NOT RUN** | Requires physical/TestFlight session |
-| login | **NOT RUN** | Requires physical/TestFlight session |
-| logout | **NOT RUN** | Requires physical/TestFlight session |
-| session restore | **NOT RUN** | HIAIR-RESTORE-308 still pending on-device |
-| dashboard load | **NOT RUN** | Prior 307 PASS historical only; not re-run on 346 |
-| planner load | **NOT RUN** | |
+| install/open app | **PASS** | Unlocked launch; existing session restored (`04-dashboard-test.log`) |
+| onboarding | **NOT RUN** | Existing account session |
+| login | **NOT RUN** | Existing session |
+| logout | **NOT RUN** | |
+| session restore | **PARTIAL** | App session restored; StoreKit Restore **FAIL** (no final outcome / Apple auth) — `06-restore-catalog.xcresult` |
+| dashboard load | **PASS** | `testDashboardObservedStates` + `testDashboardLoadsRealRiskAfterRecovery` PASS |
+| planner load | **FAIL** | Missing live Action configuration (`planner.action.time`) — `08-action-insights.xcresult` |
 | symptom log create | **NOT RUN** | |
-| insights load | **NOT RUN** | Prior 302 PASS historical only |
+| insights load | **FAIL** | `insights.primary.ready` not within 8s — `09b-insights.xcresult` |
 | morning briefing settings | **NOT RUN** | |
 | notification permission | **NOT RUN** | |
 | push token registration | **NOT RUN** | |
 | privacy export | **NOT RUN** | |
 | account delete | **NOT RUN** | |
 | offline/poor network | **NOT RUN** | |
-| RU localization | **NOT RUN** | |
+| RU localization | **FAIL (observed)** | Raw English risk token `low` in RU explanation on device; source fix pending API deploy |
 | EN localization | **NOT RUN** | |
+| Store catalog (no purchase) | **PASS** | Monthly/yearly catalog without purchase — `06-restore-catalog.xcresult` |
 
 ### Android device matrix
 

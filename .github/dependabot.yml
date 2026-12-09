@@ -31,3 +31,14 @@ updates:
     labels:
       - "dependencies"
       - "android"
+
+  # Cloudflare Containers Worker lockfile (not web/; web has no package.json).
+  - package-ecosystem: "npm"
+    directory: "/infra/cloudflare/hiair-api"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    labels:
+      - "dependencies"
+      - "infra"

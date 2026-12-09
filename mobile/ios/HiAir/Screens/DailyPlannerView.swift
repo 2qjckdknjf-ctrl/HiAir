@@ -933,10 +933,12 @@ struct DailyPlannerView: View {
                 Text(session.l("planner.premium_required"))
                     .font(AuroraTokens.Typography.bodyMD)
                     .foregroundStyle(HiAirV2Theme.secondaryText)
+                    .accessibilityIdentifier("planner.action.premium_locked")
                 Button(session.l("insights.premium_locked.cta")) {
                     session.showPaywall = true
                 }
                 .buttonStyle(HiAirGradientButtonStyle())
+                .accessibilityIdentifier("planner.action.premium_cta")
             } else {
                 Picker(
                     session.l("planner.activity.picker"),
