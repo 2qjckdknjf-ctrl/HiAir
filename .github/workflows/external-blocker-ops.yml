@@ -9,6 +9,11 @@ permissions:
   contents: read
   issues: write
 
+# Share the coordination state without racing a second run.
+concurrency:
+  group: external-blocker-ops
+  cancel-in-progress: false
+
 jobs:
   blocker-ops:
     runs-on: ubuntu-latest
@@ -21,86 +26,28 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run blocker ops pipeline
+      - name: Refresh operational reports without per-issue notification spam
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          python3 backend/scripts/run_external_blocker_ops.py --notify
+          GH_TOKEN: ${{ github.token }}
+        run: python3 backend/scripts/run_external_blocker_ops.py
 
-      - name: Run closure readiness gate
-        id: closure_gate
+      - name: Report blocker status (strict for manual runs)
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set +e
-          set -o pipefail
-          python3 backend/scripts/check_external_blocker_closure_readiness.py --json-output closure_gate.json | tee closure_gate.log
-          gate_exit=${PIPESTATUS[0]}
-          echo "exit_code=${gate_exit}" >> "$GITHUB_OUTPUT"
-          set -e
-
-      - name: Run evidence completeness gate
-        id: evidence_gate
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set +e
-          set -o pipefail
-          python3 backend/scripts/check_external_blocker_evidence_completeness.py --json-output evidence_gate.json | tee evidence_gate.log
-          gate_exit=${PIPESTATUS[0]}
-          echo "exit_code=${gate_exit}" >> "$GITHUB_OUTPUT"
-          set -e
-
-      - name: Post daily status to coordination issue
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           TARGET_REPO: ${{ vars.EXTERNAL_BLOCKER_COORD_REPO || github.repository }}
           TARGET_ISSUE: ${{ vars.EXTERNAL_BLOCKER_COORD_ISSUE || '7' }}
+          RUN_EVENT: ${{ github.event_name }}
         run: |
-          CLOSURE_STATUS="PASS"
-          EVIDENCE_STATUS="PASS"
-          if [ "${{ steps.closure_gate.outputs.exit_code }}" != "0" ]; then
-            CLOSURE_STATUS="FAIL"
-          fi
-          if [ "${{ steps.evidence_gate.outputs.exit_code }}" != "0" ]; then
-            EVIDENCE_STATUS="FAIL"
-          fi
-          DETAILS="$(python3 - <<'PY'
-          import json
-          from pathlib import Path
+          mode=()
+          if [ "$RUN_EVENT" = "workflow_dispatch" ]; then mode+=(--strict); fi
+          python3 backend/scripts/report_external_blocker_status.py "${mode[@]}" \
+            --report-dir blocker-reports --coordinate "$TARGET_REPO" "$TARGET_ISSUE"
 
-          closure = json.loads(Path("closure_gate.json").read_text(encoding="utf-8"))
-          evidence = json.loads(Path("evidence_gate.json").read_text(encoding="utf-8"))
-
-          lines = ["Detailed gate snapshot:"]
-          lines.append("- closure-readiness rows:")
-          for row in closure.get("rows", []):
-            lines.append(
-              f"  - #{row['issue_number']}: {row['readiness']} ({row['checkboxes_done']}/{row['checkboxes_total']})"
-            )
-          lines.append("- evidence-completeness rows:")
-          for row in evidence.get("rows", []):
-            lines.append(f"  - #{row['issue_number']} {row['ext_id']}: {row['status']}")
-          print("\n".join(lines))
-          PY
-          )"
-          gh issue comment "${TARGET_ISSUE}" --repo "${TARGET_REPO}" --body "$(cat <<EOF
-          Automated External Blocker Ops run completed.
-
-          - closure-readiness gate: ${CLOSURE_STATUS}
-          - evidence-completeness gate: ${EVIDENCE_STATUS}
-
-          ${DETAILS}
-
-          Artifacts refreshed:
-          - docs/_operator/daily-external-blocker-update-YYYY-MM-DD.md
-          - docs/_operator/external-blocker-dashboard.md
-          EOF
-          )"
-
-      - name: Fail job when strict gates fail
-        if: ${{ steps.closure_gate.outputs.exit_code != '0' || steps.evidence_gate.outputs.exit_code != '0' }}
-        run: |
-          echo "One or more blocker gates failed."
-          exit 1
+      - name: Upload blocker gate reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: external-blocker-status
+          path: blocker-reports/*.json
+          if-no-files-found: warn
+          retention-days: 7
