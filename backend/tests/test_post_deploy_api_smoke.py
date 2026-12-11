@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import importlib.util
 from pathlib import Path
 from types import SimpleNamespace
@@ -34,7 +35,16 @@ def _patch_parser(module, *, require_live_ai: bool) -> None:
                 expect_sha="",
             )
 
-    module.argparse.ArgumentParser = lambda **kwargs: _Parser()
+    # Give the loaded script a private stand-in; never mutate the shared stdlib module.
+    module.argparse = SimpleNamespace(ArgumentParser=lambda **kwargs: _Parser())
+
+
+def test_smoke_parser_stub_leaves_shared_argparse_unchanged() -> None:
+    real_parser = argparse.ArgumentParser
+    module = _load_smoke()
+    _patch_parser(module, require_live_ai=True)
+    assert argparse.ArgumentParser is real_parser
+    assert module.argparse.ArgumentParser().parse_args().require_live_ai is True
 
 
 def test_require_live_ai_fails_without_admin_token(monkeypatch) -> None:

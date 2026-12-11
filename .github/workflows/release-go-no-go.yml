@@ -3,6 +3,10 @@ name: Release Go No-Go
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+  issues: read
+
 jobs:
   go-no-go:
     runs-on: ubuntu-latest
@@ -39,3 +43,8 @@ jobs:
       - name: Enforce release sign-off completion
         run: |
           python scripts/release/check_signoff.py
+      - name: Enforce issue closure and final evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 backend/scripts/report_external_blocker_status.py --strict --report-dir blocker-reports
