@@ -1087,6 +1087,8 @@ struct SettingsView: View {
     @State private var showDeleteAccountConfirm = false
     @State private var showDeleteWearableConfirm = false
     @State private var restoreMessage = ""
+    @State private var restoreOutcomeIdentifier = "settings.restore.unavailable"
+    @State private var showRestoreAppleHint = false
     @State private var restoreConfirmedPremium = false
     private let appleDeletionCoordinator = AppleSignInCoordinator()
 
@@ -1253,11 +1255,23 @@ struct SettingsView: View {
                         .accessibilityIdentifier(HiAirAccessibilityID.Settings.openPaywall)
                     }
                     Button(session.l("settings.restore_purchases")) {
-                        Task { await restorePurchases() }
+                        showRestoreAppleHint = true
                     }
                     .buttonStyle(HiAirSecondaryButtonStyle())
                     .disabled(viewModel.loading || subscriptionService.isPurchaseInProgress)
                     .accessibilityIdentifier(HiAirAccessibilityID.Settings.restorePurchases)
+                    .confirmationDialog(
+                        session.l("paywall.restore_confirm_title"),
+                        isPresented: $showRestoreAppleHint,
+                        titleVisibility: .visible
+                    ) {
+                        Button(session.l("paywall.restore_confirm_continue")) {
+                            Task { await restorePurchases() }
+                        }
+                        Button(session.l("settings.cancel"), role: .cancel) {}
+                    } message: {
+                        Text(session.l("paywall.restore_confirm_body"))
+                    }
                     if subscriptionService.restoreOwnerId == session.userId,
                        let key = subscriptionService.restorePhase.messageKey {
                         Text(session.l(key))
@@ -1266,7 +1280,9 @@ struct SettingsView: View {
                             .foregroundStyle(HiAirV2Theme.secondaryText)
                     } else if !restoreMessage.isEmpty {
                         Text(restoreMessage)
-                            .accessibilityIdentifier(restoreConfirmedPremium ? "settings.restore.success" : "settings.restore.unavailable")
+                            .accessibilityIdentifier(
+                                restoreConfirmedPremium ? "settings.restore.success" : restoreOutcomeIdentifier
+                            )
                             .font(AuroraTokens.Typography.caption)
                             .foregroundStyle(HiAirV2Theme.secondaryText)
                     }
@@ -1899,8 +1915,10 @@ struct SettingsView: View {
         let ownerId = session.userId
         let ownerToken = session.accessToken
         restoreConfirmedPremium = false
+        restoreOutcomeIdentifier = "settings.restore.unavailable"
         guard !session.userId.isEmpty, !session.accessToken.isEmpty else {
             restoreMessage = session.l("paywall.auth_required")
+            restoreOutcomeIdentifier = "settings.restore.unavailable"
             return
         }
         do {
@@ -1916,22 +1934,45 @@ struct SettingsView: View {
             // Final copy follows the latest confirmed response — not a pre-request Premium flag.
             if entitlementActive && verifiedCount > 0 {
                 restoreMessage = session.l("paywall.restore_success")
+                restoreOutcomeIdentifier = "settings.restore.success"
             } else if entitlementActive {
                 restoreMessage = session.l("paywall.restore_already_active")
+                restoreOutcomeIdentifier = "settings.restore.unavailable"
             } else if verifiedCount > 0 {
                 restoreMessage = session.l("paywall.verify_pending_no_repurchase")
+                restoreOutcomeIdentifier = "settings.restore.unavailable"
             } else {
                 restoreMessage = session.l("paywall.restore_nothing")
+                restoreOutcomeIdentifier = "settings.restore.nothing"
             }
         } catch SubscriptionServiceError.restoreStoreUnavailable {
             guard !Task.isCancelled, session.userId == ownerId else { return }
             restoreMessage = session.l("paywall.restore_store_unavailable")
+            restoreOutcomeIdentifier = "settings.restore.unavailable"
+        } catch SubscriptionServiceError.restoreAppleSignInCancelled {
+            guard !Task.isCancelled, session.userId == ownerId else { return }
+            restoreMessage = session.l("paywall.restore_apple_cancelled")
+            restoreOutcomeIdentifier = "settings.restore.cancelled"
+        } catch SubscriptionServiceError.restoreAppleSignInTimedOut {
+            guard !Task.isCancelled, session.userId == ownerId else { return }
+            restoreMessage = session.l("paywall.restore_apple_timeout")
+            restoreOutcomeIdentifier = "settings.restore.unavailable"
+        } catch SubscriptionServiceError.restoreAppleSignInFailed {
+            guard !Task.isCancelled, session.userId == ownerId else { return }
+            restoreMessage = session.l("paywall.restore_apple_failed")
+            restoreOutcomeIdentifier = "settings.restore.unavailable"
         } catch let error as APIError {
             guard !Task.isCancelled, session.userId == ownerId else { return }
             restoreMessage = subscriptionService.userFacingMessage(for: error, language: session.preferredLanguage)
+            restoreOutcomeIdentifier = "settings.restore.unavailable"
         } catch {
             guard !Task.isCancelled, session.userId == ownerId else { return }
-            restoreMessage = session.l("paywall.generic_error")
+            if let serviceError = error as? SubscriptionServiceError {
+                restoreMessage = serviceError.errorDescription ?? session.l("paywall.generic_error")
+            } else {
+                restoreMessage = session.l("paywall.generic_error")
+            }
+            restoreOutcomeIdentifier = "settings.restore.unavailable"
         }
     }
 

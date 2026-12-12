@@ -547,8 +547,9 @@ final class SubscriptionService: ObservableObject {
     // every JWS and remains the authority for ownership, expiry and revocation.
     static func collectRestoreEntitlements(
         current: @escaping @MainActor () async throws -> [String],
-        sync: () async throws -> Void,
+        sync: @escaping () async throws -> Void,
         readTimeoutNanoseconds: UInt64 = 8_000_000_000,
+        syncTimeoutNanoseconds: UInt64 = 90_000_000_000,
         sleeper: any Nanosleeping = SystemNanosleeper(),
         partialResults: @escaping @Sendable () -> [String] = { [] },
         ensureSession: @escaping () async throws -> Void = { try Task.checkCancellation() }
@@ -567,11 +568,13 @@ final class SubscriptionService: ObservableObject {
         }
         try await ensureSession()
         do {
-            try await sync()
+            try await performAppleSync(
+                sync,
+                timeoutNanoseconds: syncTimeoutNanoseconds,
+                sleeper: sleeper
+            )
         } catch {
-            if error is CancellationError || isRequestCanceled(error) { throw error }
-            if let storeError = error as? StoreKitError, case .userCancelled = storeError { throw error }
-            throw SubscriptionServiceError.restoreStoreUnavailable
+            throw mapAppleSyncFailure(error)
         }
         try await ensureSession()
         guard let refreshed = try await readRestoreSnapshot(
@@ -583,6 +586,76 @@ final class SubscriptionService: ObservableObject {
             throw SubscriptionServiceError.restoreStoreUnavailable
         }
         return Array(Set(refreshed))
+    }
+
+    /// `AppStore.sync()` presents a system Apple ID sheet. Under XCTest Automation Mode
+    /// that sheet frequently rejects password entry; without a deadline the restore
+    /// button stays disabled indefinitely while the sheet is open or hung.
+    private static func performAppleSync(
+        _ sync: @escaping () async throws -> Void,
+        timeoutNanoseconds: UInt64,
+        sleeper: any Nanosleeping
+    ) async throws {
+        // `0` disables the deadline (unit tests that intentionally hang the post-sync
+        // entitlement read while using an immediate sleeper for read timeouts).
+        if timeoutNanoseconds == 0 {
+            try await sync()
+            return
+        }
+        let outcome = await HealthKitTimeoutRace.raceAsync(
+            timeoutNanoseconds: timeoutNanoseconds,
+            sleeper: sleeper
+        ) {
+            do {
+                try await sync()
+                return Result<Void, Error>.success(())
+            } catch {
+                return .failure(error)
+            }
+        }
+        switch outcome {
+        case .value(let result):
+            try result.get()
+        case .timedOut:
+            SubscriptionDiagnostics.log("restore_store_sync_timed_out")
+            throw SubscriptionServiceError.restoreAppleSignInTimedOut
+        }
+    }
+
+    private static func mapAppleSyncFailure(_ error: Error) -> Error {
+        if let mapped = error as? SubscriptionServiceError { return mapped }
+        // Map Apple user-cancel before the generic "request canceled" heuristic —
+        // StoreKitError.userCancelled localized text can contain "canceled" and would
+        // otherwise be rethrown raw, skipping restoreAppleSignInCancelled UX.
+        if isAppleUserCancelled(error) {
+            return SubscriptionServiceError.restoreAppleSignInCancelled
+        }
+        if error is CancellationError || isRequestCanceled(error) { return error }
+        let ns = error as NSError
+        let domain = ns.domain.lowercased()
+        let description = ns.localizedDescription.lowercased()
+        if domain.contains("auth")
+            || domain == "asderrordomain"
+            || description.contains("sign in")
+            || description.contains("authentication")
+            || description.contains("password") {
+            return SubscriptionServiceError.restoreAppleSignInFailed
+        }
+        return SubscriptionServiceError.restoreStoreUnavailable
+    }
+
+    private static func isAppleUserCancelled(_ error: Error) -> Bool {
+        if let storeError = error as? StoreKitError, case .userCancelled = storeError {
+            return true
+        }
+        let ns = error as NSError
+        if ns.domain == SKError.errorDomain, ns.code == SKError.paymentCancelled.rawValue {
+            return true
+        }
+        let text = (String(describing: error) + " " + ns.localizedDescription).lowercased()
+        return text.contains("usercancelled")
+            || text.contains("user cancelled")
+            || text.contains("user canceled")
     }
 
     private static func readRestoreSnapshot(
@@ -966,6 +1039,9 @@ enum SubscriptionServiceError: LocalizedError {
     case verificationFailed
     case purchaseSceneUnavailable
     case restoreStoreUnavailable
+    case restoreAppleSignInCancelled
+    case restoreAppleSignInTimedOut
+    case restoreAppleSignInFailed
 
     var errorDescription: String? {
         let lang = UserDefaults.standard.string(forKey: "session.preferredLanguage") ?? "ru"
@@ -980,6 +1056,12 @@ enum SubscriptionServiceError: LocalizedError {
             return HiAirL10n.t("paywall.purchase_in_progress", lang: lang)
         case .restoreStoreUnavailable:
             return HiAirL10n.t("paywall.restore_store_unavailable", lang: lang)
+        case .restoreAppleSignInCancelled:
+            return HiAirL10n.t("paywall.restore_apple_cancelled", lang: lang)
+        case .restoreAppleSignInTimedOut:
+            return HiAirL10n.t("paywall.restore_apple_timeout", lang: lang)
+        case .restoreAppleSignInFailed:
+            return HiAirL10n.t("paywall.restore_apple_failed", lang: lang)
         case .verificationFailed:
             return HiAirL10n.t("paywall.verification_failed", lang: lang)
         }
