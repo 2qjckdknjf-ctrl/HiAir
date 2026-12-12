@@ -25,7 +25,7 @@ jobs:
           NOTIFICATION_ADMIN_TOKEN: ${{ secrets.NOTIFICATION_ADMIN_TOKEN }}
         run: |
           python scripts/ops/probe_runtime_performance.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: runtime-readback
