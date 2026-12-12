@@ -677,6 +677,15 @@ private struct PaywallContent: View {
         } catch SubscriptionServiceError.restoreStoreUnavailable {
             guard !Task.isCancelled, session.userId == ownerId else { return }
             statusMessage = session.l("paywall.restore_store_unavailable")
+        } catch SubscriptionServiceError.restoreAppleSignInCancelled {
+            guard !Task.isCancelled, session.userId == ownerId else { return }
+            statusMessage = session.l("paywall.restore_apple_cancelled")
+        } catch SubscriptionServiceError.restoreAppleSignInTimedOut {
+            guard !Task.isCancelled, session.userId == ownerId else { return }
+            statusMessage = session.l("paywall.restore_apple_timeout")
+        } catch SubscriptionServiceError.restoreAppleSignInFailed {
+            guard !Task.isCancelled, session.userId == ownerId else { return }
+            statusMessage = session.l("paywall.restore_apple_failed")
         } catch SubscriptionServiceError.purchaseInProgress {
             statusMessage = session.l("paywall.purchase_in_progress")
         } catch let error as APIError {
@@ -684,7 +693,11 @@ private struct PaywallContent: View {
             statusMessage = subscriptionService.userFacingMessage(for: error, language: session.preferredLanguage)
         } catch {
             guard !Task.isCancelled, session.userId == ownerId else { return }
-            statusMessage = session.l("paywall.generic_error")
+            if let serviceError = error as? SubscriptionServiceError {
+                statusMessage = serviceError.errorDescription ?? session.l("paywall.generic_error")
+            } else {
+                statusMessage = session.l("paywall.generic_error")
+            }
         }
     }
 }

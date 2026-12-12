@@ -115,27 +115,14 @@ final class PhysicalInstalledStoreUITests: XCTestCase {
         XCTAssertFalse(app.otherElements["paywall.root"].exists)
     }
 
-    /// A settled message proves completion, not an active entitlement. Verify the
-    /// recorded result against StoreKit/backend before reporting restored access.
+    /// Restore must NOT run under XCTest Automation Mode: `AppStore.sync()` presents
+    /// the system Apple ID password sheet, which routinely rejects password entry while
+    /// automation is enabled (owner symptom: endless wrong-password / retry loops).
+    /// Use the HITL checklist in docs/audit/RESTORE_APPLE_AUTH_ROOT_CAUSE_2026-12-12.md.
     func testRestoreSettlesWithoutPurchase() throws {
-        let app = try app()
-        app.buttons["tab.settings"].tap()
-        let restore = app.buttons["settings.restore_purchases"]
-        for _ in 0..<12 {
-            if restore.exists && restore.isHittable { break }
-            app.swipeUp()
-        }
-        XCTAssertTrue(restore.exists && restore.isHittable && restore.isEnabled)
-        capture(app, "restore-settled-before")
-        restore.tap()
-        let outcome = app.staticTexts.matching(NSPredicate(
-            format: "identifier IN %@", ["settings.restore.success", "settings.restore.unavailable"]
-        )).firstMatch
-        XCTAssertTrue(outcome.waitForExistence(timeout: 120), "Restore did not produce a final outcome; inspect any Apple sign-in prompt")
-        capture(app, "restore-settled-result")
-        XCTAssertFalse(outcome.label.isEmpty)
-        XCTAssertFalse(app.staticTexts["settings.restore.progress"].exists)
-        XCTAssertTrue(restore.isEnabled, "Restore action remained locked after completion")
+        throw XCTSkip(
+            "Restore Apple ID sheet is incompatible with XCTest Automation Mode; run HITL restore outside UI tests"
+        )
     }
 
     func testObserveAppleSubscriptionsWithoutPurchase() throws {
@@ -165,27 +152,9 @@ final class PhysicalInstalledStoreUITests: XCTestCase {
     }
 
     func testObserveRestoreWithoutRelaunch() throws {
-        guard ProcessInfo.processInfo.environment["HIAIR_RUN_PHYSICAL_QA"] == "1" else {
-            throw XCTSkip("Explicit physical-device invocation required")
-        }
-        continueAfterFailure = false
-        let app = XCUIApplication(bundleIdentifier: "com.hiair.app")
-        app.activate()
-        let settings = app.buttons["tab.settings"]
-        XCTAssertTrue(settings.waitForExistence(timeout: 20))
-        settings.tap()
-        let restore = app.buttons["settings.restore_purchases"]
-        for _ in 0..<12 {
-            if restore.exists && restore.isHittable { break }
-            app.swipeUp()
-        }
-        capture(app, "restore-before")
-        XCTAssertTrue(restore.exists && restore.isHittable && restore.isEnabled)
-        restore.tap()
-        let complete = NSPredicate(format: "enabled == true")
-        let expectation = XCTNSPredicateExpectation(predicate: complete, object: restore)
-        _ = XCTWaiter.wait(for: [expectation], timeout: 40)
-        capture(app, "restore-after")
+        throw XCTSkip(
+            "Restore Apple ID sheet is incompatible with XCTest Automation Mode; run HITL restore outside UI tests"
+        )
     }
 
     private func openPurchase(_ period: String) throws {
