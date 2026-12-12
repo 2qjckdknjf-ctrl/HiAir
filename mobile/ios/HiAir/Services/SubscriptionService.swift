@@ -623,11 +623,14 @@ final class SubscriptionService: ObservableObject {
     }
 
     private static func mapAppleSyncFailure(_ error: Error) -> Error {
-        if error is CancellationError || isRequestCanceled(error) { return error }
         if let mapped = error as? SubscriptionServiceError { return mapped }
-        if let storeError = error as? StoreKitError, case .userCancelled = storeError {
+        // Map Apple user-cancel before the generic "request canceled" heuristic —
+        // StoreKitError.userCancelled localized text can contain "canceled" and would
+        // otherwise be rethrown raw, skipping restoreAppleSignInCancelled UX.
+        if isAppleUserCancelled(error) {
             return SubscriptionServiceError.restoreAppleSignInCancelled
         }
+        if error is CancellationError || isRequestCanceled(error) { return error }
         let ns = error as NSError
         let domain = ns.domain.lowercased()
         let description = ns.localizedDescription.lowercased()
@@ -639,6 +642,20 @@ final class SubscriptionService: ObservableObject {
             return SubscriptionServiceError.restoreAppleSignInFailed
         }
         return SubscriptionServiceError.restoreStoreUnavailable
+    }
+
+    private static func isAppleUserCancelled(_ error: Error) -> Bool {
+        if let storeError = error as? StoreKitError, case .userCancelled = storeError {
+            return true
+        }
+        let ns = error as NSError
+        if ns.domain == SKError.errorDomain, ns.code == SKError.paymentCancelled.rawValue {
+            return true
+        }
+        let text = (String(describing: error) + " " + ns.localizedDescription).lowercased()
+        return text.contains("usercancelled")
+            || text.contains("user cancelled")
+            || text.contains("user canceled")
     }
 
     private static func readRestoreSnapshot(
