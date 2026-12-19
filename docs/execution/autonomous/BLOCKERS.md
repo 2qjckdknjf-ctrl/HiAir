@@ -23,5 +23,6 @@
 | APPLE-SIGNIN-CONTAINER-ENV | PR #142 maps/forwards Apple Sign In keys |
 | DEPLOY-401-FLAKE | Post-deploy feature smoke PASS on `96d31a89` |
 | SMOKE-RESTART-TIMEOUT | PR #145 retries Cloudflare container-restart 500s and read timeouts |
+| PYTEST-PROD-DB | PR #147 deployed; local pytest/gate refuse production pooler |
 | CHECKOUT-PERSIST-CREDS | PR #144 set persist-credentials false on remaining Actions checkouts |
 | ACTIONS-CHECKOUT-NODE | #112 checkout 7 and #109 setup-node 7 merged; production deploy 50433066535 PASS |

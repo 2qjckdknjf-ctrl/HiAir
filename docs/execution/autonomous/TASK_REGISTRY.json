@@ -1,18 +1,19 @@
 {
-  "updated_at": "2026-12-19T04:10:00+01:00",
-  "base_sha": "96d31a89151772ef9aed7310017d84cd4a625446",
+  "updated_at": "2026-12-19T05:10:00+01:00",
+  "base_sha": "580fd4df3e0fbb8758a7e6ddbcd3663d5a639706",
   "branch": "main",
   "plan_refs": [
     "docs/roadmap/HIAIR_PLAN_AMENDMENT_2026-09-23.md",
     "docs/audit/DEPENDABOT_TRIAGE_2026-12-07.md",
-    "docs/audit/PROD_LEGACY_AUTH_FAIL_CLOSED_2026-12-19.md"
+    "docs/audit/PROD_LEGACY_AUTH_FAIL_CLOSED_2026-12-19.md",
+    "docs/audit/PYTEST_PRODUCTION_DB_ISOLATION_2026-12-19.md"
   ],
   "tasks": [
     {
       "id": "HIAIR-REL-001",
       "priority": "P0",
       "status": "PARTIAL_EXTERNAL_BLOCKERS",
-      "notes": "API live 96d31a89; TF 1.2.1 (348) VALID; device still 347"
+      "notes": "API live 580fd4df; TF 1.2.1 (348) VALID; device still 347"
     },
     {
       "id": "HIAIR-RESTORE-308",
@@ -24,7 +25,13 @@
       "id": "AUTH-LEGACY-PROD",
       "priority": "P0",
       "status": "VERIFIED",
-      "notes": "PR #141/#142 deployed; live 410 and generic Supabase 401 confirmed on 96d31a89"
+      "notes": "PR #141/#142 deployed; live 410 and generic Supabase 401 confirmed on 580fd4df"
+    },
+    {
+      "id": "PYTEST-PROD-DB",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "notes": "PR #147 deployed; local pytest/gate refuse production DATABASE_URL"
     },
     {
       "id": "DEP-SAFE-ACTIONS",
@@ -66,7 +73,7 @@
       "id": "API-DEPLOY-MAIN",
       "priority": "P0",
       "status": "VERIFIED",
-      "notes": "96d31a89 live; smoke PASS"
+      "notes": "580fd4df live; smoke PASS"
     }
   ]
 }
