@@ -1,20 +1,20 @@
-# BLOCKERS — 2026-12-12
+# BLOCKERS — 2026-12-19
 
 | ID | Class | Detail | Blocks | Next owner action |
 |---|---|---|---|---|
-| RESTORE-HITL | OWNER_APPROVAL_REQUIRED | Sandbox sub expired + Apple sheet must run **outside** XCTest | Premium / Action / Insights | Follow `docs/audit/RESTORE_APPLE_AUTH_ROOT_CAUSE_2026-12-12.md` on build 348 |
-| XCTEST-LOCALAUTH | REAL_DEVICE_REQUIRED | Automation Mode breaks Apple password entry | Restore UITests | Do not automate restore; HITL only |
+| TF-INSTALL-348 | OWNER_APPROVAL_REQUIRED | Device still on 1.2 (347); TF 1.2.1 (348) is VALID | Restore UX of #137 on device | Update from TestFlight, keep data |
+| RESTORE-HITL | OWNER_APPROVAL_REQUIRED | Sandbox restore must run **outside** XCTest | Premium / Action / Insights | Follow restore root-cause audit |
+| XCTEST-AUTOMATION | REAL_DEVICE_REQUIRED | 2026-12-19 UITest runner timed out enabling automation mode | Fresh physical XCTest | Unlock + approve automation if XCTest needed; restore remains HITL |
 | EXT-003/004/005 | OWNER_APPROVAL_REQUIRED | 4/8, 4/8, 7/9 | Strict external | Signatures + screenshot packet |
 | ANDROID-DEVICE | REAL_DEVICE_REQUIRED | No adb | Android matrix | Connect device |
 | #80 Play public | EXTERNAL_ACCESS_REQUIRED | HTTP 404 | PUBLIC_CONFIRMED | Publish storefront |
 | DEP-ANDROID-AGP | TECHNICAL_BLOCKER | androidx.browser 1.10 needs AGP 8.9.1+ | #120/#related | Plan AGP upgrade |
 | DEP-CF-CONTAINERS | OWNER_APPROVAL_REQUIRED | #127 0.0.28→0.3.7 held | Optional infra bump | Controlled staging smoke |
+| APP-REVIEW-1.2.1 | OWNER_APPROVAL_REQUIRED | Public submission not requested | Store 1.2.1 | Explicit owner submit after HITL |
 
 ### Cleared
 
 | ID | Detail |
 |---|---|
-| CRYPTO-51 / #135 | Merged + production deploy + smoke PASS (`db614369`) |
-| ACTIONS #134 | setup-java 5→6 merged |
-| IPHONE-UNAVAILABLE | Device connected 2026-12-12; dashboard/catalog PASS |
-| RESTORE-XCTEST-LOOP | Restore UITests now XCTSkip; agent must not reopen Apple sheet under automation |
+| TF-348-MISSING | 1.2 train closed; shipped **1.2.1 (348)** VALID instead |
+| RESTORE-XCTEST-LOOP | Restore UITests XCTSkip; Apple sheet not opened by agent on 2026-12-19 |

@@ -1,0 +1,19 @@
+{
+  "marketing_version": "1.2.1",
+  "cf_bundle_version": "348",
+  "note_build_number": "Xcode Cloud overrode CURRENT_PROJECT_VERSION 349 with CI_BUILD_NUMBER 348; 348 > previously uploaded 347.",
+  "source_sha": "ac0d1b330c9352d0ebcea725e198f509cc51128a",
+  "merged_sha": "ab68143fbff65bad0a328248d1243758499c2cee",
+  "pull_request": 139,
+  "xcode_cloud_run": 348,
+  "xcode_cloud_build_id": "456f2079-fb0b-4fd3-80d9-047c3e037493",
+  "asc_build_id": "a059f23f-18a9-4482-add8-3f4b31783eaa",
+  "processing_state": "VALID",
+  "internal_build_state": "READY_FOR_BETA_TESTING",
+  "pre_release_train": "1.2.1",
+  "uploaded_at_pt": "2026-12-18T16:57:44-08:00",
+  "live_app_store_before": "1.2 READY_FOR_SALE",
+  "public_submission": "NOT_SUBMITTED_OWNER_VERIFICATION_REQUIRED",
+  "device_install": "NOT_VERIFIED_PHONE_STILL_ON_1.2_347",
+  "restore_hitl": "PENDING_OWNER_SANDBOX_OUTSIDE_XCTEST"
+}

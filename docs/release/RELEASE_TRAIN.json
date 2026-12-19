@@ -1,12 +1,12 @@
 {
   "marketing_version": "1.2.1",
-  "ios_build": 349,
+  "ios_build": 348,
   "android_version_name": "1.2.0",
   "android_version_code": 305,
   "public_submission": "OWNER_VERIFICATION_REQUIRED",
-  "source_sha": "30114ee5bc9bee23234c3a52434596b6998d91c3",
-  "ios_build_introducing_commit": "95f46ccf4c07e21ea925bffba2d0f4be0a94bbdc",
-  "ios_build_merged_via": "5787ce9a264eb4bc41f79c911eb443bd3d018197",
-  "production_api_deploy_git_sha_observed": "30114ee5bc9bee23234c3a52434596b6998d91c3",
-  "note": "Live App Store 1.2 READY_FOR_SALE since 2026-11-30; 1.2 train closed. Next iOS train 1.2.1 (349) carries restore Apple-auth hardening from #137. Public submission still OWNER_VERIFICATION_REQUIRED."
+  "source_sha": "ac0d1b330c9352d0ebcea725e198f509cc51128a",
+  "ios_build_introducing_commit": "ac0d1b330c9352d0ebcea725e198f509cc51128a",
+  "ios_build_merged_via": "ab68143fbff65bad0a328248d1243758499c2cee",
+  "production_api_deploy_git_sha_observed": "db614369105ded98ffa4d5e82ceaf2660e21c6f4",
+  "note": "TestFlight 1.2.1 (348) VALID / READY_FOR_BETA_TESTING via Xcode Cloud run 348 (CI_BUILD_NUMBER overrode project 349). Device still on 1.2 (347). HITL restore pending. Public submission OWNER_VERIFICATION_REQUIRED."
 }
