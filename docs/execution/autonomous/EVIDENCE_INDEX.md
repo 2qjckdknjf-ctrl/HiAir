@@ -2,10 +2,11 @@
 
 ## Live production
 
-- `/api/health` `deploy_git_sha=580fd4df3e0fbb8758a7e6ddbcd3663d5a639706`
+- `/api/health` `deploy_git_sha=b286ffa18e27b2a037c99bd391462d5879d3d9aa`
 - `/api/health` `app_source_sha256=ff665c920c2e9ec8732d5bd8f6bd79add52f06dba90b215e7bf4597ec213e555`
-- Backend Deploy Production `50440914772` PASS
-- `post_deploy_api_smoke.py --require-live-ai` PASS, `llm_success_count=11`
+- Backend Deploy Production `50462945280` PASS
+- `post_deploy_api_smoke.py --require-live-ai --expect-sha b286ffa1` PASS, `llm_success_count=14`
+- Live homepage `https://hiair.io` Version 1.2; `/terms/` and `/privacy/` load
 - `smoke_feature_surfaces_prod.py` PASS
 - Auth probes: signup/login 410; invalid bearer exactly Invalid Supabase token
 

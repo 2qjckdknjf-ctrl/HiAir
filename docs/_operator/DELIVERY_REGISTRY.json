@@ -21,17 +21,17 @@
       "owner": "integration",
       "status": "INTERNAL_DELIVERY_DEVICE_CERTIFICATION_PENDING",
       "existing_implementation": "docs/release/RELEASE_TRAIN.json",
-      "merged_sha": "580fd4df3e0fbb8758a7e6ddbcd3663d5a639706",
-      "deployed_sha": "580fd4df3e0fbb8758a7e6ddbcd3663d5a639706",
+      "merged_sha": "b286ffa18e27b2a037c99bd391462d5879d3d9aa",
+      "deployed_sha": "b286ffa18e27b2a037c99bd391462d5879d3d9aa",
       "artifact": "docs/release/qa/REAL_DEVICE_QA_REPORT.md",
-      "pull_request": 147,
+      "pull_request": 153,
       "remaining_acceptance": [
         "Physical iPhone 17 Pro install TestFlight 1.2.1 (348)",
         "Execute Current release certification matrix to Status PASS",
         "HIAIR-RESTORE-308 genuine sandbox restore completion",
         "Physical Android ACTION/Health Connect/Play Billing"
       ],
-      "evidence_2026_12_19": "Production API smoke PASS on 580fd4df; TF 1.2.1 (348) VALID; device still 1.2 (347) with unlocked RU dashboard observation; public submit OWNER_VERIFICATION_REQUIRED"
+      "evidence_2026_12_19": "Production API smoke PASS on b286ffa1; fingerprint ff665c92; TF 1.2.1 (348) VALID; device still 1.2 (347) with unlocked RU dashboard observation; public submit OWNER_VERIFICATION_REQUIRED"
     },
     {
       "id": "HIAIR-PRED-002",
@@ -262,7 +262,7 @@
     "Travel fields included in privacy export",
     "Existing Android account passwords retain 8-character login minimum"
   ],
-  "production_current": "580fd4df3e0fbb8758a7e6ddbcd3663d5a639706",
+  "production_current": "b286ffa18e27b2a037c99bd391462d5879d3d9aa",
   "source_candidate": "97bf114c9ff950f8774063097fa40b5f03e1cdf0",
   "pull_request": 88,
   "release_manifest": "docs/release/RELEASE_MANIFEST_302_2026-10-11.json",
@@ -270,5 +270,5 @@
   "action_spec": "docs/roadmap/HIAIR_1_2_ACTION_SPEC.md",
   "historical_integration_branch": "integrate/hiair-release-2026-10-11",
   "release_constraints": "docs/roadmap/HIAIR_PLAN_AMENDMENT_2026-09-23.md",
-  "web_current": "48ed1a0964507bb795183041f60d5f5035b1d303"
+  "web_current": "49def35947c9a2b2cdf20aec782baac8d327b67f"
 }

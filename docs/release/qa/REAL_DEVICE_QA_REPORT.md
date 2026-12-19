@@ -6,7 +6,9 @@ Status: **BLOCKED**
 
 Partial unlocked-device evidence recorded 2026-12-05 and 2026-12-19; full matrix not PASS.
 
-Production API readback (2026-12-19): `deploy_git_sha=580fd4df3e0fbb8758a7e6ddbcd3663d5a639706`.  
+Production API readback (2026-12-19): `deploy_git_sha=b286ffa18e27b2a037c99bd391462d5879d3d9aa`.  
+App version: installed iOS **1.2**; TestFlight candidate **1.2.1**; Android source **1.2.0**.  
+Build number: installed iOS **347**; TestFlight candidate **348**; Android source **305**.  
 TestFlight candidate: **1.2.1 (348)** VALID / READY_FOR_BETA_TESTING.  
 Physical iPhone 17 Pro UDID `00008150-001E4C911100C01C`: HiAir **1.2 / 347** confirmed. Unlocked launch without XCTest on 2026-12-19 showed a live Russian dashboard, realtime data, and risk **20 / Низкий**. That is one observation, not full localization or matrix certification. XCTest automation mode still times out. Physical Android: unavailable.
 
@@ -34,7 +36,7 @@ Owner: release / mobile QA. Open issues: HIAIR-REL-001 incomplete rows; HIAIR-RE
 | privacy export | **NOT RUN** | |
 | account delete | **NOT RUN** | |
 | offline/poor network | **NOT RUN** | |
-| RU localization | **FAIL (observed)** | Raw English risk token `low` in RU explanation on device; source fix pending API deploy |
+| RU localization | **PARTIAL** | 2026-12-05 XCTest observed raw `low`; 2026-12-19 unlocked dashboard showed localized **Низкий** and Russian explanation copy. Full RU matrix still not run. |
 | EN localization | **NOT RUN** | |
 | Store catalog (no purchase) | **PASS** | Monthly/yearly catalog without purchase — `06-restore-catalog.xcresult` |
 
