@@ -21,17 +21,17 @@
       "owner": "integration",
       "status": "INTERNAL_DELIVERY_DEVICE_CERTIFICATION_PENDING",
       "existing_implementation": "docs/release/RELEASE_TRAIN.json",
-      "merged_sha": "1d1ec8f24affe4307c5b62ef71834bdaaffe0122",
-      "deployed_sha": "1d1ec8f24affe4307c5b62ef71834bdaaffe0122",
+      "merged_sha": "ba79f514fe1457883fa588d4c807e35163191d06",
+      "deployed_sha": "ba79f514fe1457883fa588d4c807e35163191d06",
       "artifact": "docs/release/qa/REAL_DEVICE_QA_REPORT.md",
-      "pull_request": 108,
+      "pull_request": 142,
       "remaining_acceptance": [
-        "Physical iPhone 17 Pro available + install build 346 / TestFlight candidate",
+        "Physical iPhone 17 Pro install TestFlight 1.2.1 (348)",
         "Execute Current release certification matrix to Status PASS",
         "HIAIR-RESTORE-308 genuine sandbox restore completion",
         "Physical Android ACTION/Health Connect/Play Billing"
       ],
-      "evidence_2026_11_30": "Production API smoke PASS on 1d1ec8f2; external credentials DONE; QA report current section Status BLOCKED (device unavailable)"
+      "evidence_2026_12_19": "Production API smoke PASS on ba79f514; TF 1.2.1 (348) VALID; device still 1.2 (347); public submit OWNER_VERIFICATION_REQUIRED"
     },
     {
       "id": "HIAIR-PRED-002",
@@ -262,7 +262,7 @@
     "Travel fields included in privacy export",
     "Existing Android account passwords retain 8-character login minimum"
   ],
-  "production_current": "e826a9e482f72d78a746ab5a96dc72bc8df6d5cb",
+  "production_current": "ba79f514fe1457883fa588d4c807e35163191d06",
   "source_candidate": "97bf114c9ff950f8774063097fa40b5f03e1cdf0",
   "pull_request": 88,
   "release_manifest": "docs/release/RELEASE_MANIFEST_302_2026-10-11.json",

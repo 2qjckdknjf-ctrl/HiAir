@@ -9,10 +9,11 @@
 ## Сделано
 
 - TestFlight **1.2.1 (348)** VALID
-- Production API **`66c2a5be`**: legacy auth закрыт (410); invalid token даёт 401, но пока ещё утекает decoder internals до follow-up redaction
+- Production API **`ba79f514`**: legacy auth закрыт (410), invalid token отвечает ровно `Invalid Supabase token`
+- Cloudflare workflow снова умеет деплоить API с Apple Sign In secrets
 - Post-deploy + feature smokes PASS, live AI PASS
 - Dependabot #133 и #138 merged
-- iPhone подключён, на устройстве всё ещё **1.2 (347)**
+- iPhone подключён и разблокирован, на устройстве всё ещё **1.2 (347)**
 
 ## Owner next
 

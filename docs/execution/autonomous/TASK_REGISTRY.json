@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-19T02:50:00+01:00",
-  "base_sha": "66c2a5bee0b68491f9a6b3a65284699b4ef49294",
+  "updated_at": "2026-12-19T03:05:00+01:00",
+  "base_sha": "ba79f514fe1457883fa588d4c807e35163191d06",
   "branch": "main",
   "plan_refs": [
     "docs/roadmap/HIAIR_PLAN_AMENDMENT_2026-09-23.md",
@@ -12,7 +12,7 @@
       "id": "HIAIR-REL-001",
       "priority": "P0",
       "status": "PARTIAL_EXTERNAL_BLOCKERS",
-      "notes": "API live 66c2a5be; TF 1.2.1 (348) VALID; device still 347"
+      "notes": "API live ba79f514; TF 1.2.1 (348) VALID; device still 347"
     },
     {
       "id": "HIAIR-RESTORE-308",
@@ -24,7 +24,7 @@
       "id": "AUTH-LEGACY-PROD",
       "priority": "P0",
       "status": "VERIFIED",
-      "notes": "PR #141 deployed; live 410 and Supabase 401 confirmed"
+      "notes": "PR #141/#142 deployed; live 410 and generic Supabase 401 confirmed"
     },
     {
       "id": "DEP-SAFE-ACTIONS",
@@ -66,7 +66,7 @@
       "id": "API-DEPLOY-MAIN",
       "priority": "P0",
       "status": "VERIFIED",
-      "notes": "66c2a5be live; smoke PASS"
+      "notes": "ba79f514 live; smoke PASS"
     }
   ]
 }

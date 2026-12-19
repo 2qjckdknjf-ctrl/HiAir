@@ -19,7 +19,8 @@ PR #141 (`66c2a5be`):
 
 - `/api/health` `deploy_git_sha=66c2a5bee0b68491f9a6b3a65284699b4ef49294`
 - `POST /api/auth/signup` and `/login` → **410**
-- Invalid bearer → **401**, currently still includes decoder internals until the follow-up redaction deploys
+- Invalid bearer on `66c2a5be` still leaked decoder internals
+- Follow-up PR #142 (`ba79f514`) deployed; live invalid bearer is exactly **Invalid Supabase token**
 - `post_deploy_api_smoke.py --require-live-ai --expect-sha 66c2a5be…` → **PASS** (`llm_success_count=4`)
 - `smoke_feature_surfaces_prod.py` → **PASS**
 

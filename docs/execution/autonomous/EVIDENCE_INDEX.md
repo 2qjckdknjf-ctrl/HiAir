@@ -2,17 +2,19 @@
 
 ## Live production
 
-- `/api/health` `deploy_git_sha=66c2a5bee0b68491f9a6b3a65284699b4ef49294`
-- Backend Deploy Production `50426926138` PASS
-- `post_deploy_api_smoke.py --require-live-ai` PASS, `llm_success_count=4`
-- `smoke_feature_surfaces_prod.py` PASS
-- Auth probes: signup/login 410; invalid bearer 401 with decoder leak on live `66c2a5be`
+- `/api/health` `deploy_git_sha=ba79f514fe1457883fa588d4c807e35163191d06`
+- `/api/health` `app_source_sha256=ab26f74f5c4d19c54efcd1080d19d98092dfef70db5868518f85cb9c5839055e`
+- Backend Deploy Production `50428527372` PASS
+- hiair-api-cloudflare `50428527325` PASS
+- `post_deploy_api_smoke.py --require-live-ai` PASS, `llm_success_count=5`
+- `smoke_feature_surfaces_prod.py` PASS on retry
+- Auth probes: signup/login 410; invalid bearer exactly Invalid Supabase token
 
 ## Store / device
 
-- App Store lookup: HiAir 1.2 READY_FOR_SALE (2026-11-30)
+- App Store page: HiAir 1.2 (Nov 30), `https://apps.apple.com/app/id6773610034`
 - ASC build `a059f23f-18a9-4482-add8-3f4b31783eaa` 348 VALID / READY_FOR_BETA_TESTING
-- Physical iPhone `00008150-001E4C911100C01C` connected, installed 1.2 (347)
+- Physical iPhone `00008150-001E4C911100C01C` connected and unlocked, installed 1.2 (347)
 - Play `com.hiair` HTTP 404
 - adb: no device
 
