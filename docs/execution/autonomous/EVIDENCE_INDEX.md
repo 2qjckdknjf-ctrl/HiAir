@@ -2,13 +2,12 @@
 
 ## Live production
 
-- `/api/health` `deploy_git_sha=92ef4b1fe07e7e79ac6218bb620e4b9f3075b92b`
+- `/api/health` `deploy_git_sha=0be5fc9b590688d6da8a9c487fabf7150f0058bd`
 - `/api/health` `app_source_sha256=ab26f74f5c4d19c54efcd1080d19d98092dfef70db5868518f85cb9c5839055e`
-- Backend Deploy Production `50433066535` PASS
-- `post_deploy_api_smoke.py --require-live-ai` PASS, `llm_success_count=8`
-- `smoke_feature_surfaces_prod.py` PASS
+- Backend Deploy Production `50436891755` PASS
+- `post_deploy_api_smoke.py --require-live-ai` PASS on retry, `llm_success_count=9`
+- `smoke_feature_surfaces_prod.py` PASS on retry
 - Auth probes: signup/login 410; invalid bearer exactly Invalid Supabase token
-- `hiair-api-cloudflare` `50433066487` cancelled; live SHA still advanced via production deploy
 
 ## Store / device
 

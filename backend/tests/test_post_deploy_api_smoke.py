@@ -101,3 +101,88 @@ def test_smoke_fails_if_sample_source_served(monkeypatch) -> None:
     monkeypatch.setattr(module, "_get", fake_get)
     _patch_parser(module, require_live_ai=False)
     assert module.main() == 1
+
+
+def test_container_restart_classifier_matches_cloudflare_proxy_errors() -> None:
+    module = _load_smoke()
+    assert module._is_transient_container_restart(
+        500,
+        "Failed to start container: The container is not running, consider calling start()",
+    )
+    assert module._is_transient_container_restart(
+        502,
+        "Error proxying request to container",
+    )
+    assert not module._is_transient_container_restart(500, {"detail": "internal planner failure"})
+    assert not module._is_transient_container_restart(401, "container is not running")
+
+
+def test_get_retries_container_restart_then_succeeds(monkeypatch) -> None:
+    module = _load_smoke()
+    calls = {"n": 0}
+
+    class _Resp:
+        status = 200
+
+        def read(self) -> bytes:
+            return b'{"status":"ok"}'
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):  # noqa: ANN002
+            return False
+
+    def fake_urlopen(req, timeout=60, context=None):  # noqa: ANN001
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise module.urllib.error.HTTPError(
+                req.full_url,
+                500,
+                "container restart",
+                hdrs=None,
+                fp=_ErrorBody(
+                    b"Failed to start container: The container is not running, consider calling start()"
+                ),
+            )
+        return _Resp()
+
+    monkeypatch.setattr(module.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(module.time, "sleep", lambda _seconds: None)
+    status, body = module._get("https://api.hiair.io/api/observability/ai-summary")
+    assert status == 200
+    assert body == {"status": "ok"}
+    assert calls["n"] == 3
+
+
+def test_get_does_not_retry_application_500(monkeypatch) -> None:
+    module = _load_smoke()
+    calls = {"n": 0}
+
+    def fake_urlopen(req, timeout=60, context=None):  # noqa: ANN001
+        calls["n"] += 1
+        raise module.urllib.error.HTTPError(
+            req.full_url,
+            500,
+            "app error",
+            hdrs=None,
+            fp=_ErrorBody(b'{"detail":"internal planner failure"}'),
+        )
+
+    monkeypatch.setattr(module.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(module.time, "sleep", lambda _seconds: None)
+    status, body = module._get("https://api.hiair.io/api/air/day-plan")
+    assert status == 500
+    assert body == {"detail": "internal planner failure"}
+    assert calls["n"] == 1
+
+
+class _ErrorBody:
+    def __init__(self, payload: bytes) -> None:
+        self._payload = payload
+
+    def read(self) -> bytes:
+        return self._payload
+
+    def close(self) -> None:
+        return None

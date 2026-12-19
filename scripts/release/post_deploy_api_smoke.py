@@ -22,12 +22,21 @@ def _ssl_context() -> ssl.SSLContext:
         return ssl.create_default_context()
 
 
+def _is_transient_container_restart(status: int, body: dict | list | str) -> bool:
+    if status not in (500, 502, 503):
+        return False
+    text = body if isinstance(body, str) else json.dumps(body)
+    lowered = text.lower()
+    return "container is not running" in lowered or "error proxying request to container" in lowered
+
+
 def _get(url: str, headers: dict[str, str] | None = None) -> tuple[int, dict | list | str]:
     merged = {"User-Agent": "HiAir-Deploy-Smoke/1.0", "Accept": "application/json"}
     if headers:
         merged.update(headers)
     req = urllib.request.Request(url, headers=merged, method="GET")
     last_error: Exception | None = None
+    last_http: tuple[int, dict | list | str] | None = None
     for attempt in range(1, 4):
         try:
             with urllib.request.urlopen(req, timeout=60, context=_ssl_context()) as resp:
@@ -42,6 +51,10 @@ def _get(url: str, headers: dict[str, str] | None = None) -> tuple[int, dict | l
                 payload: dict | list | str = json.loads(body)
             except json.JSONDecodeError:
                 payload = body
+            last_http = (exc.code, payload)
+            if _is_transient_container_restart(exc.code, payload) and attempt < 3:
+                time.sleep(8 * attempt)
+                continue
             return exc.code, payload
         except (TimeoutError, urllib.error.URLError) as exc:
             last_error = exc
@@ -49,6 +62,8 @@ def _get(url: str, headers: dict[str, str] | None = None) -> tuple[int, dict | l
                 time.sleep(8 * attempt)
                 continue
             raise
+    if last_http is not None:
+        return last_http
     raise last_error or RuntimeError(f"GET failed: {url}")
 
 

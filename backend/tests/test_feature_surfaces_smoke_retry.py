@@ -83,3 +83,33 @@ def test_retry_does_not_mask_application_500(monkeypatch) -> None:
     assert status == 500
     assert body == {"detail": "internal planner failure"}
     assert calls["n"] == 1
+
+
+def test_request_retries_read_timeout_then_succeeds(monkeypatch) -> None:
+    module = _load_smoke()
+    calls = {"n": 0}
+
+    class _Resp:
+        status = 200
+
+        def read(self) -> bytes:
+            calls["n"] += 1
+            if calls["n"] < 3:
+                raise TimeoutError("The read operation timed out")
+            return b'{"ok":true}'
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):  # noqa: ANN002
+            return False
+
+    def fake_urlopen(req, timeout=60, context=None):  # noqa: ANN001
+        return _Resp()
+
+    monkeypatch.setattr(module.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(module.time, "sleep", lambda _seconds: None)
+    status, body = module._request("GET", "https://api.hiair.io/api/air/current-risk")
+    assert status == 200
+    assert body == {"ok": True}
+    assert calls["n"] == 3

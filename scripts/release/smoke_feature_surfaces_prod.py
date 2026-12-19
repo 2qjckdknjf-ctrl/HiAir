@@ -39,20 +39,29 @@ def _request(
         payload = json.dumps(body).encode("utf-8")
         merged["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=payload, headers=merged, method=method)
-    try:
-        with urllib.request.urlopen(req, timeout=30, context=_ssl_context()) as resp:
-            raw = resp.read().decode("utf-8")
-            try:
-                return resp.status, json.loads(raw)
-            except json.JSONDecodeError:
-                return resp.status, raw
-    except urllib.error.HTTPError as exc:
-        raw = exc.read().decode("utf-8", errors="replace")
+    last_error: Exception | None = None
+    for attempt in range(1, 4):
         try:
-            parsed: dict | list | str = json.loads(raw)
-        except json.JSONDecodeError:
-            parsed = raw
-        return exc.code, parsed
+            with urllib.request.urlopen(req, timeout=60, context=_ssl_context()) as resp:
+                raw = resp.read().decode("utf-8")
+                try:
+                    return resp.status, json.loads(raw)
+                except json.JSONDecodeError:
+                    return resp.status, raw
+        except urllib.error.HTTPError as exc:
+            raw = exc.read().decode("utf-8", errors="replace")
+            try:
+                parsed: dict | list | str = json.loads(raw)
+            except json.JSONDecodeError:
+                parsed = raw
+            return exc.code, parsed
+        except (TimeoutError, urllib.error.URLError) as exc:
+            last_error = exc
+            if attempt < 3:
+                time.sleep(2 * attempt)
+                continue
+            raise
+    raise last_error or RuntimeError(f"{method} failed: {url}")
 
 
 def _is_transient_container_restart(status: int, body: dict | list | str) -> bool:
