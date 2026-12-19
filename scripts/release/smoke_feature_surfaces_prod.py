@@ -55,6 +55,14 @@ def _request(
         return exc.code, parsed
 
 
+def _is_transient_container_restart(status: int, body: dict | list | str) -> bool:
+    if status not in (500, 502, 503):
+        return False
+    text = body if isinstance(body, str) else json.dumps(body)
+    lowered = text.lower()
+    return "container is not running" in lowered or "error proxying request to container" in lowered
+
+
 def _request_with_auth_retry(
     method: str,
     url: str,
@@ -63,12 +71,13 @@ def _request_with_auth_retry(
     body: dict | None = None,
     attempts: int = 4,
 ) -> tuple[int, dict | list | str]:
-    """Retry brief post-deploy 401s while a new container finishes JWKS/auth warmup."""
+    """Retry brief post-deploy 401s and Cloudflare container restart 500s."""
     last_status = 0
     last_body: dict | list | str = ""
     for attempt in range(1, attempts + 1):
         last_status, last_body = _request(method, url, headers=headers, body=body)
-        if last_status != 401 or attempt == attempts:
+        transient = last_status == 401 or _is_transient_container_restart(last_status, last_body)
+        if not transient or attempt == attempts:
             return last_status, last_body
         time.sleep(2 * attempt)
     return last_status, last_body

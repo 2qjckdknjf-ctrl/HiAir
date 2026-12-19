@@ -11,8 +11,6 @@
 | DEP-ANDROID-AGP | TECHNICAL_BLOCKER | androidx.browser 1.10 needs AGP 8.9.1+ | #120/#related | Plan AGP upgrade |
 | DEP-CF-CONTAINERS | OWNER_APPROVAL_REQUIRED | #127 0.0.28→0.3.7 held | Optional infra bump | Controlled staging smoke |
 | APP-REVIEW-1.2.1 | OWNER_APPROVAL_REQUIRED | Public submission not requested | Store 1.2.1 | Explicit owner submit after HITL |
-| AUTH-401-LEAK | TECHNICAL_BLOCKER | Live invalid bearer still returns decoder internals on `66c2a5be` | Honest 401 | Deploy follow-up redaction |
-| APPLE-SIGNIN-CONTAINER-ENV | TECHNICAL_BLOCKER | Worker secrets synced, container forward missing | Apple account deletion | Deploy Worker CONTAINER_ENV_KEYS follow-up |
 
 ### Cleared
 
@@ -21,4 +19,6 @@
 | TF-348-MISSING | 1.2 train closed; shipped **1.2.1 (348)** VALID instead |
 | RESTORE-XCTEST-LOOP | Restore UITests XCTSkip; Apple sheet not opened by agent on 2026-12-19 |
 | AUTH-LEGACY-PROD | Production leftover `HIAIR_AUTH_LEGACY_ENABLED` closed by PR #141; live 410 confirmed |
-| DEPLOY-401-FLAKE | Post-deploy feature smoke PASS on `66c2a5be` |
+| AUTH-401-LEAK | PR #142 deployed; live invalid bearer is exactly `Invalid Supabase token` |
+| APPLE-SIGNIN-CONTAINER-ENV | PR #142 maps/forwards Apple Sign In keys; Cloudflare workflow 50428527325 PASS |
+| DEPLOY-401-FLAKE | Post-deploy feature smoke PASS on `ba79f514` after retry |
