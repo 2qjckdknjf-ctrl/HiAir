@@ -13,6 +13,8 @@
 - Local DB test without isolated Postgres now fails on localhost:5432, not production FKs
 - Local `run_backend_gate.py` refuses pooler host from `.env.local`
 - ASC: TestFlight 1.2.1 (348) VALID / READY_FOR_BETA_TESTING; App Store 1.2 READY_FOR_SALE
+- Android unit `FirstRunOnboardingRendererTest` 5 passed; capture validator 12 passed; debug assemble PASS
+- Android emulator store capture 9/9 PASS on `hiair-qa-phone` and `hiair-qa-tablet`, including Auth
 
 ## FAIL / BLOCKED
 

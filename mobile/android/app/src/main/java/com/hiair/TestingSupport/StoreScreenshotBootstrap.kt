@@ -59,6 +59,14 @@ object StoreScreenshotBootstrap {
                 )
                 rootShell.openDashboard()
             }
+            "auth" -> {
+                onboardingStore.resetForStoreScreenshot()
+                FirstRunOnboardingRenderer.prepareStoreScreenshotAuth()
+                rootShell.settingsViewModel.seedStoreScreenshotOnboarding(
+                    bundleString(extras, EXTRA_LANGUAGE)?.ifBlank { "en" } ?: "en",
+                )
+                rootShell.openDashboard()
+            }
             "navigation" -> {
                 onboardingStore.setCompleted(true)
                 rootShell.openDashboard()
@@ -66,7 +74,7 @@ object StoreScreenshotBootstrap {
             else -> rootShell.openDashboard()
         }
 
-        if (screen != "onboarding") {
+        if (screen != "onboarding" && screen != "auth") {
             onboardingStore.setCompleted(true)
             StoreScreenshotMockSeeder.apply(rootShell)
         }

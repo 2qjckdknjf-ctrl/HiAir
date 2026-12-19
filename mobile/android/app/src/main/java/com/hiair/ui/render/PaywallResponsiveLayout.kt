@@ -27,19 +27,25 @@ internal object PaywallResponsiveLayout {
         val monthlyPrice = paywall.monthlyPrice
         val yearlyPrice = paywall.yearlyPrice
         val mode = HiAirResponsiveLayout.layoutMode(activity)
+        val compactStoreTablet = StoreScreenshotMode.active &&
+            (mode == HiAirLayoutMode.TABLET || mode == HiAirLayoutMode.EXPANDED)
 
         val canvas = HiAirV4Presentation.boundedCanvasHost(activity).apply {
             markGeometry(HiAirGeometryMarkers.PAYWALL_CANVAS)
         }
 
         canvas.addView(
-            HiAirV4Presentation.paywallHeroBlock(
-                activity,
-                title = ctx.l("paywall.title"),
-                subtitle = ctx.l("paywall.subtitle"),
-            ),
+            if (compactStoreTablet) {
+                compactStorePaywallHero(activity, ctx.l("paywall.title"), ctx.l("paywall.subtitle"))
+            } else {
+                HiAirV4Presentation.paywallHeroBlock(
+                    activity,
+                    title = ctx.l("paywall.title"),
+                    subtitle = ctx.l("paywall.subtitle"),
+                )
+            },
         )
-        canvas.addView(V2Ui.spacer(activity, HiAirSpacing.sm))
+        canvas.addView(V2Ui.spacer(activity, if (compactStoreTablet) HiAirSpacing.xs else HiAirSpacing.sm))
 
         val benefitsCard = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
@@ -61,31 +67,60 @@ internal object PaywallResponsiveLayout {
         )
         val visibleBenefits = if (StoreScreenshotMode.active) benefitLines.take(3) else benefitLines
         val benefitPad = if (StoreScreenshotMode.active) HiAirSpacing.xs else HiAirSpacing.sm
-        visibleBenefits.forEachIndexed { index, line ->
-            benefitsCard.addView(
-                LinearLayout(activity).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    setPadding(V2Ui.dp(activity, benefitPad), V2Ui.dp(activity, benefitPad), V2Ui.dp(activity, benefitPad), V2Ui.dp(activity, benefitPad))
-                    background = com.hiair.ui.design.HiAirV4Glass.surfaceBackground(activity)
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT,
-                    ).apply { topMargin = V2Ui.dp(activity, HiAirSpacing.xs) }
-                    addView(com.hiair.ui.design.HiAirV4Glass.iconContainer(activity, benefitIcons[index]))
-                    addView(
-                        V2Ui.styledBodyText(activity, line).apply {
-                            textSize = 14f
-                            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                                marginStart = V2Ui.dp(activity, HiAirSpacing.sm)
-                            }
-                        },
-                    )
-                },
-            )
+        if (compactStoreTablet) {
+            benefitsCard.orientation = LinearLayout.HORIZONTAL
+            visibleBenefits.forEachIndexed { index, line ->
+                benefitsCard.addView(
+                    LinearLayout(activity).apply {
+                        orientation = LinearLayout.VERTICAL
+                        gravity = Gravity.CENTER_HORIZONTAL
+                        setPadding(
+                            V2Ui.dp(activity, benefitPad),
+                            V2Ui.dp(activity, benefitPad),
+                            V2Ui.dp(activity, benefitPad),
+                            V2Ui.dp(activity, benefitPad),
+                        )
+                        background = com.hiair.ui.design.HiAirV4Glass.surfaceBackground(activity)
+                        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                            if (index > 0) marginStart = V2Ui.dp(activity, HiAirSpacing.xs)
+                        }
+                        addView(com.hiair.ui.design.HiAirV4Glass.iconContainer(activity, benefitIcons[index]))
+                        addView(
+                            V2Ui.styledBodyText(activity, line).apply {
+                                textSize = 13f
+                                gravity = Gravity.CENTER_HORIZONTAL
+                            },
+                        )
+                    },
+                )
+            }
+        } else {
+            visibleBenefits.forEachIndexed { index, line ->
+                benefitsCard.addView(
+                    LinearLayout(activity).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        setPadding(V2Ui.dp(activity, benefitPad), V2Ui.dp(activity, benefitPad), V2Ui.dp(activity, benefitPad), V2Ui.dp(activity, benefitPad))
+                        background = com.hiair.ui.design.HiAirV4Glass.surfaceBackground(activity)
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                        ).apply { topMargin = V2Ui.dp(activity, HiAirSpacing.xs) }
+                        addView(com.hiair.ui.design.HiAirV4Glass.iconContainer(activity, benefitIcons[index]))
+                        addView(
+                            V2Ui.styledBodyText(activity, line).apply {
+                                textSize = 14f
+                                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                                    marginStart = V2Ui.dp(activity, HiAirSpacing.sm)
+                                }
+                            },
+                        )
+                    },
+                )
+            }
         }
         canvas.addView(benefitsCard)
-        canvas.addView(V2Ui.spacer(activity, HiAirSpacing.sm))
+        canvas.addView(V2Ui.spacer(activity, if (compactStoreTablet) HiAirSpacing.xs else HiAirSpacing.sm))
 
         if (monthlyPrice == null && yearlyPrice == null) {
             canvas.addView(V2Ui.styledSecondaryText(activity, ctx.l("paywall.catalog_unavailable")))
@@ -131,7 +166,7 @@ internal object PaywallResponsiveLayout {
             plansHost.addView(yearlyCard)
         }
         canvas.addView(plansHost)
-        canvas.addView(V2Ui.spacer(activity, HiAirSpacing.sm))
+        canvas.addView(V2Ui.spacer(activity, if (compactStoreTablet) HiAirSpacing.xs else HiAirSpacing.sm))
 
         canvas.addView(V2Ui.styledSecondaryText(activity, ctx.l("paywall.service_period")).apply {
             gravity = Gravity.CENTER_HORIZONTAL
@@ -164,10 +199,16 @@ internal object PaywallResponsiveLayout {
         }
         canvas.addView(legal)
 
-        val legalRow = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+        val legalRow = LinearLayout(activity).apply {
+            orientation = if (compactStoreTablet) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+        }
         listOf(
             HiAirComponents.secondaryButton(activity, ctx.l("paywall.terms")).apply {
-                layoutParams = HiAirResponsiveLayout.constrainedButtonLayoutParams(activity)
+                layoutParams = if (compactStoreTablet) {
+                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                } else {
+                    HiAirResponsiveLayout.constrainedButtonLayoutParams(activity)
+                }
                 markGeometry(HiAirGeometryMarkers.PAYWALL_TERMS)
                 setOnClickListener {
                     if (!HiAirLegalUrls.openTerms(activity)) {
@@ -176,7 +217,13 @@ internal object PaywallResponsiveLayout {
                 }
             },
             HiAirComponents.secondaryButton(activity, ctx.l("paywall.privacy")).apply {
-                layoutParams = HiAirResponsiveLayout.constrainedButtonLayoutParams(activity)
+                layoutParams = if (compactStoreTablet) {
+                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        marginStart = V2Ui.dp(activity, HiAirSpacing.xs)
+                    }
+                } else {
+                    HiAirResponsiveLayout.constrainedButtonLayoutParams(activity)
+                }
                 markGeometry(HiAirGeometryMarkers.PAYWALL_PRIVACY)
                 setOnClickListener {
                     if (!HiAirLegalUrls.openPrivacy(activity)) {
@@ -212,6 +259,41 @@ internal object PaywallResponsiveLayout {
         )
 
         ctx.bodyContainer.addView(canvas)
+    }
+
+    private fun compactStorePaywallHero(
+        activity: android.app.Activity,
+        title: String,
+        subtitle: String,
+    ): LinearLayout {
+        return HiAirComponents.glassAccentContainer(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(HiAirComponents.brandOrbView(activity, 56))
+            addView(
+                LinearLayout(activity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        marginStart = V2Ui.dp(activity, HiAirSpacing.sm)
+                    }
+                    addView(
+                        android.widget.TextView(activity).apply {
+                            text = title
+                            textSize = 22f
+                            setTypeface(typeface, android.graphics.Typeface.BOLD)
+                            setTextColor(com.hiair.ui.design.HiAirColors.Text.primary)
+                        },
+                    )
+                    addView(
+                        android.widget.TextView(activity).apply {
+                            text = subtitle
+                            textSize = 13f
+                            setTextColor(com.hiair.ui.design.HiAirColors.Cta.gradientStart)
+                        },
+                    )
+                },
+            )
+        }
     }
 
     private fun planCard(

@@ -557,12 +557,6 @@ internal object SettingsScreenRenderer {
                     statusText.text = ctx.l("auth.oauth_continue")
                 }
             })
-            addView(HiAirComponents.secondaryButton(activity, ctx.l("auth.sign_in_apple")).apply {
-                setOnClickListener {
-                    rootShell.settingsViewModel.launchAppleOAuth()
-                    statusText.text = ctx.l("auth.oauth_continue")
-                }
-            })
         }
 
         fun sectionTitle(key: String): TextView = HiAirComponents.sectionTitle(activity, ctx.l(key))

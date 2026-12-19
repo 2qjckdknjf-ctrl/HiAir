@@ -20,7 +20,7 @@ Worktree: `/Users/alex/Projects/HIAir-main`
 | Fingerprint | `ff665c92` matches local `application_source_digest()` |
 | Pytest isolation | local suite no longer loads production `.env.local` DB |
 | EXT | 4/8, 4/8, 7/9 |
-| Android / Play | none / 404 |
+| Android / Play | emulator screenshots 9/9 phone+tablet including Auth / Play 404, no physical device |
 
 ## Active queue
 

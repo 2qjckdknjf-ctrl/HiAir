@@ -15,6 +15,7 @@ Install TestFlight **1.2.1 (348)** and complete HITL Sandbox restore/purchase ou
 - PR #147 keeps local pytest / backend gate off the production Supabase pooler
 - Physical iPhone connected and unlocked; installed app still **1.2 (347)**; do not retry restore under XCTest
 - EXT 4/8, 4/8, 7/9; Play 404; no adb device
+- Android emulator store screenshots 9/9 phone + tablet, including Auth with Log In primary
 
 ## Next
 

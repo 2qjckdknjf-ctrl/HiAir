@@ -419,7 +419,8 @@ class AppMainActivity : AppCompatActivity(), WearableHealthHost, LocationBootstr
             publishStoreScreenshotReadiness()
             return
         }
-        if (!StoreScreenshotMode.active && !isAuthenticated()) {
+        val storeAuthShot = StoreScreenshotMode.active && StoreScreenshotMode.targetScreen == "auth"
+        if (storeAuthShot || (!StoreScreenshotMode.active && !isAuthenticated())) {
             FirstRunOnboardingRenderer.resetStepForSession(false)
             screenRenderer.renderFirstRun(onboardingStore)
             publishStoreScreenshotReadiness()

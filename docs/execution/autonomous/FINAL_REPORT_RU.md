@@ -13,6 +13,7 @@
 - Post-deploy + feature smokes PASS, live AI PASS (`llm_success_count=11`)
 - PR #147: локальный pytest и backend gate больше не ходят в production Supabase через `.env.local`
 - iPhone подключён и разблокирован, на устройстве всё ещё **1.2 (347)**
+- Android emulator store-кадры 9/9 на телефоне и планшете, включая Auth: Log In сверху, Sign Up ниже, Google, без Apple
 
 ## Owner next
 

@@ -51,6 +51,10 @@ object HiAirGeometryMarkers {
     const val ONBOARDING_SECONDARY_CTA = "geometry.onboarding.secondary_cta"
     const val ONBOARDING_PROGRESS = "geometry.onboarding.progress"
 
+    const val AUTH_LOGIN = "geometry.auth.login"
+    const val AUTH_REGISTER = "geometry.auth.register"
+    const val AUTH_GOOGLE = "geometry.auth.google"
+
     const val NAV_BAR = "geometry.navigation.bar"
     const val NAV_ROW = "geometry.navigation.row"
 

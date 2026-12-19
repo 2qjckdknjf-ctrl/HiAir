@@ -24,6 +24,12 @@ class FirstRunOnboardingRendererTest {
     }
 
     @Test
+    fun prepareStoreScreenshotAuth_staysOnAuthStep() {
+        FirstRunOnboardingRenderer.prepareStoreScreenshotAuth()
+        assertEquals(0, FirstRunOnboardingRenderer.currentStep)
+    }
+
+    @Test
     fun ageStepFollowsValueForLoggedInUsers() {
         FirstRunOnboardingRenderer.resetStepForSession(isLoggedIn = true)
         assertEquals(1, FirstRunOnboardingRenderer.currentStep)
