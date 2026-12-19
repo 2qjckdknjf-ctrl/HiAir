@@ -8,11 +8,11 @@ Install TestFlight **1.2.1 (348)** and complete HITL Sandbox restore/purchase ou
 
 - Live App Store **1.2** (Nov 30) via `https://apps.apple.com/app/id6773610034` and ASC `READY_FOR_SALE`
 - TestFlight **1.2.1 (348)** VALID / READY_FOR_BETA_TESTING; ASC id `a059f23f-18a9-4482-add8-3f4b31783eaa`
-- Production API `0be5fc9b590688d6da8a9c487fabf7150f0058bd` (PR #144); fingerprint `ab26f74f5c4d19c54efcd1080d19d98092dfef70db5868518f85cb9c5839055e`
+- Production API `96d31a89151772ef9aed7310017d84cd4a625446` (PR #145); fingerprint `ab26f74f5c4d19c54efcd1080d19d98092dfef70db5868518f85cb9c5839055e`
 - Production auth fail-closed: `/api/auth/signup` and `/login` return **410**; invalid bearer returns exactly **Invalid Supabase token**
-- Post-deploy smoke PASS with `--require-live-ai` (`llm_success_count=9`); feature surfaces PASS after retry
-- Backend Deploy Production 50436891755 PASS
-- Dependabot #112 checkout 7 and #109 setup-node 7 merged; PR #144 disabled checkout credential persistence
+- Post-deploy smoke PASS with `--require-live-ai` (`llm_success_count=10`); feature surfaces PASS
+- Backend Deploy Production 50438222607 PASS
+- PR #144 disabled checkout credential persistence; PR #145 retries container-restart 500s and smoke timeouts
 - Physical iPhone connected and unlocked; installed app still **1.2 (347)**; do not retry restore under XCTest
 - EXT 4/8, 4/8, 7/9; Play 404; no adb device
 

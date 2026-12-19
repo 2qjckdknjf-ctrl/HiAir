@@ -2,10 +2,10 @@
 
 | Gate | Status |
 |---|---|
-| Source main tip | `0be5fc9b` |
-| Production API same-SHA | **PASS** (`deploy_git_sha=0be5fc9b`, fingerprint `ab26f74f`) |
-| Live AI smoke | **PASS** (`llm_success_count=9`) |
-| Feature surfaces smoke | **PASS** (retry after rolling-deploy timeout) |
+| Production deploy SHA | `96d31a89` |
+| Production API fingerprint | **PASS** (`ab26f74f`; docs-only follow-ups may advance main) |
+| Live AI smoke | **PASS** (`llm_success_count=10`) |
+| Feature surfaces smoke | **PASS** |
 | Production auth fail-closed | **PASS** (legacy 410; invalid token exactly Invalid Supabase token) |
 | Apple Sign In container env | **DEPLOYED** (Worker forwards keys; no public live probe of secret values) |
 | iOS candidate build | TestFlight **1.2.1 (348)** VALID; device still **347** |
