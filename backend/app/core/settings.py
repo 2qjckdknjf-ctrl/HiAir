@@ -142,6 +142,8 @@ def validate_runtime_settings(current: Settings) -> None:
             raise RuntimeError("JWT_SECRET must be explicitly configured in protected environments.")
         if getattr(current, "allow_legacy_user_header_auth", False):
             raise RuntimeError("Legacy X-User-Id auth must be disabled in protected environments.")
+        if getattr(current, "hiair_auth_legacy_enabled", False):
+            raise RuntimeError("HIAIR_AUTH_LEGACY_ENABLED must be disabled in protected environments.")
         if getattr(current, "allow_insecure_local_dev", False):
             raise RuntimeError("HIAIR_ALLOW_INSECURE_LOCAL_DEV must be disabled in protected environments.")
         if getattr(current, "hiair_auth_provider", "legacy") == "supabase" and not getattr(

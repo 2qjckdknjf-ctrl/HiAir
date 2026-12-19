@@ -311,6 +311,8 @@ jobs:
           if not subscription_provider or subscription_provider == "stub":
               raise SystemExit("ERROR: production deploy requires SUBSCRIPTION_PROVIDER != stub")
           env_map["ENVIRONMENT_ALLOW_SAMPLE_FALLBACK"] = "false"
+          env_map["HIAIR_AUTH_LEGACY_ENABLED"] = "false"
+          env_map["ALLOW_LEGACY_USER_HEADER_AUTH"] = "false"
           lines = [f"{key}={env_map[key]}" for key in sorted(env_map)]
           out.write_text("\n".join(lines) + "\n", encoding="utf-8")
           print(f"Wrote {len(lines)} secrets to {out} (values not logged)")

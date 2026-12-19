@@ -106,6 +106,15 @@ def _run_checks(env: dict[str, str]) -> list[CheckResult]:
     if protected_env and allow_insecure_local_dev:
         checks.append(CheckResult("ERROR", "HIAIR_ALLOW_INSECURE_LOCAL_DEV must be false in protected environments."))
 
+    if protected_env and env.get("HIAIR_AUTH_LEGACY_ENABLED", "false").strip().lower() == "true":
+        checks.append(
+            CheckResult("ERROR", "HIAIR_AUTH_LEGACY_ENABLED=true is forbidden in production/staging.")
+        )
+    if protected_env and env.get("ALLOW_LEGACY_USER_HEADER_AUTH", "false").strip().lower() == "true":
+        checks.append(
+            CheckResult("ERROR", "ALLOW_LEGACY_USER_HEADER_AUTH=true is forbidden in production/staging.")
+        )
+
     subscription_provider = env.get("SUBSCRIPTION_PROVIDER", "stub").strip().lower()
     if subscription_provider not in ("stub", "stripe", "apple", "google"):
         checks.append(

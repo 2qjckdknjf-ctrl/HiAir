@@ -2,10 +2,14 @@ from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import jwt
+import pytest
 from fastapi.testclient import TestClient
 
+import app.api.auth as auth_api
 import app.api.deps as deps
 import app.services.supabase_auth as supabase_auth
+from app.core import settings as settings_module
+from app.core.settings import validate_runtime_settings
 from app.main import app
 from app.models.subscription import SubscriptionStatusResponse
 
@@ -69,6 +73,80 @@ def test_invalid_supabase_jwt_is_rejected(monkeypatch) -> None:
     response = client.get("/api/auth/me", headers={"Authorization": "Bearer invalid.jwt.token"})
     assert response.status_code == 401
     assert "Invalid Supabase token" in response.json()["detail"]
+
+
+def test_protected_env_never_falls_back_to_legacy_jwt(monkeypatch) -> None:
+    cfg = SimpleNamespace(
+        app_env="production",
+        hiair_auth_provider="supabase",
+        hiair_auth_legacy_enabled=True,
+        supabase_url="https://test-project.supabase.co",
+        supabase_jwt_secret="supabase-test-secret",
+        notification_admin_token="",
+        allow_insecure_local_dev=False,
+    )
+    monkeypatch.setattr(deps, "settings", cfg)
+    monkeypatch.setattr(supabase_auth, "settings", cfg)
+    supabase_auth._jwks_client.cache_clear()
+    client = TestClient(app)
+    response = client.get("/api/auth/me", headers={"Authorization": "Bearer invalid.jwt.token"})
+    assert response.status_code == 401
+    assert "Invalid Supabase token" in response.json()["detail"]
+    assert response.json()["detail"] != "Invalid or expired token"
+
+
+def test_protected_env_disables_legacy_password_signup(monkeypatch) -> None:
+    cfg = SimpleNamespace(
+        app_env="production",
+        hiair_auth_provider="supabase",
+        hiair_auth_legacy_enabled=True,
+        supabase_url="https://test-project.supabase.co",
+    )
+    monkeypatch.setattr(auth_api, "settings", cfg)
+    monkeypatch.setattr(settings_module, "settings", cfg)
+    client = TestClient(app)
+    response = client.post(
+        "/api/auth/signup",
+        json={"email": "legacy@hiair.app", "password": "ValidPass123!"},
+    )
+    assert response.status_code == 410
+    assert "Legacy password auth endpoints are disabled" in response.json()["detail"]
+
+
+def test_protected_env_missing_supabase_url_is_fail_closed(monkeypatch) -> None:
+    cfg = SimpleNamespace(
+        app_env="production",
+        hiair_auth_provider="supabase",
+        hiair_auth_legacy_enabled=True,
+        supabase_url="",
+        supabase_jwt_secret="supabase-test-secret",
+        notification_admin_token="",
+        allow_insecure_local_dev=False,
+    )
+    monkeypatch.setattr(deps, "settings", cfg)
+    client = TestClient(app)
+    response = client.get("/api/auth/me", headers={"Authorization": "Bearer invalid.jwt.token"})
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Supabase auth is not configured"
+
+
+def test_protected_startup_rejects_legacy_auth_flag() -> None:
+    cfg = SimpleNamespace(
+        app_env="production",
+        jwt_secret="test-secret-with-sufficient-length",
+        allow_legacy_user_header_auth=False,
+        hiair_auth_legacy_enabled=True,
+        allow_insecure_local_dev=False,
+        hiair_auth_provider="supabase",
+        supabase_url="https://test-project.supabase.co",
+        apple_store_verifier_mode="live",
+        google_play_verifier_mode="disabled",
+        subscription_provider="apple",
+        openai_api_key="",
+        openai_base_url="",
+    )
+    with pytest.raises(RuntimeError, match="HIAIR_AUTH_LEGACY_ENABLED"):
+        validate_runtime_settings(cfg)
 
 
 def test_user_cannot_access_another_users_profile(monkeypatch) -> None:

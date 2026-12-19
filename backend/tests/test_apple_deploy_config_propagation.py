@@ -60,6 +60,8 @@ def test_deploy_script_rejects_production_stub_and_redacts_secret_values() -> No
     assert "when GOOGLE_PLAY_VERIFIER_MODE=live" in text
     assert "ENVIRONMENT_ALLOW_SAMPLE_FALLBACK" in text
     assert 'values["ENVIRONMENT_ALLOW_SAMPLE_FALLBACK"] = "false"' in text
+    assert 'values["HIAIR_AUTH_LEGACY_ENABLED"] = "false"' in text
+    assert 'values["ALLOW_LEGACY_USER_HEADER_AUTH"] = "false"' in text
     assert "file=sys.stderr" in text
     assert 'print(f"{key}={values[key]}")' not in text
 
@@ -68,6 +70,8 @@ def test_cloudflare_worker_forwards_google_and_sample_env_keys() -> None:
     text = _read("infra/cloudflare/hiair-api/src/index.js")
     assert "GOOGLE_PLAY_SERVICE_ACCOUNT_JSON" in text
     assert "ENVIRONMENT_ALLOW_SAMPLE_FALLBACK" in text
+    assert 'vars.HIAIR_AUTH_LEGACY_ENABLED = "false"' in text
+    assert 'vars.ALLOW_LEGACY_USER_HEADER_AUTH = "false"' in text
 
 
 @pytest.mark.parametrize(
@@ -86,6 +90,7 @@ def test_github_deploy_workflows_sync_google_sa_and_forbid_sample(rel: str) -> N
     assert 'ENVIRONMENT_ALLOW_SAMPLE_FALLBACK"] = "false"' in text or (
         'ENVIRONMENT_ALLOW_SAMPLE_FALLBACK": "false"' in text
     )
+    assert 'HIAIR_AUTH_LEGACY_ENABLED"] = "false"' in text
     assert "HIAIR_AUTH_PROVIDER" in text
     assert "SUBSCRIPTION_PROVIDER != stub" in text
 
@@ -173,6 +178,31 @@ def test_check_env_security_rejects_production_subscription_stub() -> None:
     assert errors == []
     oks = [item.message for item in results if item.level == "OK"]
     assert any("GOOGLE_PLAY_VERIFIER_MODE=disabled" in msg for msg in oks)
+
+
+def test_check_env_security_rejects_production_legacy_auth() -> None:
+    module = _load_check_env_security()
+    results = module._run_checks(
+        {
+            "APP_ENV": "production",
+            "JWT_SECRET": "x" * 32,
+            "DATABASE_URL": "postgresql://hiair:hiair@localhost:5432/hiair",
+            "APPLE_STORE_VERIFIER_MODE": "live",
+            "APPLE_STORE_ENVIRONMENT": "production",
+            "APPLE_APP_APPLE_ID": "6773610034",
+            "HIAIR_ALLOW_INSECURE_LOCAL_DEV": "false",
+            "SUBSCRIPTION_PROVIDER": "apple",
+            "SUBSCRIPTION_WEBHOOK_SECRET": "webhook-secret-16+",
+            "GOOGLE_PLAY_VERIFIER_MODE": "disabled",
+            "GOOGLE_PLAY_PACKAGE_NAME": "com.hiair",
+            "NOTIFICATION_ADMIN_TOKEN": "notification-admin-token-16",
+            "NOTIFICATIONS_PROVIDER_MODE": "stub",
+            "ENVIRONMENT_ALLOW_SAMPLE_FALLBACK": "false",
+            "HIAIR_AUTH_LEGACY_ENABLED": "true",
+        }
+    )
+    errors = [item.message for item in results if item.level == "ERROR"]
+    assert any("HIAIR_AUTH_LEGACY_ENABLED=true" in msg for msg in errors)
 
 
 def test_check_env_security_rejects_production_sample_fallback() -> None:

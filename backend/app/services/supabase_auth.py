@@ -3,7 +3,7 @@ from functools import lru_cache
 from typing import Any
 
 import jwt
-from jwt import InvalidTokenError, PyJWKClient
+from jwt import InvalidTokenError, PyJWKClient, PyJWTError
 
 from app.core.settings import settings
 
@@ -78,7 +78,7 @@ def verify_supabase_access_token(token: str) -> SupabasePrincipal:
             break
         except SupabaseAuthError as exc:
             errors.append(str(exc))
-        except InvalidTokenError as exc:
+        except (InvalidTokenError, PyJWTError) as exc:
             errors.append(str(exc))
     else:
         raise SupabaseAuthError(f"Invalid Supabase access token: {'; '.join(errors)}")

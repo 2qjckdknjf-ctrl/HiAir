@@ -58,13 +58,16 @@ def get_current_auth_context(
     token = _extract_bearer_token(authorization)
 
     if settings.hiair_auth_provider == "supabase":
+        protected = _is_protected_env(getattr(settings, "app_env", ""))
         # Transitional fallback for local/test environments where Supabase is not wired yet.
         if not settings.supabase_url:
+            if protected:
+                raise HTTPException(status_code=503, detail="Supabase auth is not configured")
             return _resolve_legacy_context(token)
         try:
             return _resolve_supabase_context(token)
         except HTTPException:
-            if not settings.hiair_auth_legacy_enabled:
+            if protected or not settings.hiair_auth_legacy_enabled:
                 raise
             return _resolve_legacy_context(token)
 

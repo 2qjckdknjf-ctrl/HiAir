@@ -8,6 +8,7 @@ import json
 import os
 import ssl
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -54,6 +55,25 @@ def _request(
         return exc.code, parsed
 
 
+def _request_with_auth_retry(
+    method: str,
+    url: str,
+    *,
+    headers: dict[str, str] | None = None,
+    body: dict | None = None,
+    attempts: int = 4,
+) -> tuple[int, dict | list | str]:
+    """Retry brief post-deploy 401s while a new container finishes JWKS/auth warmup."""
+    last_status = 0
+    last_body: dict | list | str = ""
+    for attempt in range(1, attempts + 1):
+        last_status, last_body = _request(method, url, headers=headers, body=body)
+        if last_status != 401 or attempt == attempts:
+            return last_status, last_body
+        time.sleep(2 * attempt)
+    return last_status, last_body
+
+
 def _supabase_signup(base: str, anon_key: str, email: str, password: str) -> tuple[str, str]:
     status, payload = _request(
         "POST",
@@ -88,8 +108,9 @@ def main() -> int:
     password = f"Smoke-{uuid4().hex}!"
     user_id, token = _supabase_signup(args.supabase_url, args.supabase_anon_key, email, password)
     auth = {"Authorization": f"Bearer {token}"}
+    time.sleep(1)
 
-    status, created = _request(
+    status, created = _request_with_auth_retry(
         "POST",
         f"{base}/api/profiles",
         headers=auth,
@@ -116,7 +137,7 @@ def main() -> int:
         ("travel-session", "/api/travel/session"),
         ("hazards", f"/api/air/hazards?{urllib.parse.urlencode({'profileId': profile_id})}"),
     ]:
-        status, body = _request("GET", f"{base}{path}", headers=auth)
+        status, body = _request_with_auth_retry("GET", f"{base}{path}", headers=auth)
         if status != 200:
             print(f"{name}: FAIL status={status} body={body}")
             return 1
@@ -175,7 +196,7 @@ def main() -> int:
         print(f"{name}: OK")
 
     risk_query = urllib.parse.urlencode({"profileId": profile_id})
-    status, body = _request("GET", f"{base}/api/air/current-risk?{risk_query}", headers=auth)
+    status, body = _request_with_auth_retry("GET", f"{base}/api/air/current-risk?{risk_query}", headers=auth)
     if status != 200 or not isinstance(body, dict):
         print(f"current-risk: FAIL status={status} body={body}")
         return 1
@@ -187,7 +208,7 @@ def main() -> int:
     print(f"current-risk: OK no2={'set' if no2_value is not None else 'null'}")
 
     day_plan_query = urllib.parse.urlencode({"profileId": profile_id})
-    status, body = _request("GET", f"{base}/api/air/day-plan?{day_plan_query}", headers=auth)
+    status, body = _request_with_auth_retry("GET", f"{base}/api/air/day-plan?{day_plan_query}", headers=auth)
     if status == 402:
         print("day-plan: OK premium gate (402)")
     elif status == 500:
@@ -200,7 +221,7 @@ def main() -> int:
         print("day-plan: OK (premium user or gate open)")
 
     adaptation_query = urllib.parse.urlencode({"profileId": profile_id})
-    status, body = _request("GET", f"{base}/api/insights/adaptation?{adaptation_query}", headers=auth)
+    status, body = _request_with_auth_retry("GET", f"{base}/api/insights/adaptation?{adaptation_query}", headers=auth)
     if status == 402:
         print("adaptation: OK premium gate (402)")
     elif status != 200:
@@ -210,7 +231,7 @@ def main() -> int:
         print("adaptation: OK")
 
     site_query = urllib.parse.urlencode({"lat": 41.39, "lon": 2.17, "workload": "moderate"})
-    status, body = _request("GET", f"{base}/api/work/site-risk?{site_query}", headers=auth)
+    status, body = _request_with_auth_retry("GET", f"{base}/api/work/site-risk?{site_query}", headers=auth)
     if status != 200 or not isinstance(body, dict):
         print(f"work-site-risk: FAIL status={status} body={body}")
         return 1
@@ -237,13 +258,13 @@ def main() -> int:
             return 1
         print("work-site-risk: OK wbgt=null (honest)")
 
-    status, body = _request("GET", f"{base}/api/planner/activities", headers=auth)
+    status, body = _request_with_auth_retry("GET", f"{base}/api/planner/activities", headers=auth)
     if status != 200:
         print(f"planner-activities: FAIL status={status} body={body}")
         return 1
     print("planner-activities: OK")
 
-    status, body = _request(
+    status, body = _request_with_auth_retry(
         "POST",
         f"{base}/api/planner/activity-plan",
         headers=auth,
@@ -261,7 +282,7 @@ def main() -> int:
     else:
         print("activity-plan: OK")
 
-    status, body = _request(
+    status, body = _request_with_auth_retry(
         "POST",
         f"{base}/api/insights/protected-day-events",
         headers=auth,
@@ -275,7 +296,7 @@ def main() -> int:
     else:
         print("protected-day-events: OK")
 
-    status, body = _request(
+    status, body = _request_with_auth_retry(
         "POST",
         f"{base}/api/alerts/decide",
         headers=auth,
