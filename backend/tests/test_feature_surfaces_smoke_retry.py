@@ -49,3 +49,37 @@ def test_auth_retry_stops_on_non_401(monkeypatch) -> None:
     assert status == 403
     assert body == {"detail": "Forbidden"}
     assert calls["n"] == 1
+
+
+def test_retry_recovers_from_container_restart_500(monkeypatch) -> None:
+    module = _load_smoke()
+    calls = {"n": 0}
+
+    def _fake_request(method, url, *, headers=None, body=None):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            return 500, "Error proxying request to container: The container is not running, consider calling start()"
+        return 402, {"detail": "Premium required"}
+
+    monkeypatch.setattr(module, "_request", _fake_request)
+    monkeypatch.setattr(module.time, "sleep", lambda _seconds: None)
+    status, body = module._request_with_auth_retry("GET", "https://api.hiair.io/api/air/day-plan")
+    assert status == 402
+    assert body == {"detail": "Premium required"}
+    assert calls["n"] == 3
+
+
+def test_retry_does_not_mask_application_500(monkeypatch) -> None:
+    module = _load_smoke()
+    calls = {"n": 0}
+
+    def _fake_request(method, url, *, headers=None, body=None):
+        calls["n"] += 1
+        return 500, {"detail": "internal planner failure"}
+
+    monkeypatch.setattr(module, "_request", _fake_request)
+    monkeypatch.setattr(module.time, "sleep", lambda _seconds: None)
+    status, body = module._request_with_auth_retry("GET", "https://api.hiair.io/api/air/day-plan")
+    assert status == 500
+    assert body == {"detail": "internal planner failure"}
+    assert calls["n"] == 1

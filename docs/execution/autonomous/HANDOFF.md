@@ -6,16 +6,16 @@ Install TestFlight **1.2.1 (348)** and complete HITL Sandbox restore/purchase ou
 
 ## Last confirmed results (2026-12-19)
 
-- Live App Store **1.2 READY_FOR_SALE** (train 1.2 closed)
+- Live App Store **1.2** (Nov 30) via `https://apps.apple.com/app/id6773610034`
 - TestFlight **1.2.1 (348)** VALID / READY_FOR_BETA_TESTING; ASC id `a059f23f-18a9-4482-add8-3f4b31783eaa`
-- Production API `66c2a5bee0b68491f9a6b3a65284699b4ef49294` (PR #141)
-- Production auth fail-closed: `/api/auth/signup` and `/login` return **410**
-- Live invalid bearer is **401**, but currently leaks decoder internals (`SUPABASE_JWT_SECRET is not configured`) until follow-up redaction deploys
-- Post-deploy smoke PASS with `--require-live-ai` (`llm_success_count=4`); feature surfaces PASS
+- Production API `ba79f514fe1457883fa588d4c807e35163191d06` (PR #142); fingerprint `ab26f74f5c4d19c54efcd1080d19d98092dfef70db5868518f85cb9c5839055e`
+- Production auth fail-closed: `/api/auth/signup` and `/login` return **410**; invalid bearer returns exactly **Invalid Supabase token**
+- Post-deploy smoke PASS with `--require-live-ai` (`llm_success_count=5`); feature surfaces PASS after retry
+- First feature-surface attempt during rolling deploy hit Cloudflare `container is not running` 500; retry PASS
+- `hiair-api-cloudflare` run 50428527325 PASS after Apple Sign In secret mapping; Worker now forwards those keys into the container
 - Dependabot #133 and #138 merged
-- Physical iPhone connected; installed app still **1.2 (347)**; do not retry restore under XCTest
-- EXT 4/8, 4/8, 7/9; Play lookup timed out this pass; no adb device
-- `hiair-api-cloudflare` run 50426926121 failed because Apple Sign in secrets were not mapped; production deploy synced those Worker secrets, but the Worker still does not forward them into the API container
+- Physical iPhone connected and unlocked; installed app still **1.2 (347)**; do not retry restore under XCTest
+- EXT 4/8, 4/8, 7/9; Play 404; no adb device
 
 ## Next
 
