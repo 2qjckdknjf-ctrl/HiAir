@@ -31,7 +31,7 @@ def _resolve_supabase_context(token: str) -> AuthContext:
     try:
         principal = verify_supabase_access_token(token)
     except SupabaseAuthError as exc:
-        raise HTTPException(status_code=401, detail=f"Invalid Supabase token: {exc}") from exc
+        raise HTTPException(status_code=401, detail="Invalid Supabase token") from exc
     return AuthContext(
         user_id=principal.user_id,
         email=principal.email,

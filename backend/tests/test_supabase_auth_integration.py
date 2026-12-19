@@ -72,7 +72,7 @@ def test_invalid_supabase_jwt_is_rejected(monkeypatch) -> None:
     client = TestClient(app)
     response = client.get("/api/auth/me", headers={"Authorization": "Bearer invalid.jwt.token"})
     assert response.status_code == 401
-    assert "Invalid Supabase token" in response.json()["detail"]
+    assert response.json()["detail"] == "Invalid Supabase token"
 
 
 def test_protected_env_never_falls_back_to_legacy_jwt(monkeypatch) -> None:
@@ -91,7 +91,7 @@ def test_protected_env_never_falls_back_to_legacy_jwt(monkeypatch) -> None:
     client = TestClient(app)
     response = client.get("/api/auth/me", headers={"Authorization": "Bearer invalid.jwt.token"})
     assert response.status_code == 401
-    assert "Invalid Supabase token" in response.json()["detail"]
+    assert response.json()["detail"] == "Invalid Supabase token"
     assert response.json()["detail"] != "Invalid or expired token"
 
 

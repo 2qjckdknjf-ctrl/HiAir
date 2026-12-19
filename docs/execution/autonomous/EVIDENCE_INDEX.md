@@ -1,25 +1,24 @@
-# EVIDENCE_INDEX — 2026-12-05
+# EVIDENCE_INDEX — 2026-12-19
 
-Directory: `.evidence/dec5-autonomous-2026-12-05/`
+## Live production
 
-| File | Meaning |
-|---|---|
-| `01-preflight.txt` | task_preflight HIAIR-REL-001 |
-| `02*.txt` | production API smoke probes |
-| `03*-external-readiness.txt` | credentials/QA/store/legal readiness |
-| `04*-ext-evidence*.txt` | EXT evidence-completeness |
-| `05-ext-closure-readiness.txt` | EXT closure-readiness |
-| `06-core-1202-host-inventory.txt` | Docker/Sandboxes/Dependabot inventory |
-| `07-devices.txt` / `10-apps.json` / `11-launch.txt` | physical device connected, 347 installed, early Locked |
-| `12-pip-install.txt` | local arm64 venv bootstrap |
-| `13*-pytest*.txt` / `14-risk-differential.txt` | targeted pytest |
-| `10-locale-pred-tests.log` | locale risk-label + PRED evidence + dependabot pytest |
-| `physical-347/` | unlocked installed-app UITest bundles, logs, screenshots |
+- `/api/health` `deploy_git_sha=66c2a5bee0b68491f9a6b3a65284699b4ef49294`
+- Backend Deploy Production `50426926138` PASS
+- `post_deploy_api_smoke.py --require-live-ai` PASS, `llm_success_count=4`
+- `smoke_feature_surfaces_prod.py` PASS
+- Auth probes: signup/login 410; invalid bearer 401 with decoder leak on live `66c2a5be`
 
-Docs:
+## Store / device
 
-- `docs/audit/CORE_1202_01_HOST_INVENTORY_2026-12-05.md`
-- `docs/audit/HIAIR_1202_01_AIFS_AIRMPA_PROTOCOL_2026-12-05.md`
-- `docs/execution/autonomous/EXT_MISSING_FIELDS_2026-12-05.md`
-- `docs/execution/autonomous/PHYSICAL_QA_347_MATRIX_2026-12-05.md`
-- Issue comments on #4/#5/#6 (2026-12-05)
+- App Store lookup: HiAir 1.2 READY_FOR_SALE (2026-11-30)
+- ASC build `a059f23f-18a9-4482-add8-3f4b31783eaa` 348 VALID / READY_FOR_BETA_TESTING
+- Physical iPhone `00008150-001E4C911100C01C` connected, installed 1.2 (347)
+- Play `com.hiair` HTTP 404
+- adb: no device
+
+## Docs
+
+- `docs/audit/PROD_LEGACY_AUTH_FAIL_CLOSED_2026-12-19.md`
+- `docs/release/RELEASE_MANIFEST_348_2026-12-19.json`
+- `docs/audit/RESTORE_APPLE_AUTH_ROOT_CAUSE_2026-12-12.md`
+- `docs/execution/autonomous/HANDOFF.md`

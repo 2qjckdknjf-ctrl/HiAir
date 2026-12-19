@@ -54,6 +54,10 @@ def _prod_base_env(**overrides: str) -> dict[str, str]:
         "ENVIRONMENT_ALLOW_SAMPLE_FALLBACK": "false",
         "HIAIR_AUTH_PROVIDER": "supabase",
         "GOOGLE_PLAY_PACKAGE_NAME": "com.hiair",
+        "APPLE_TEAM_ID": "43A4KW5BKB",
+        "APPLE_SIGN_IN_KEY_ID": "8BXW8SG2B4",
+        "APPLE_SERVICES_ID": "com.hiair.app.auth",
+        "APPLE_SIGN_IN_P8_CONTENT": "dGVzdA==",
     }
     base.update(overrides)
     return base
