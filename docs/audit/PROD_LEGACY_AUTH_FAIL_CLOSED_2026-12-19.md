@@ -21,7 +21,8 @@ PR #141 (`66c2a5be`):
 - `POST /api/auth/signup` and `/login` → **410**
 - Invalid bearer on `66c2a5be` still leaked decoder internals
 - Follow-up PR #142 (`ba79f514`) deployed; live invalid bearer is exactly **Invalid Supabase token**
-- `post_deploy_api_smoke.py --require-live-ai --expect-sha 66c2a5be…` → **PASS** (`llm_success_count=4`)
+- Later deploys through PR #109 (`92ef4b1f`) kept the same fail-closed auth contract
+- `post_deploy_api_smoke.py --require-live-ai --expect-sha 92ef4b1f…` → **PASS** (`llm_success_count=8`)
 - `smoke_feature_surfaces_prod.py` → **PASS**
 
 Not claimed: physical 1.2.1 install, HITL restore, EXT signatures, Android, Play 200, public App Review.

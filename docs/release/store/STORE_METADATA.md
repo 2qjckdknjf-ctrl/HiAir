@@ -1,6 +1,6 @@
-# Store Metadata — HiAir 1.2
+# Store Metadata — HiAir 1.2 / TestFlight 1.2.1
 
-**Updated:** 2026-12-05 (version/build reconciled to current candidate; historical 0.1.0-beta rows retained only where still accurate)
+**Updated:** 2026-12-19 (public App Store remains 1.2; TestFlight candidate is 1.2.1 (348); device still 1.2 (347))
 
 ## URLs (live)
 
@@ -20,13 +20,13 @@
 | Subtitle | Daily air quality wellness companion | Template ready |
 | Category | Health & Fitness | Owner: select |
 | Bundle ID | com.hiair.app | Configured |
-| Version | 1.2 (347) | Candidate installed on paired iPhone; ASC channel/public storefront owner-verified separately |
+| Version | Public **1.2**; TestFlight candidate **1.2.1 (348)**; paired iPhone still **1.2 (347)** | Public 1.2 READY_FOR_SALE; 1.2.1 not submitted |
 | Keywords | air quality, heat safety, wellness, symptom log, daily planner | Template ready |
 | Description | See `APP_STORE_HANDOFF.md` | Draft |
 | Review notes | See `REVIEWER_NOTES.md` | Draft |
 | Review account | `APP_REVIEW_TEST_EMAIL` / password in `.env.local` | Owner: create real ASC test user |
 | ASC App ID | `6773610034` | Verified via API |
-| TestFlight build | Build **65** VALID (2026-07-07) | Internal testing ready |
+| TestFlight build | **1.2.1 (348)** VALID / READY_FOR_BETA_TESTING | Device install of 348 still pending |
 | Screenshots | See `SCREENSHOT_CHECKLIST.md` | **MISSING** — capture on device |
 | App icon 1024×1024 | `mobile/ios/.../Icon-App-1024x1024@1x.png` | Present |
 
@@ -38,7 +38,7 @@
 | Short description | Air quality & heat day planner for safer outdoor time. | Ready in GOOGLE_PLAY_HANDOFF.md |
 | Full description | See `GOOGLE_PLAY_HANDOFF.md` | Draft |
 | Application ID | com.hiair | Configured |
-| versionCode | **188** (identity with iOS 1.0 / 188; previous internal 182) | Build locally / internal track |
+| versionCode | **305** (`versionName` 1.2.0) | Physical Android matrix still blocked |
 | Category | Health & Fitness | Owner: select |
 | Privacy policy URL | https://hiair.io/privacy/ | SET in Console |
 | Data safety | See `DATA_SAFETY.md` + `PLAY_CONSOLE_QUESTIONNAIRES.md` | Draft — owner submit |

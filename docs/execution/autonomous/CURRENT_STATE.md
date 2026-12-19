@@ -2,8 +2,8 @@
 
 Updated: 2026-12-19 Europe/Madrid  
 Worktree: `/Users/alex/Projects/HIAir-main`  
-**production API:** `ba79f514fe1457883fa588d4c807e35163191d06`  
-**main:** `ba79f514fe1457883fa588d4c807e35163191d06`  
+**production API:** `92ef4b1fe07e7e79ac6218bb620e4b9f3075b92b`  
+**main:** `92ef4b1fe07e7e79ac6218bb620e4b9f3075b92b`  
 **TestFlight:** 1.2.1 (348) VALID / READY_FOR_BETA_TESTING  
 **device install:** 1.2 (347)
 
@@ -11,13 +11,13 @@ Worktree: `/Users/alex/Projects/HIAir-main`
 
 | Surface | Fact |
 |---|---|
-| Live App Store | 1.2 (Nov 30) |
-| TestFlight 1.2.1 (348) | VALID via Xcode Cloud |
-| Production deploy | `backend-deploy-production` 50428527372 PASS |
-| Cloudflare API workflow | 50428527325 PASS |
+| Live App Store | 1.2 (Nov 30) READY_FOR_SALE |
+| TestFlight 1.2.1 (348) | VALID via ASC `a059f23f-18a9-4482-add8-3f4b31783eaa` |
+| Production deploy | `backend-deploy-production` 50433066535 PASS |
 | Auth fail-closed | signup/login 410; invalid token exactly Invalid Supabase token |
-| Live AI smoke | PASS `llm_success_count=5` |
-| Feature surfaces | PASS on retry after rolling-deploy container restart |
+| Live AI smoke | PASS `llm_success_count=8` |
+| Feature surfaces | PASS |
+| Fingerprint | `ab26f74f` matches local `application_source_digest()` |
 | EXT | 4/8, 4/8, 7/9 |
 | Android / Play | none / 404 |
 

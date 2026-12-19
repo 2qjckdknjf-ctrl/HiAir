@@ -15,12 +15,21 @@
 | PR | Reason |
 |---|---|
 | #120 `androidx.browser` 1.10.0 | Requires AGP **8.9.1+**; current AGP 8.5.2 fails `checkDebugAarMetadata` |
-| #117 play-services-location | android-build failed historically; rebase/AGP risk |
+| #113 kotlinx-coroutines 1.11.0 | Pulls Kotlin metadata 2.2; compiler is 1.9.24 |
+| #116 material 1.14.0 | Pulls androidx.core 1.16.0 which requires AGP **8.6.0+**; current AGP 8.5.2 |
+| #117 play-services-location 21.4.0 | Kotlin metadata 2.3 vs compiler 1.9.24 |
 | #118 billing 9.1.0 | Major Play Billing API — needs dedicated migration |
-| #119 health-connect alpha | Alpha channel — not for release train |
+| #119 health-connect alpha | Alpha channel — not for release train; android-build currently FAIL |
 | #127 `@cloudflare/containers` 0.0.28 → 0.3.7 | Large jump; validate CI passed but deploy skipped — hold for controlled staging/prod container smoke |
-| #112/#109 checkout/node 4→7 | Major Actions majors — batch after green #115 settles |
+
+## Merged later
+
+| PR | Change |
+|---|---|
+| #133 / #138 | Safe action bumps |
+| #112 | `actions/checkout` 4 → 7 |
+| #109 | `actions/setup-node` 4 → 7 |
 
 ## Device / release
 
-Physical iPhone `00008150-…` currently **unavailable**; Play public still 404; EXT still 4/8,4/8,7/9.
+Physical iPhone `00008150-…` connected, still on 1.2 (347); Play public still 404; EXT still 4/8,4/8,7/9.

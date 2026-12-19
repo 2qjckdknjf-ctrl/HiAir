@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-19T03:05:00+01:00",
-  "base_sha": "ba79f514fe1457883fa588d4c807e35163191d06",
+  "updated_at": "2026-12-19T04:10:00+01:00",
+  "base_sha": "92ef4b1fe07e7e79ac6218bb620e4b9f3075b92b",
   "branch": "main",
   "plan_refs": [
     "docs/roadmap/HIAIR_PLAN_AMENDMENT_2026-09-23.md",
@@ -12,7 +12,7 @@
       "id": "HIAIR-REL-001",
       "priority": "P0",
       "status": "PARTIAL_EXTERNAL_BLOCKERS",
-      "notes": "API live ba79f514; TF 1.2.1 (348) VALID; device still 347"
+      "notes": "API live 92ef4b1f; TF 1.2.1 (348) VALID; device still 347"
     },
     {
       "id": "HIAIR-RESTORE-308",
@@ -24,13 +24,13 @@
       "id": "AUTH-LEGACY-PROD",
       "priority": "P0",
       "status": "VERIFIED",
-      "notes": "PR #141/#142 deployed; live 410 and generic Supabase 401 confirmed"
+      "notes": "PR #141/#142 deployed; live 410 and generic Supabase 401 confirmed on 92ef4b1f"
     },
     {
       "id": "DEP-SAFE-ACTIONS",
       "priority": "P1",
       "status": "VERIFIED",
-      "notes": "#110 #111 #114 #115 #133 merged"
+      "notes": "#110 #111 #112 #114 #115 #109 #133 #138 merged"
     },
     {
       "id": "DEP-CF-127",
@@ -42,7 +42,7 @@
       "id": "DEP-ANDROID-AGP",
       "priority": "P1",
       "status": "BLOCKED",
-      "notes": "#120 needs AGP 8.9.1+"
+      "notes": "#116/#120 need newer AGP; #113/#117 need newer Kotlin"
     },
     {
       "id": "EXT-003",
@@ -66,7 +66,7 @@
       "id": "API-DEPLOY-MAIN",
       "priority": "P0",
       "status": "VERIFIED",
-      "notes": "ba79f514 live; smoke PASS"
+      "notes": "92ef4b1f live; smoke PASS"
     }
   ]
 }
