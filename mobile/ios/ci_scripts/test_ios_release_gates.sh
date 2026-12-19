@@ -39,13 +39,14 @@ assert_version 1 reject_1.0.1 1.0.1
 assert_version 1 reject_1.1 1.1
 assert_version 1 reject_1.1.0 1.1.0
 assert_version 1 reject_1.0 1.0
-assert_version 0 allow_1.1.1 1.1.1
-assert_version 0 allow_1.2 1.2
+assert_version 1 reject_1.2 1.2
+assert_version 1 reject_1.2.0 1.2.0
+assert_version 0 allow_1.2.1 1.2.1
 assert_version 0 allow_2.0 2.0
 
 # CFBundleVersion / CURRENT_PROJECT_VERSION must not affect the marketing gate.
 CURRENT_PROJECT_VERSION=9999 CI_BUILD_NUMBER=9999 assert_version 1 reject_1.0.1_with_high_build 1.0.1
-CURRENT_PROJECT_VERSION=9999 CI_BUILD_NUMBER=9999 assert_version 0 allow_1.2_with_any_build 1.2
+CURRENT_PROJECT_VERSION=9999 CI_BUILD_NUMBER=9999 assert_version 0 allow_1.2.1_with_any_build 1.2.1
 
 committed=$(sed -n 's/.*MARKETING_VERSION: *"\([^"]*\)".*/\1/p' "$YML" | head -1)
 if [ -z "$committed" ]; then
