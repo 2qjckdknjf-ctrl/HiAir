@@ -2,12 +2,12 @@
 
 | Gate | Status |
 |---|---|
-| Production deploy SHA | `96d31a89` |
-| Production API fingerprint | **PASS** (`ab26f74f`; docs-only follow-ups may advance main) |
-| Live AI smoke | **PASS** (`llm_success_count=10`) |
+| Production deploy SHA | `580fd4df` |
+| Production API fingerprint | **PASS** (`ff665c92`) |
+| Live AI smoke | **PASS** (`llm_success_count=11`) |
 | Feature surfaces smoke | **PASS** |
 | Production auth fail-closed | **PASS** (legacy 410; invalid token exactly Invalid Supabase token) |
-| Apple Sign In container env | **DEPLOYED** (Worker forwards keys; no public live probe of secret values) |
+| Pytest / local gate DB isolation | **PASS** (PR #147 deployed) |
 | iOS candidate build | TestFlight **1.2.1 (348)** VALID; device still **347** |
 | Physical device matrix | **BLOCKED / PARTIAL** |
 | EXT-003/004/005 | **NOT_READY** (4/8, 4/8, 7/9) |

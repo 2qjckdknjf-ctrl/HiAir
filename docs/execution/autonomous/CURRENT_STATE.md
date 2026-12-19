@@ -2,8 +2,8 @@
 
 Updated: 2026-12-19 Europe/Madrid  
 Worktree: `/Users/alex/Projects/HIAir-main`  
-**production API:** `96d31a89151772ef9aed7310017d84cd4a625446`  
-**main at API deploy:** `96d31a89151772ef9aed7310017d84cd4a625446`  
+**production API:** `580fd4df3e0fbb8758a7e6ddbcd3663d5a639706`  
+**main at API deploy:** `580fd4df3e0fbb8758a7e6ddbcd3663d5a639706`  
 **TestFlight:** 1.2.1 (348) VALID / READY_FOR_BETA_TESTING  
 **device install:** 1.2 (347)
 
@@ -11,13 +11,14 @@ Worktree: `/Users/alex/Projects/HIAir-main`
 
 | Surface | Fact |
 |---|---|
-| Live App Store | 1.2 (Nov 30) READY_FOR_SALE |
+| Live App Store | 1.2 READY_FOR_SALE |
 | TestFlight 1.2.1 (348) | VALID via ASC `a059f23f-18a9-4482-add8-3f4b31783eaa` |
-| Production deploy | `backend-deploy-production` 50438222607 PASS |
+| Production deploy | `backend-deploy-production` 50440914772 PASS |
 | Auth fail-closed | signup/login 410; invalid token exactly Invalid Supabase token |
-| Live AI smoke | PASS `llm_success_count=10` |
+| Live AI smoke | PASS `llm_success_count=11` |
 | Feature surfaces | PASS |
-| Fingerprint | `ab26f74f` matches local `application_source_digest()` |
+| Fingerprint | `ff665c92` matches local `application_source_digest()` |
+| Pytest isolation | local suite no longer loads production `.env.local` DB |
 | EXT | 4/8, 4/8, 7/9 |
 | Android / Play | none / 404 |
 
