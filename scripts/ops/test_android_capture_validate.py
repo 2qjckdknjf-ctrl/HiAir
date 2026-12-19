@@ -12,7 +12,7 @@ from pathlib import Path
 OPS = Path(__file__).resolve().parent
 sys.path.insert(0, str(OPS))
 
-from android_capture_validate import validate_hierarchy  # noqa: E402
+from android_capture_validate import validate_hierarchy, validate_screen_business_rules  # noqa: E402
 
 
 def _xml(*nodes: str) -> str:
@@ -69,6 +69,30 @@ class ValidateHierarchyTests(unittest.TestCase):
         result = validate_hierarchy(xml, expected_marker="screen.insights.root", foreground_package="com.hiair")
         self.assertFalse(result.ok)
         self.assertTrue(any("error/loading UI" in e for e in result.errors))
+
+    def test_auth_requires_login_above_register_and_google(self) -> None:
+        ok = validate_screen_business_rules(
+            screen="auth",
+            texts=["HiAir Account", "Log In", "Sign Up", "Sign in with Google"],
+        )
+        self.assertEqual(ok, [])
+        bad_order = validate_screen_business_rules(
+            screen="auth",
+            texts=["Sign Up", "Log In", "Sign in with Google"],
+        )
+        self.assertTrue(any("Login must appear above Register" in e for e in bad_order))
+        apple = validate_screen_business_rules(
+            screen="auth",
+            texts=["Log In", "Sign Up", "Sign in with Google", "Sign in with Apple"],
+        )
+        self.assertTrue(any("Sign in with Apple" in e for e in apple))
+
+    def test_paywall_requires_restore(self) -> None:
+        missing = validate_screen_business_rules(
+            screen="paywall",
+            texts=["HiAir Premium", "Terms of Use", "Privacy Policy"],
+        )
+        self.assertTrue(any("Restore purchases" in e for e in missing))
 
     def test_fail_store_demo_health_copy(self) -> None:
         xml = _xml(

@@ -30,6 +30,7 @@ SCREENS=(
   "paywall:06-paywall.png:screen.paywall.root"
   "onboarding:07-onboarding.png:screen.onboarding.root"
   "navigation:08-navigation-shell.png:screen.navigation.root"
+  "auth:09-auth.png:screen.auth.root"
 )
 
 EMU_PID=""
@@ -285,6 +286,25 @@ capture_screen() {
   if [[ "${screen}" == "settings" ]]; then
     if ! grep -qi "Restore purchases" "${xml}" || ! grep -qi "Manage subscription" "${xml}" || ! grep -qi "hello@hiair.io" "${xml}"; then
       FAILURE_REASON="settings missing Restore/Manage/support copy"
+      echo "[android-shots] ${FAILURE_REASON}" >&2
+      return 1
+    fi
+  fi
+  if [[ "${screen}" == "auth" ]]; then
+    if ! grep -qi "Log In" "${xml}" || ! grep -qi "Sign Up" "${xml}" || ! grep -qi "Sign in with Google" "${xml}"; then
+      FAILURE_REASON="auth missing Login/Register/Google copy"
+      echo "[android-shots] ${FAILURE_REASON}" >&2
+      return 1
+    fi
+    if grep -qi "Sign in with Apple" "${xml}"; then
+      FAILURE_REASON="auth shows Sign in with Apple"
+      echo "[android-shots] ${FAILURE_REASON}" >&2
+      return 1
+    fi
+  fi
+  if [[ "${screen}" == "paywall" ]]; then
+    if ! grep -qi "Restore purchases" "${xml}" || ! grep -qi "Terms of Use" "${xml}" || ! grep -qi "Privacy Policy" "${xml}"; then
+      FAILURE_REASON="paywall missing Restore/Terms/Privacy"
       echo "[android-shots] ${FAILURE_REASON}" >&2
       return 1
     fi

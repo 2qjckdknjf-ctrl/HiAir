@@ -11,6 +11,7 @@ object HiAirScreenMarkers {
     const val SETTINGS = "screen.settings.root"
     const val PAYWALL = "screen.paywall.root"
     const val ONBOARDING = "screen.onboarding.root"
+    const val AUTH = "screen.auth.root"
     const val NAVIGATION = "screen.navigation.root"
 
     fun forScreen(screen: String?): String? = when (screen?.lowercase()) {
@@ -21,6 +22,7 @@ object HiAirScreenMarkers {
         "settings" -> SETTINGS
         "paywall" -> PAYWALL
         "onboarding" -> ONBOARDING
+        "auth" -> AUTH
         "navigation" -> NAVIGATION
         else -> null
     }

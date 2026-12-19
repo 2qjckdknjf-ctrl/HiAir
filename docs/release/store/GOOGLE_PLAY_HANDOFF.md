@@ -107,5 +107,5 @@ See `docs/release/store/PLAY_CONSOLE_QUESTIONNAIRES.md`.
 
 - Owner verification before production track.
 - Play Console questionnaires (content rating, target audience, data safety, advertising ID, health apps).
-- Android Deep Glass screenshot recapture (existing Play screenshots are from 2026-08-11, pre-v4).
+- Android Deep Glass screenshot recapture is emulator-complete 2026-12-19 (phone + tablet, 9/9 including Auth). Play Console upload remains an owner gate. Existing public Play screenshots are from 2026-08-11, pre-v4.
 - Target API 36 required for new Play updates after 2026-08-31 (current binary is API 35, valid until that date).

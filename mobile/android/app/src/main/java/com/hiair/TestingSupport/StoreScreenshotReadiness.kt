@@ -23,6 +23,7 @@ object StoreScreenshotReadiness {
     const val SETTINGS = "store.settings.ready"
     const val PAYWALL = "store.paywall.ready"
     const val ONBOARDING = "store.onboarding.ready"
+    const val AUTH = "store.auth.ready"
     const val NAVIGATION = "store.navigation.ready"
 
     const val DASHBOARD_CONTENT_ROOT = "store.dashboard.content_root"
@@ -32,6 +33,7 @@ object StoreScreenshotReadiness {
     const val SETTINGS_CONTENT_ROOT = "store.settings.content_root"
     const val PAYWALL_CONTENT_ROOT = "store.paywall.content_root"
     const val ONBOARDING_CONTENT_ROOT = "store.onboarding.content_root"
+    const val AUTH_CONTENT_ROOT = "store.auth.content_root"
     const val NAVIGATION_CONTENT_ROOT = "store.navigation.content_root"
 
     private val CONTENT_ROOTS = setOf(
@@ -42,6 +44,7 @@ object StoreScreenshotReadiness {
         SETTINGS_CONTENT_ROOT,
         PAYWALL_CONTENT_ROOT,
         ONBOARDING_CONTENT_ROOT,
+        AUTH_CONTENT_ROOT,
         NAVIGATION_CONTENT_ROOT,
     )
 
@@ -54,7 +57,7 @@ object StoreScreenshotReadiness {
         "navigation",
     )
 
-    private val MODAL_TARGETS = setOf("paywall", "onboarding")
+    private val MODAL_TARGETS = setOf("paywall", "onboarding", "auth")
 
     fun markerForTarget(target: String?): String? = when (target?.lowercase()) {
         "dashboard" -> DASHBOARD
@@ -64,6 +67,7 @@ object StoreScreenshotReadiness {
         "settings" -> SETTINGS
         "paywall" -> PAYWALL
         "onboarding" -> ONBOARDING
+        "auth" -> AUTH
         "navigation" -> NAVIGATION
         else -> null
     }
@@ -76,6 +80,7 @@ object StoreScreenshotReadiness {
         "settings" -> SETTINGS_CONTENT_ROOT
         "paywall" -> PAYWALL_CONTENT_ROOT
         "onboarding" -> ONBOARDING_CONTENT_ROOT
+        "auth" -> AUTH_CONTENT_ROOT
         "navigation" -> NAVIGATION_CONTENT_ROOT
         else -> null
     }
@@ -122,6 +127,7 @@ object StoreScreenshotReadiness {
             "settings" -> validateSettings(bodyContainer)
             "paywall" -> validatePaywall(bodyContainer)
             "onboarding" -> validateOnboarding(bodyContainer, navShell)
+            "auth" -> validateAuth(bodyContainer, navShell)
             "navigation" -> validateNavigation(bodyContainer, navShell)
             else -> false
         }
@@ -450,6 +456,54 @@ object StoreScreenshotReadiness {
             .filter { it.length >= 40 }
         if (longTexts.size != longTexts.toSet().size) return false
         return true
+    }
+
+    private fun validateAuth(bodyContainer: LinearLayout, navShell: View?): Boolean {
+        if (navShell != null && navShell.visibility == View.VISIBLE) return false
+        val required = listOf(
+            HiAirGeometryMarkers.AUTH_LOGIN,
+            HiAirGeometryMarkers.AUTH_REGISTER,
+            HiAirGeometryMarkers.AUTH_GOOGLE,
+        )
+        if (!required.all { findMarker(bodyContainer, it) != null }) return false
+        if (containsRawKey(bodyContainer)) return false
+        val texts = collectTexts(bodyContainer)
+        val loginIndex = texts.indexOfFirst { isLoginCtaLabel(it) }
+        val registerIndex = texts.indexOfFirst { isRegisterCtaLabel(it) }
+        if (loginIndex < 0 || registerIndex < 0 || loginIndex >= registerIndex) return false
+        val hasGoogle = texts.any { isGoogleCtaLabel(it) }
+        val hasApple = texts.any { isAppleCtaLabel(it) }
+        return hasGoogle && !hasApple
+    }
+
+    private fun isLoginCtaLabel(raw: String): Boolean {
+        val text = raw.trim().lowercase()
+        return text == "log in" ||
+            text == "login" ||
+            text == "вход" ||
+            text == "iniciar sesión" ||
+            text == "accedi" ||
+            text == "se connecter"
+    }
+
+    private fun isRegisterCtaLabel(raw: String): Boolean {
+        val text = raw.trim().lowercase()
+        return text == "sign up" ||
+            text == "signup" ||
+            text == "регистрация" ||
+            text == "registrarse" ||
+            text == "registrati" ||
+            text == "s'inscrire"
+    }
+
+    private fun isGoogleCtaLabel(raw: String): Boolean {
+        val text = raw.trim().lowercase()
+        return text.contains("google")
+    }
+
+    private fun isAppleCtaLabel(raw: String): Boolean {
+        val text = raw.trim().lowercase()
+        return text.contains("apple")
     }
 
     private fun validateNavigation(bodyContainer: LinearLayout, navShell: View?): Boolean {

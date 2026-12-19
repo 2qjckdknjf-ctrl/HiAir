@@ -12,6 +12,7 @@
 | Physical device matrix | **BLOCKED / PARTIAL** |
 | EXT-003/004/005 | **NOT_READY** (4/8, 4/8, 7/9) |
 | Android physical | **BLOCKED** |
+| Android emulator store screenshots | **PASS** 9/9 phone + tablet, including Auth |
 | Play public | **404** |
 | Public store submit | **OWNER instruction required** |
 

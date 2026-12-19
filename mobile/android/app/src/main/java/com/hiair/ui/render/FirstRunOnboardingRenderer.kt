@@ -12,11 +12,13 @@ import com.hiair.StoreScreenshotMode
 import com.hiair.analytics.ProductAnalytics
 import com.hiair.health.WearableHealthHost
 import com.hiair.location.LocationBootstrapHost
+import com.hiair.ui.accessibility.HiAirGeometryMarkers
 import com.hiair.ui.auth.AccountEligibility
 import com.hiair.ui.config.HiAirLegalUrls
 import com.hiair.ui.design.HiAirComponents
 import com.hiair.ui.design.HiAirScreenMetrics
 import com.hiair.ui.design.Tokens
+import com.hiair.ui.design.markGeometry
 import com.hiair.ui.theme.V2Ui
 import java.util.Calendar
 
@@ -47,6 +49,10 @@ internal object FirstRunOnboardingRenderer {
         currentStep = STEP_VALUE
     }
 
+    fun prepareStoreScreenshotAuth() {
+        currentStep = STEP_AUTH
+    }
+
     fun render(
         ctx: RenderContext,
         onboardingStore: OnboardingStore,
@@ -64,13 +70,19 @@ internal object FirstRunOnboardingRenderer {
             currentStep = STEP_AUTH
         }
 
-        ctx.titleView.text = ctx.l("onboarding.title")
+        val storeAuthShot = StoreScreenshotMode.active && StoreScreenshotMode.targetScreen == "auth"
+        if (storeAuthShot) {
+            currentStep = STEP_AUTH
+        }
+        val renderCtx = if (storeAuthShot) ctx.withStoreContentRoot("auth") else ctx
+
+        renderCtx.titleView.text = renderCtx.l("onboarding.title")
         if (StoreScreenshotMode.active && StoreScreenshotMode.targetScreen == "onboarding") {
             OnboardingResponsiveLayout.renderStoreScreenshotWelcome(ctx, onboardingStore, onComplete)
             return
         }
 
-        ctx.bodyContainer.addView(
+        renderCtx.bodyContainer.addView(
             HiAirComponents.brandHeader(
                 activity,
                 compact = true,
@@ -81,19 +93,21 @@ internal object FirstRunOnboardingRenderer {
 
         val card = HiAirComponents.cardContainer(activity)
         when (currentStep) {
-            STEP_AUTH -> renderAuthStep(ctx, card)
-            STEP_VALUE -> renderValueStep(ctx, card)
-            STEP_AGE -> renderAgeStep(ctx, card)
-            STEP_LOCATION -> renderLocationStep(ctx, card)
-            STEP_HEALTH -> renderHealthStep(ctx, card)
-            STEP_DONE -> renderDoneStep(ctx, card)
+            STEP_AUTH -> renderAuthStep(renderCtx, card)
+            STEP_VALUE -> renderValueStep(renderCtx, card)
+            STEP_AGE -> renderAgeStep(renderCtx, card)
+            STEP_LOCATION -> renderLocationStep(renderCtx, card)
+            STEP_HEALTH -> renderHealthStep(renderCtx, card)
+            STEP_DONE -> renderDoneStep(renderCtx, card)
         }
-        ctx.bodyContainer.addView(card)
+        renderCtx.bodyContainer.addView(card)
 
-        ctx.bodyContainer.addView(V2Ui.spacer(activity, 12))
-        ctx.bodyContainer.addView(
-            navigationRow(ctx, isLoggedIn, onboardingStore, onComplete),
-        )
+        if (currentStep != STEP_AUTH) {
+            renderCtx.bodyContainer.addView(V2Ui.spacer(activity, 12))
+            renderCtx.bodyContainer.addView(
+                navigationRow(renderCtx, isLoggedIn, onboardingStore, onComplete),
+            )
+        }
 
         if (currentStep == STEP_VALUE && !isLoggedIn) {
             ProductAnalytics.track("onboarding_started")
@@ -113,7 +127,15 @@ internal object FirstRunOnboardingRenderer {
         card.addView(passwordInput)
         card.addView(V2Ui.styledSecondaryText(activity, ctx.l("auth.age_note")).apply { textSize = 12f })
         card.addView(
+            HiAirComponents.primaryButton(activity, ctx.l("settings.log_in")).apply {
+                isEnabled = !authSubmitting
+                markGeometry(HiAirGeometryMarkers.AUTH_LOGIN)
+                setOnClickListener { submitAuthLogin(ctx) }
+            },
+        )
+        card.addView(
             HiAirComponents.secondaryButton(activity, ctx.l("settings.sign_up")).apply {
+                markGeometry(HiAirGeometryMarkers.AUTH_REGISTER)
                 setOnClickListener {
                     ctx.rootShell.settingsViewModel.setEmail(emailInput.text.toString())
                     ctx.rootShell.settingsViewModel.setPassword(passwordInput.text.toString())
@@ -133,6 +155,7 @@ internal object FirstRunOnboardingRenderer {
         )
         card.addView(
             HiAirComponents.secondaryButton(activity, ctx.l("auth.sign_in_google")).apply {
+                markGeometry(HiAirGeometryMarkers.AUTH_GOOGLE)
                 setOnClickListener { ctx.rootShell.settingsViewModel.launchGoogleOAuth() }
             },
         )

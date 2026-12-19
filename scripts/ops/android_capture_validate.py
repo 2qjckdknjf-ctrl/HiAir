@@ -239,10 +239,28 @@ def validate_screen_business_rules(
             errors.append("paywall missing Terms disclosure")
         if "privacy" not in lower and "paywall.privacy" not in joined:
             errors.append("paywall missing Privacy disclosure")
+        if "restore" not in lower:
+            errors.append("paywall missing Restore purchases")
 
     if screen == "onboarding":
         if "next" not in lower and "onboarding.next" not in joined:
             errors.append("onboarding missing primary CTA")
+
+    if screen == "auth":
+        login_tokens = ("log in", "login", "вход")
+        register_tokens = ("sign up", "signup", "регистрация")
+        login_index = next((i for i, t in enumerate(texts) if t.strip().lower() in login_tokens), -1)
+        register_index = next((i for i, t in enumerate(texts) if t.strip().lower() in register_tokens), -1)
+        if login_index < 0:
+            errors.append("auth missing Login primary CTA")
+        if register_index < 0:
+            errors.append("auth missing Register CTA")
+        if login_index >= 0 and register_index >= 0 and login_index >= register_index:
+            errors.append("auth Login must appear above Register")
+        if "google" not in lower:
+            errors.append("auth missing Google OAuth")
+        if "sign in with apple" in lower or "войти через apple" in lower:
+            errors.append("auth must not show Sign in with Apple")
 
     return errors
 
