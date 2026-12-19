@@ -1,9 +1,9 @@
 # Google Play Handoff
 
-**Updated:** 2026-08-21  
-**Identity target:** iOS **1.0 (188)** / Android **1.0 (188)**  
+**Updated:** 2026-12-19  
+**Identity target:** Android **1.2.0 (305)**; public Play storefront still HTTP 404  
 **Application ID:** `com.hiair`  
-**Do not publish production** until the owner verifies.
+**Do not publish production** until the owner verifies. Physical Android matrix remains blocked.
 
 ## Listing Metadata (en-US)
 

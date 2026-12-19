@@ -6,9 +6,9 @@
 - Category: Health & Fitness
 - Primary locale: en-US (RU localized in-app)
 - Bundle ID: `com.hiair.app`
-- Version: `1.2` (build **347**)
-- Build introducing commit: `95f46ccf4c07e21ea925bffba2d0f4be0a94bbdc`
-- Main tip at reconciliation: `18200fea1cbb3fc54d69b3e710fa8fccd7faa1c4`
+- Version: public App Store `1.2`; TestFlight candidate `1.2.1` (build **348**); paired iPhone still `1.2` (build **347**)
+- Build introducing commit: `ac0d1b330c9352d0ebcea725e198f509cc51128a`
+- Main tip at reconciliation: recorded in `docs/_operator/CURRENT_DELIVERY_STATUS.md`
 - Privacy manifest: `mobile/ios/HiAir/PrivacyInfo.xcprivacy`
 - Note: historical handoff once listed `0.1.0` / build 13; that row is obsolete for the current candidate. Public App Store marketing version and private ASC processing/channel remain separate owner-verified fields.
 

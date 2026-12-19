@@ -21,5 +21,6 @@
 | AUTH-LEGACY-PROD | Production leftover `HIAIR_AUTH_LEGACY_ENABLED` closed by PR #141; live 410 confirmed |
 | AUTH-401-LEAK | PR #142 deployed; live invalid bearer is exactly `Invalid Supabase token` |
 | APPLE-SIGNIN-CONTAINER-ENV | PR #142 maps/forwards Apple Sign In keys |
-| DEPLOY-401-FLAKE | Post-deploy feature smoke PASS on `92ef4b1f` |
+| DEPLOY-401-FLAKE | Post-deploy feature smoke PASS on `0be5fc9b` after rolling-deploy retry |
+| CHECKOUT-PERSIST-CREDS | PR #144 set persist-credentials false on remaining Actions checkouts |
 | ACTIONS-CHECKOUT-NODE | #112 checkout 7 and #109 setup-node 7 merged; production deploy 50433066535 PASS |
