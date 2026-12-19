@@ -27,7 +27,7 @@
     "packageId": "com.hiair",
     "name": "HiAir",
     "url": null,
-    "verification": "Public Play storefront https://play.google.com/store/apps/details?id=com.hiair returned HTTP 404 / CRAWL_NOT_FOUND on 2026-08-29"
+    "verification": "Public Play storefront https://play.google.com/store/apps/details?id=com.hiair returned HTTP 404 on 2026-12-19"
   }
 };
   function campaignUrl(baseUrl, placement) {
