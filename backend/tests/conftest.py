@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+import os
 from datetime import UTC, datetime, timedelta
+
+os.environ.setdefault("HIAIR_TESTING", "1")
 
 import pytest
 
+from app.core.db_isolation import assert_isolated_test_database
+from app.core.settings import settings
 from app.models.subscription import UserEntitlementResponse
 
 
@@ -23,6 +28,18 @@ def _premium_entitlement(user_id: str = "user-1") -> UserEntitlementResponse:
         wearable_insights_enabled=False,
         priority_notifications_enabled=True,
     )
+
+
+def pytest_sessionstart(session: pytest.Session) -> None:
+    del session
+    try:
+        assert_isolated_test_database(settings.database_url, context="pytest")
+        assert_isolated_test_database(
+            settings.direct_database_url,
+            context="pytest DIRECT_DATABASE_URL",
+        )
+    except RuntimeError as exc:
+        pytest.exit(str(exc), returncode=2)
 
 
 @pytest.fixture(autouse=True)

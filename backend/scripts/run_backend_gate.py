@@ -4,6 +4,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from app.core.db_isolation import assert_isolated_test_database
+
 
 def _load_dotenv(env_file: Path) -> None:
     if not env_file.exists():
@@ -64,6 +68,18 @@ def main() -> int:
     if env_path.exists():
         _load_dotenv(env_path)
         print(f"[INFO] Loaded environment from {env_path}")
+
+    will_touch_database = (not args.skip_tests) or (not args.skip_db) or (not args.skip_smoke)
+    if will_touch_database:
+        database_url = os.getenv(
+            "DATABASE_URL",
+            "postgresql://hiair:hiair@localhost:5432/hiair",
+        )
+        try:
+            assert_isolated_test_database(database_url, context="backend gate")
+        except RuntimeError as exc:
+            print(f"[ERROR] {exc}")
+            return 2
 
     python_exe = sys.executable
     commands = [
