@@ -19,6 +19,7 @@
 - Android emulator store capture 9/9 PASS on `hiair-qa-phone` and `hiair-qa-tablet`, including Auth and paywall Close
 - Local unit: GitHub CLI retry + EXT evidence gate (`--no-cov`) PASS
 - Physical 347 unlocked dashboard observation: live RU risk 20 / Низкий; not full matrix PASS
+- `check_external_readiness.py`: MISSING=0, BLOCKED=1 (physical matrix Status BLOCKED)
 
 ## FAIL / BLOCKED
 
