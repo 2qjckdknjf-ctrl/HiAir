@@ -52,6 +52,9 @@ final class SubscriptionServiceTests: XCTestCase {
                 },
                 sync: { syncCalls += 1 },
                 readTimeoutNanoseconds: 1,
+                // Disable sync deadline: ImmediateNanosleeper would otherwise fire it
+                // before the post-sync entitlement read race under test.
+                syncTimeoutNanoseconds: 0,
                 sleeper: ImmediateNanosleeper()
             )
             XCTFail("Unknown store state must not be returned as an empty successful restore")
@@ -112,6 +115,7 @@ final class SubscriptionServiceTests: XCTestCase {
             },
             sync: { syncCalls += 1 },
             readTimeoutNanoseconds: 1,
+            syncTimeoutNanoseconds: 0,
             sleeper: ImmediateNanosleeper(),
             partialResults: { yielded.snapshot() }
         )
@@ -208,6 +212,60 @@ final class SubscriptionServiceTests: XCTestCase {
             XCTAssertEqual(reads, 1)
         } catch {
             XCTFail("Expected an App Store restore error, got \(error)")
+        }
+    }
+
+    @MainActor
+    func testAppleSyncUserCancelMapsToRestoreCancelled() async {
+        var reads = 0
+        do {
+            _ = try await SubscriptionService.collectRestoreEntitlements(
+                current: { reads += 1; return [] },
+                sync: { throw StoreKitError.userCancelled })
+            XCTFail("Cancelled Apple sign-in must stop restore")
+        } catch SubscriptionServiceError.restoreAppleSignInCancelled {
+            XCTAssertEqual(reads, 1)
+        } catch {
+            XCTFail("Expected restoreAppleSignInCancelled, got \(error)")
+        }
+    }
+
+    @MainActor
+    func testAppleSyncTimeoutMapsToRestoreTimedOut() async {
+        var reads = 0
+        do {
+            _ = try await SubscriptionService.collectRestoreEntitlements(
+                current: { reads += 1; return [] },
+                sync: {
+                    try await Task.sleep(nanoseconds: 200_000_000)
+                },
+                syncTimeoutNanoseconds: 20_000_000
+            )
+            XCTFail("Hung Apple sync must time out")
+        } catch SubscriptionServiceError.restoreAppleSignInTimedOut {
+            XCTAssertEqual(reads, 1)
+        } catch {
+            XCTFail("Expected restoreAppleSignInTimedOut, got \(error)")
+        }
+    }
+
+    @MainActor
+    func testAppleSyncAuthDomainMapsToRestoreFailed() async {
+        var reads = 0
+        let authError = NSError(
+            domain: "AKAuthenticationError",
+            code: -70001,
+            userInfo: [NSLocalizedDescriptionKey: "Authentication failed"]
+        )
+        do {
+            _ = try await SubscriptionService.collectRestoreEntitlements(
+                current: { reads += 1; return [] },
+                sync: { throw authError })
+            XCTFail("Auth failure must stop restore")
+        } catch SubscriptionServiceError.restoreAppleSignInFailed {
+            XCTAssertEqual(reads, 1)
+        } catch {
+            XCTFail("Expected restoreAppleSignInFailed, got \(error)")
         }
     }
 

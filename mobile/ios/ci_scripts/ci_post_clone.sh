@@ -15,8 +15,8 @@ if [ -z "$REPO" ]; then
 fi
 
 # Live App Store CFBundleShortVersionString confirmed via iTunes lookup id=6773610034.
-# 1.0.1 and 1.1 must never be uploaded again. Raising CFBundleVersion alone does not
-# satisfy ITMS-90478 / ITMS-90186 / ITMS-90062.
+# 1.0.1, 1.1 and 1.2 must never be uploaded again. Raising CFBundleVersion alone does not
+# satisfy ITMS-90478 / ITMS-90186 / ITMS-90062. Live App Store is 1.2 (READY_FOR_SALE 2026-11-30).
 
 collect_changed_paths() {
   cd "$REPO"
@@ -72,8 +72,8 @@ fi
 MARKETING_VERSION=$(sed -n 's/.*MARKETING_VERSION: *"\([^"]*\)".*/\1/p' "${REPO}/mobile/ios/project.yml" | head -1)
 echo "==> MARKETING_VERSION=${MARKETING_VERSION:-unset}"
 if [ -z "$MARKETING_VERSION" ] || stale_marketing_version "$MARKETING_VERSION"; then
-  echo "XCODE_CLOUD_SKIP: CFBundleShortVersionString ${MARKETING_VERSION:-empty} is not greater than live App Store 1.1."
-  echo "Do not upload. Next intentional iOS marketing version must be > 1.1 (project next train: 1.2)."
+  echo "XCODE_CLOUD_SKIP: CFBundleShortVersionString ${MARKETING_VERSION:-empty} is not greater than live App Store 1.2."
+  echo "Do not upload. Next intentional iOS marketing version must be > 1.2 (project next train: 1.2.1)."
   echo "Increasing CFBundleVersion / CURRENT_PROJECT_VERSION alone does not fix ITMS-90478."
   exit 1
 fi

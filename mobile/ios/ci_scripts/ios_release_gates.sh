@@ -2,7 +2,7 @@
 # Shared Xcode Cloud release gates. Source this file, or invoke:
 #   ios_release_gates.sh version <marketing>
 #     exit 0 = ALLOW VERSION GATE (not an upload)
-#     exit 1 = REJECT (marketing version <= live App Store 1.1)
+#     exit 1 = REJECT (marketing version <= live App Store 1.2)
 #   ios_release_gates.sh start
 #     uses CI_START_CONDITION / CI_TAG / CI_BRANCH
 #     exit 0 = release-intent present
@@ -11,7 +11,7 @@
 
 stale_marketing_version() {
   case "$1" in
-    1.0|1.0.*|1.1|1.1.0) return 0 ;;
+    1.0|1.0.*|1.1|1.1.*|1.2|1.2.0) return 0 ;;
   esac
   return 1
 }
