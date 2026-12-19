@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -26,10 +27,13 @@ DEPLOY_GIT_SHA="$(
 )" || exit 1
 printf '%s' "$DEPLOY_GIT_SHA"
 """
+    isolated_env = {**os.environ, **env}
+    python_dir = str(Path(sys.executable).resolve().parent)
+    isolated_env["PATH"] = python_dir + os.pathsep + isolated_env.get("PATH", "")
     return subprocess.run(
         ["bash", "-c", snippet],
         cwd=ROOT,
-        env={**os.environ, **env},
+        env=isolated_env,
         capture_output=True,
         text=True,
     )

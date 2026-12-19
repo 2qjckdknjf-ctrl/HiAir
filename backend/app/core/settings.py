@@ -1,4 +1,5 @@
 import os
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -7,8 +8,24 @@ from dotenv import load_dotenv
 from app.services.openai_provider_policy import is_approved_openai_base_url
 
 _backend_root = Path(__file__).resolve().parents[2]
+
+
+def running_under_pytest() -> bool:
+    if os.getenv("HIAIR_TESTING", "").strip().lower() in {"1", "true", "yes"}:
+        return True
+    return "pytest" in sys.modules
+
+
+def should_load_local_dotenv() -> bool:
+    override = os.getenv("HIAIR_PYTEST_LOAD_DOTENV_LOCAL", "").strip().lower()
+    if override in {"1", "true", "yes"}:
+        return True
+    return not running_under_pytest()
+
+
 load_dotenv(_backend_root / ".env")
-load_dotenv(_backend_root / ".env.local")
+if should_load_local_dotenv():
+    load_dotenv(_backend_root / ".env.local")
 load_dotenv()
 
 
