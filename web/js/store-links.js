@@ -7,7 +7,7 @@
   root.HIAIR_STORE_LINKS = links;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   var store = {
-  "verifiedAt": "2026-08-29",
+  "verifiedAt": "2026-12-19",
   "utm": {
     "utm_source": "hiair_io",
     "utm_medium": "website",
@@ -20,14 +20,14 @@
     "name": "HiAir",
     "sellerName": "Aleksandr Potkin",
     "url": "https://apps.apple.com/us/app/hiair/id6773610034",
-    "verification": "iTunes Lookup API resultCount=1 plus public storefront apps.apple.com/app/id6773610034 (US/ES) showing HiAir, bundleId com.hiair.app, version 1.1"
+    "verification": "ASC appStoreVersions and public storefront apps.apple.com/app/id6773610034 showing HiAir, bundleId com.hiair.app, version 1.2 READY_FOR_SALE on 2026-12-19"
   },
   "android": {
     "status": "NOT_PUBLIC",
     "packageId": "com.hiair",
     "name": "HiAir",
     "url": null,
-    "verification": "Public Play storefront https://play.google.com/store/apps/details?id=com.hiair returned HTTP 404 / CRAWL_NOT_FOUND on 2026-08-29"
+    "verification": "Public Play storefront https://play.google.com/store/apps/details?id=com.hiair returned HTTP 404 on 2026-12-19"
   }
 };
   function campaignUrl(baseUrl, placement) {
