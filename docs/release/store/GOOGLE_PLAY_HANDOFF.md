@@ -64,8 +64,9 @@ HiAir Premium Yearly — 1 год
 
 ## Binary
 
-- versionName: `1.0` (matches iOS marketing version)
-- versionCode: `188` (matches iOS build 188)
+- versionName: `1.2.0` (override with `ANDROID_VERSION_NAME`)
+- versionCode: `305` (override with `ANDROID_VERSION_CODE`)
+- compileSdk/targetSdk: `36`
 - Signing: `mobile/android/keystore.properties` (gitignored)
 - Release API: `https://api.hiair.io`
 - Subscriptions: `hiair_premium_monthly` / `hiair_premium_yearly` (ACTIVE)
@@ -108,4 +109,4 @@ See `docs/release/store/PLAY_CONSOLE_QUESTIONNAIRES.md`.
 - Owner verification before production track.
 - Play Console questionnaires (content rating, target audience, data safety, advertising ID, health apps).
 - Android Deep Glass screenshot recapture is emulator-complete 2026-12-19 (phone + tablet, 9/9 including Auth). Play Console upload remains an owner gate. Existing public Play screenshots are from 2026-08-11, pre-v4.
-- Target API 36 required for new Play updates after 2026-08-31 (current binary is API 35, valid until that date).
+- Source `targetSdk` is 36. A newly signed Play AAB still needs owner upload; this handoff does not certify a uploaded binary.
