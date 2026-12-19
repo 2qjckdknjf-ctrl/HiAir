@@ -825,7 +825,9 @@ internal object InsightsScreenRenderer {
             todaySummary = if (ru) "Сегодня воздух благоприятный для прогулок." else "Air is favorable for outdoor time today.",
             generatedAt = if (ru) "Сегодня, 08:30" else "Today, 8:30 AM",
             loggedDays = 5,
-            healthStatusText = if (ru) "Health Connect: демо" else "Health Connect: demo",
+            healthStatusText = ctx.l("insights.health_status")
+                .replaceFirst("%d", "5")
+                .replaceFirst("%@", ctx.l("insights.sync.ok")),
             premiumLocked = false,
         )
     }

@@ -70,6 +70,14 @@ class ValidateHierarchyTests(unittest.TestCase):
         self.assertFalse(result.ok)
         self.assertTrue(any("error/loading UI" in e for e in result.errors))
 
+    def test_fail_store_demo_health_copy(self) -> None:
+        xml = _xml(
+            '<node content-desc="screen.insights.root" text="Health Connect: demo" />',
+        )
+        result = validate_hierarchy(xml, expected_marker="screen.insights.root", foreground_package="com.hiair")
+        self.assertFalse(result.ok)
+        self.assertTrue(any("forbidden copy" in e for e in result.errors))
+
 
 class CliTests(unittest.TestCase):
     CLI = OPS / "android_capture_validate_cli.py"

@@ -21,6 +21,8 @@
 - [ ] Symptoms.
 - [ ] Settings (Restore, Manage subscription, hello@hiair.io).
 
+Emulator recapture 2026-12-19: semantic 8/8 PASS on `hiair-qa-phone` after store-copy fixes. Auth login shot is still missing from the capture set. Physical Android and Play upload remain owner gates. Evidence: `.evidence/android-screenshots/20261219-phone-en-dec19-fix4/`.
+
 ## Quality Rules
 - No debug text overlays.
 - No placeholder developer credentials.

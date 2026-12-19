@@ -2,6 +2,7 @@ package com.hiair.ui.render
 
 import android.view.Gravity
 import android.widget.LinearLayout
+import com.hiair.StoreScreenshotMode
 import com.hiair.billing.SubscriptionPaywallController
 import com.hiair.ui.accessibility.HiAirGeometryMarkers
 import com.hiair.ui.config.HiAirLegalUrls
@@ -51,18 +52,21 @@ internal object PaywallResponsiveLayout {
             com.hiair.R.drawable.ic_v4_location,
             com.hiair.R.drawable.ic_v4_recovery,
         )
-        listOf(
+        val benefitLines = listOf(
             ctx.l("paywall.benefit.profiles"),
             ctx.l("paywall.benefit.forecast"),
             ctx.l("paywall.benefit.alerts"),
             ctx.l("paywall.benefit.export"),
             ctx.l("paywall.benefit.insights"),
-        ).forEachIndexed { index, line ->
+        )
+        val visibleBenefits = if (StoreScreenshotMode.active) benefitLines.take(3) else benefitLines
+        val benefitPad = if (StoreScreenshotMode.active) HiAirSpacing.xs else HiAirSpacing.sm
+        visibleBenefits.forEachIndexed { index, line ->
             benefitsCard.addView(
                 LinearLayout(activity).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
-                    setPadding(V2Ui.dp(activity, HiAirSpacing.sm), V2Ui.dp(activity, HiAirSpacing.sm), V2Ui.dp(activity, HiAirSpacing.sm), V2Ui.dp(activity, HiAirSpacing.sm))
+                    setPadding(V2Ui.dp(activity, benefitPad), V2Ui.dp(activity, benefitPad), V2Ui.dp(activity, benefitPad), V2Ui.dp(activity, benefitPad))
                     background = com.hiair.ui.design.HiAirV4Glass.surfaceBackground(activity)
                     layoutParams = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,

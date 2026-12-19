@@ -36,6 +36,13 @@ ERROR_HINTS = (
     "symptoms.taxonomy_loading",
 )
 
+STORE_COPY_FORBIDDEN = (
+    "health connect: demo",
+    "health connect: демо",
+    "localhost",
+    "127.0.0.1",
+)
+
 PAYWALL_UNAVAILABLE_HINTS = (
     "prices are unavailable",
     "catalog_unavailable",
@@ -138,6 +145,10 @@ def validate_hierarchy(
             if hint.lower() in lower_joined:
                 errors.append(f"error/loading UI detected: {hint}")
 
+    for hint in STORE_COPY_FORBIDDEN:
+        if hint in lower_joined:
+            errors.append(f"store screenshot forbidden copy: {hint}")
+
     for text in collect_visible_text(root):
         if SCREEN_MARKER.match(text):
             continue
@@ -213,6 +224,12 @@ def validate_screen_business_rules(
         )
         if connect_cta and disconnect_cta:
             errors.append("settings shows both Connect and Disconnect")
+        if "restore purchases" not in lower and "восстановить покупки" not in lower:
+            errors.append("settings missing Restore purchases")
+        if "manage subscription" not in lower and "управлять подпиской" not in lower:
+            errors.append("settings missing Manage subscription")
+        if "hello@hiair.io" not in lower:
+            errors.append("settings missing support email")
 
     if screen == "paywall" and not allow_paywall_error_state:
         for hint in PAYWALL_UNAVAILABLE_HINTS:

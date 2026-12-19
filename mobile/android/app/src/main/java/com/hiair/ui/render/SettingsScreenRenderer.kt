@@ -88,6 +88,23 @@ internal object SettingsScreenRenderer {
         val prefsSubscription = HiAirComponents.cardContainer(activity).apply {
             addView(sectionTitle(ctx, "settings.subscription"))
             addView(V2Ui.styledSecondaryText(activity, ctx.l("settings.premium_active")))
+            addView(
+                HiAirComponents.secondaryButton(activity, ctx.l("settings.restore_purchases")).apply {
+                    layoutParams = com.hiair.ui.design.HiAirResponsiveLayout.constrainedButtonLayoutParams(activity)
+                },
+            )
+            addView(
+                HiAirComponents.secondaryButton(activity, ctx.l("settings.manage_subscription")).apply {
+                    layoutParams = com.hiair.ui.design.HiAirResponsiveLayout.constrainedButtonLayoutParams(activity)
+                },
+            )
+            addView(
+                HiAirComponents.secondaryButton(activity, ctx.l("settings.support")).apply {
+                    layoutParams = com.hiair.ui.design.HiAirResponsiveLayout.constrainedButtonLayoutParams(activity)
+                },
+            )
+            addView(V2Ui.styledSecondaryText(activity, ctx.l("settings.support_email")).apply { textSize = 12f })
+            addView(V2Ui.spacer(activity, 8))
             addView(sectionTitle(ctx, "settings.profile"))
             addView(V2Ui.styledSecondaryText(activity, ctx.l("settings.persona_adult")))
         }
