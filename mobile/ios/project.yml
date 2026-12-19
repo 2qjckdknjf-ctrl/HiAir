@@ -47,10 +47,10 @@ targets:
         INFOPLIST_FILE: HiAir/Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: com.hiair.app
         SWIFT_VERSION: 5.0
-        CURRENT_PROJECT_VERSION: 348
-        # Live App Store is 1.1 (Apple ID 6773610034). Do not upload 1.0.1.
-        # App Store train 1.2 — build 348 (restore Apple-auth hardening; no XCTest restore).
-        MARKETING_VERSION: "1.2"
+        CURRENT_PROJECT_VERSION: 349
+        # Live App Store is 1.2 (Apple ID 6773610034, READY_FOR_SALE 2026-11-30).
+        # 1.2 train is closed (ITMS-90186/90062). Next train: 1.2.1 build 349.
+        MARKETING_VERSION: "1.2.1"
         INFOPLIST_KEY_CFBundleDisplayName: HiAir
         INFOPLIST_KEY_UILaunchStoryboardName: LaunchScreen
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
