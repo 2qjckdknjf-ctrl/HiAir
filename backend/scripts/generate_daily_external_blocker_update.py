@@ -1,7 +1,11 @@
 import json
-import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
+
+try:
+    from scripts.gh_cli_retry import run_gh_read
+except ImportError:
+    from gh_cli_retry import run_gh_read
 
 
 REPO = "2qjckdknjf-ctrl/HiAir"
@@ -9,7 +13,7 @@ OPERATOR_DIR = Path(__file__).resolve().parents[2] / "docs" / "_operator"
 
 
 def _run(cmd: list[str]) -> str:
-    return subprocess.check_output(cmd, text=True).strip()
+    return run_gh_read(cmd)
 
 
 def _load_blockers() -> list[dict[str, object]]:

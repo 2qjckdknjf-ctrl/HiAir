@@ -84,7 +84,8 @@ See `docs/release/store/DATA_SAFETY.md`.
 ## Testing Track Checklist
 
 - [x] Internal testing track historically live (182).
-- [ ] Internal 188 signed AAB uploaded.
+- [x] Later Play Internal upload/edit commit SUCCESS recorded for Android 1.2.0 (302) in `docs/release/RELEASE_MANIFEST_302_2026-10-11.json`.
+- [ ] Current source identity is Android 1.2.0 (305); a newly signed 305 AAB upload is not certified in this checkout (local Play service-account JSON is absent).
 - [ ] License testers can purchase Premium.
 - [ ] Validate login/Google OAuth/session refresh/logout.
 - [ ] Validate notification permission flow on Android 13+.
@@ -108,5 +109,5 @@ See `docs/release/store/PLAY_CONSOLE_QUESTIONNAIRES.md`.
 
 - Owner verification before production track.
 - Play Console questionnaires (content rating, target audience, data safety, advertising ID, health apps).
-- Android Deep Glass screenshot recapture is emulator-complete 2026-12-19 (phone + tablet, 9/9 including Auth). Play Console upload remains an owner gate. Existing public Play screenshots are from 2026-08-11, pre-v4.
+- Android Deep Glass screenshot recapture is emulator-complete 2026-12-19 (phone + tablet, 9/9 including Auth; phone paywall shows Restore, Terms, Privacy, Close). Play Console upload remains an owner gate. Existing public Play screenshots are from 2026-08-11, pre-v4.
 - Source `targetSdk` is 36. A newly signed Play AAB still needs owner upload; this handoff does not certify an uploaded binary.

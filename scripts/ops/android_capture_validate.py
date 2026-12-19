@@ -241,6 +241,8 @@ def validate_screen_business_rules(
             errors.append("paywall missing Privacy disclosure")
         if "restore" not in lower:
             errors.append("paywall missing Restore purchases")
+        if "close" not in lower and "закрыть" not in lower:
+            errors.append("paywall missing Close")
 
     if screen == "onboarding":
         if "next" not in lower and "onboarding.next" not in joined:

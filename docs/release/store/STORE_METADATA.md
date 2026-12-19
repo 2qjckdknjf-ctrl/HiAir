@@ -27,7 +27,7 @@
 | Review account | `APP_REVIEW_TEST_EMAIL` / password in `.env.local` | Owner: create real ASC test user |
 | ASC App ID | `6773610034` | Verified via API |
 | TestFlight build | **1.2.1 (348)** VALID / READY_FOR_BETA_TESTING | Device install of 348 still pending |
-| Screenshots | See `SCREENSHOT_CHECKLIST.md` | **MISSING** — capture on device |
+| Screenshots | See `SCREENSHOT_CHECKLIST.md` | Deep Glass ASC set uploaded 2026-08-21; public 1.2 listing remains owner-verified |
 | App icon 1024×1024 | `mobile/ios/.../Icon-App-1024x1024@1x.png` | Present |
 
 ## Google Play Console
@@ -43,16 +43,15 @@
 | Privacy policy URL | https://hiair.io/privacy/ | SET in Console |
 | Data safety | See `DATA_SAFETY.md` + `PLAY_CONSOLE_QUESTIONNAIRES.md` | Draft — owner submit |
 | Feature graphic | 1024×500 | UPLOADED 2026-08-11 |
-| Screenshots | Phone (6) | UPLOADED 2026-08-11 — **recapture Deep Glass** |
+| Screenshots | Phone + tablet emulator 9/9 including Auth | Recaptured 2026-12-19; Play Console upload remains an owner gate |
 | Content rating | IARC questionnaire | Owner |
 
 ## Materials still needed from owner
 
-1. App Store screenshots (6.7", 6.5", 5.5" or unified set)
-2. Google Play screenshots (min 2 phone)
-3. Google Play feature graphic (1024×500)
-4. Final legal sign-off on wellness disclaimer wording
-5. Valid App Store review test account (`.test` TLD emails may fail backend validation)
+1. Google Play Console upload of the 2026-12-19 emulator screenshot set
+2. Final legal sign-off on wellness disclaimer wording
+3. Valid App Store review test account (`.test` TLD emails may fail backend validation)
+4. Owner install of TestFlight 1.2.1 (348) and HITL Sandbox restore/purchase
 
 ## Related docs
 

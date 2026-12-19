@@ -27,7 +27,8 @@ internal object PaywallResponsiveLayout {
         val monthlyPrice = paywall.monthlyPrice
         val yearlyPrice = paywall.yearlyPrice
         val mode = HiAirResponsiveLayout.layoutMode(activity)
-        val compactStoreTablet = StoreScreenshotMode.active &&
+        val compactStore = StoreScreenshotMode.active
+        val compactStoreTablet = compactStore &&
             (mode == HiAirLayoutMode.TABLET || mode == HiAirLayoutMode.EXPANDED)
 
         val canvas = HiAirV4Presentation.boundedCanvasHost(activity).apply {
@@ -35,7 +36,7 @@ internal object PaywallResponsiveLayout {
         }
 
         canvas.addView(
-            if (compactStoreTablet) {
+            if (compactStore) {
                 compactStorePaywallHero(activity, ctx.l("paywall.title"), ctx.l("paywall.subtitle"))
             } else {
                 HiAirV4Presentation.paywallHeroBlock(
@@ -45,7 +46,7 @@ internal object PaywallResponsiveLayout {
                 )
             },
         )
-        canvas.addView(V2Ui.spacer(activity, if (compactStoreTablet) HiAirSpacing.xs else HiAirSpacing.sm))
+        canvas.addView(V2Ui.spacer(activity, if (compactStore) HiAirSpacing.xs else HiAirSpacing.sm))
 
         val benefitsCard = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
@@ -120,7 +121,7 @@ internal object PaywallResponsiveLayout {
             }
         }
         canvas.addView(benefitsCard)
-        canvas.addView(V2Ui.spacer(activity, if (compactStoreTablet) HiAirSpacing.xs else HiAirSpacing.sm))
+        canvas.addView(V2Ui.spacer(activity, if (compactStore) HiAirSpacing.xs else HiAirSpacing.sm))
 
         if (monthlyPrice == null && yearlyPrice == null) {
             canvas.addView(V2Ui.styledSecondaryText(activity, ctx.l("paywall.catalog_unavailable")))
@@ -166,7 +167,7 @@ internal object PaywallResponsiveLayout {
             plansHost.addView(yearlyCard)
         }
         canvas.addView(plansHost)
-        canvas.addView(V2Ui.spacer(activity, if (compactStoreTablet) HiAirSpacing.xs else HiAirSpacing.sm))
+        canvas.addView(V2Ui.spacer(activity, if (compactStore) HiAirSpacing.xs else HiAirSpacing.sm))
 
         canvas.addView(V2Ui.styledSecondaryText(activity, ctx.l("paywall.service_period")).apply {
             gravity = Gravity.CENTER_HORIZONTAL
@@ -200,11 +201,11 @@ internal object PaywallResponsiveLayout {
         canvas.addView(legal)
 
         val legalRow = LinearLayout(activity).apply {
-            orientation = if (compactStoreTablet) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+            orientation = if (compactStore) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
         }
         listOf(
             HiAirComponents.secondaryButton(activity, ctx.l("paywall.terms")).apply {
-                layoutParams = if (compactStoreTablet) {
+                layoutParams = if (compactStore) {
                     LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 } else {
                     HiAirResponsiveLayout.constrainedButtonLayoutParams(activity)
@@ -217,7 +218,7 @@ internal object PaywallResponsiveLayout {
                 }
             },
             HiAirComponents.secondaryButton(activity, ctx.l("paywall.privacy")).apply {
-                layoutParams = if (compactStoreTablet) {
+                layoutParams = if (compactStore) {
                     LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                         marginStart = V2Ui.dp(activity, HiAirSpacing.xs)
                     }

@@ -94,6 +94,13 @@ class ValidateHierarchyTests(unittest.TestCase):
         )
         self.assertTrue(any("Restore purchases" in e for e in missing))
 
+    def test_paywall_requires_close(self) -> None:
+        missing = validate_screen_business_rules(
+            screen="paywall",
+            texts=["HiAir Premium", "Restore purchases", "Terms of Use", "Privacy Policy"],
+        )
+        self.assertTrue(any("Close" in e for e in missing))
+
     def test_fail_store_demo_health_copy(self) -> None:
         xml = _xml(
             '<node content-desc="screen.insights.root" text="Health Connect: demo" />',

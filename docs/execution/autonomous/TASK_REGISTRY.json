@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T05:10:00+01:00",
+  "updated_at": "2026-12-19T08:55:00+01:00",
   "base_sha": "580fd4df3e0fbb8758a7e6ddbcd3663d5a639706",
   "branch": "main",
   "plan_refs": [
@@ -13,7 +13,7 @@
       "id": "HIAIR-REL-001",
       "priority": "P0",
       "status": "PARTIAL_EXTERNAL_BLOCKERS",
-      "notes": "API live 580fd4df; TF 1.2.1 (348) VALID; device still 347; Android emulator store 9/9 including Auth"
+      "notes": "API live 580fd4df; TF 1.2.1 (348) VALID; device still 347; Android emulator store 9/9 including Auth and paywall Close"
     },
     {
       "id": "HIAIR-RESTORE-308",

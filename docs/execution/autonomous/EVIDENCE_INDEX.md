@@ -16,7 +16,8 @@
 - Physical iPhone `00008150-001E4C911100C01C` connected and unlocked, installed 1.2 (347)
 - Play `com.hiair` HTTP 404
 - adb: no device
-- Android emulator screenshots: `.evidence/android-screenshots/20261219-phone-en-dec19-auth2/` and `.evidence/android-screenshots/20261219-tablet-en-dec19-auth2/`
+- Android emulator screenshots: `.evidence/android-screenshots/20261219-phone-en-dec19-paywall-close/` and `.evidence/android-screenshots/20261219-tablet-en-dec19-paywall-close/`
+- Physical 347 dashboard observation: `.evidence/dec19-autonomous-2026-12-19/physical-347-observe/dashboard-launch.png`
 
 ## Docs
 

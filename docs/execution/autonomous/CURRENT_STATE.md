@@ -19,8 +19,9 @@ Worktree: `/Users/alex/Projects/HIAir-main`
 | Feature surfaces | PASS |
 | Fingerprint | `ff665c92` matches local `application_source_digest()` |
 | Pytest isolation | local suite no longer loads production `.env.local` DB |
-| EXT | 4/8, 4/8, 7/9 |
-| Android / Play | emulator screenshots 9/9 phone+tablet including Auth / Play 404, no physical device |
+| Physical 347 dashboard | unlocked launch; live RU risk 20 / Низкий; not full matrix PASS |
+| EXT | 4/8, 4/8, 7/9; evidence INCOMPLETE |
+| Android / Play | emulator screenshots 9/9 phone+tablet including Auth and paywall Close / Play 404, no physical device |
 
 ## Active queue
 
