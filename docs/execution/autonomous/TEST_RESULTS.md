@@ -2,22 +2,24 @@
 
 ## PASS
 
-- PR #142 required CI: backend-smoke, android-build, ios-build
-- `hiair-api-cloudflare` run `50428527325` PASS
-- Backend Deploy Production run `50428527372` PASS
-- `curl https://api.hiair.io/api/health` → `deploy_git_sha=ba79f514`, fingerprint `ab26f74f`
+- PR #109 required CI: backend-smoke, android-build, ios-build
+- Backend Deploy Production run `50433066535` PASS
+- `curl https://api.hiair.io/api/health` → `deploy_git_sha=92ef4b1f`, fingerprint `ab26f74f`
 - Local digest matches live `app_source_sha256`
-- `post_deploy_api_smoke.py --require-live-ai --expect-sha ba79f514…` → **PASS** (`llm_success_count=5`)
-- `smoke_feature_surfaces_prod.py` retry → **PASS**
+- `post_deploy_api_smoke.py --require-live-ai --expect-sha 92ef4b1f…` → **PASS** (`llm_success_count=8`)
+- `smoke_feature_surfaces_prod.py` → **PASS**
 - Live auth probes: signup/login **410**; invalid bearer exactly **Invalid Supabase token**
-- Local unit: supabase auth integration, deploy policy, smoke retry
+- Local unit: supabase auth integration, deploy policy, smoke retry (`--no-cov`)
+- ASC: TestFlight 1.2.1 (348) VALID / READY_FOR_BETA_TESTING; App Store 1.2 READY_FOR_SALE
+- IAP products monthly/yearly APPROVED
 
 ## FAIL / BLOCKED
 
-- First feature-surface smoke during rolling deploy: day-plan 500 `container is not running`; retry PASS
 - Physical Restore / Action / Insights — HITL; device still 347
 - EXT closure-readiness — 4/8, 4/8, 7/9 NOT_READY
 - Play public storefront — HTTP 404
+- Dependabot #113/#116/#117/#119/#120 android-build FAIL on current AGP 8.5.2 / Kotlin 1.9.24
+- `hiair-api-cloudflare` `50433066487` CANCELLED (concurrency with production deploy)
 
 ## NOT_RUN
 

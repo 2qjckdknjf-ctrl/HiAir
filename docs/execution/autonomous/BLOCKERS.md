@@ -8,7 +8,7 @@
 | EXT-003/004/005 | OWNER_APPROVAL_REQUIRED | 4/8, 4/8, 7/9 | Strict external | Signatures + screenshot packet |
 | ANDROID-DEVICE | REAL_DEVICE_REQUIRED | adb present, no device attached | Android matrix | Connect device |
 | #80 Play public | EXTERNAL_ACCESS_REQUIRED | HTTP 404 | PUBLIC_CONFIRMED | Publish storefront |
-| DEP-ANDROID-AGP | TECHNICAL_BLOCKER | androidx.browser 1.10 needs AGP 8.9.1+ | #120/#related | Plan AGP upgrade |
+| DEP-ANDROID-AGP | TECHNICAL_BLOCKER | AGP 8.5.2 / Kotlin 1.9.24 blocks #116 core 1.16, #120 browser 1.10, #113/#117 Kotlin metadata 2.2/2.3 | Remaining Android Dependabot | Plan AGP + Kotlin upgrade off the release train |
 | DEP-CF-CONTAINERS | OWNER_APPROVAL_REQUIRED | #127 0.0.28→0.3.7 held | Optional infra bump | Controlled staging smoke |
 | APP-REVIEW-1.2.1 | OWNER_APPROVAL_REQUIRED | Public submission not requested | Store 1.2.1 | Explicit owner submit after HITL |
 
@@ -20,5 +20,6 @@
 | RESTORE-XCTEST-LOOP | Restore UITests XCTSkip; Apple sheet not opened by agent on 2026-12-19 |
 | AUTH-LEGACY-PROD | Production leftover `HIAIR_AUTH_LEGACY_ENABLED` closed by PR #141; live 410 confirmed |
 | AUTH-401-LEAK | PR #142 deployed; live invalid bearer is exactly `Invalid Supabase token` |
-| APPLE-SIGNIN-CONTAINER-ENV | PR #142 maps/forwards Apple Sign In keys; Cloudflare workflow 50428527325 PASS |
-| DEPLOY-401-FLAKE | Post-deploy feature smoke PASS on `ba79f514` after retry |
+| APPLE-SIGNIN-CONTAINER-ENV | PR #142 maps/forwards Apple Sign In keys |
+| DEPLOY-401-FLAKE | Post-deploy feature smoke PASS on `92ef4b1f` |
+| ACTIONS-CHECKOUT-NODE | #112 checkout 7 and #109 setup-node 7 merged; production deploy 50433066535 PASS |
