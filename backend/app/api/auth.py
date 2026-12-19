@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from psycopg import Error as PsycopgError
 
 from app.api.deps import AuthContext, get_current_auth_context
-from app.core.settings import settings
+from app.core.settings import _is_protected_env, settings
 from app.models.user import AuthResponse, LoginRequest, RefreshTokenRequest, SignupRequest
 from app.services import auth_guard, auth_tokens_repository
 from app.services.request_rate_limiter import check_limit
@@ -14,7 +14,8 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 def _ensure_legacy_auth_enabled() -> None:
-    if (
+    protected = _is_protected_env(getattr(settings, "app_env", ""))
+    if protected or (
         settings.hiair_auth_provider == "supabase"
         and settings.supabase_url
         and not settings.hiair_auth_legacy_enabled

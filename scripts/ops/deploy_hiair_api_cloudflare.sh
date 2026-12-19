@@ -168,6 +168,9 @@ if app_env in ("production", "prod", "staging"):
         )
     # Fail-closed: never serve synthetic sample/mock environment data in protected deploys.
     values["ENVIRONMENT_ALLOW_SAMPLE_FALLBACK"] = "false"
+    # wrangler secret bulk does not delete omitted keys; always overwrite stale legacy flags.
+    values["HIAIR_AUTH_LEGACY_ENABLED"] = "false"
+    values["ALLOW_LEGACY_USER_HEADER_AUTH"] = "false"
 else:
     values.setdefault("APPLE_STORE_VERIFIER_MODE", "stub")
     values.setdefault("GOOGLE_PLAY_VERIFIER_MODE", "stub")

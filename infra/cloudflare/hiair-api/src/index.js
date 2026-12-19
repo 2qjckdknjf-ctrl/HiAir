@@ -54,6 +54,11 @@ function containerEnv(env) {
       vars[key] = value;
     }
   }
+  const appEnv = String(vars.APP_ENV || "production").trim().toLowerCase();
+  if (appEnv === "production" || appEnv === "prod" || appEnv === "staging") {
+    vars.HIAIR_AUTH_LEGACY_ENABLED = "false";
+    vars.ALLOW_LEGACY_USER_HEADER_AUTH = "false";
+  }
   return vars;
 }
 
