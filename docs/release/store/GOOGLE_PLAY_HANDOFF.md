@@ -109,4 +109,4 @@ See `docs/release/store/PLAY_CONSOLE_QUESTIONNAIRES.md`.
 - Owner verification before production track.
 - Play Console questionnaires (content rating, target audience, data safety, advertising ID, health apps).
 - Android Deep Glass screenshot recapture is emulator-complete 2026-12-19 (phone + tablet, 9/9 including Auth). Play Console upload remains an owner gate. Existing public Play screenshots are from 2026-08-11, pre-v4.
-- Source `targetSdk` is 36. A newly signed Play AAB still needs owner upload; this handoff does not certify a uploaded binary.
+- Source `targetSdk` is 36. A newly signed Play AAB still needs owner upload; this handoff does not certify an uploaded binary.
