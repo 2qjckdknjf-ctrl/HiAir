@@ -41,6 +41,10 @@ jobs:
       APPLE_STORE_ENVIRONMENT: ${{ secrets.APPLE_STORE_ENVIRONMENT }}
       APPLE_APP_APPLE_ID: ${{ secrets.APPLE_APP_APPLE_ID }}
       APPLE_BUNDLE_ID: ${{ secrets.APPLE_BUNDLE_ID }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      APPLE_SIGN_IN_KEY_ID: ${{ secrets.APPLE_SIGN_IN_KEY_ID }}
+      APPLE_SERVICES_ID: ${{ secrets.APPLE_SERVICES_ID }}
+      APPLE_SIGN_IN_P8_CONTENT: ${{ secrets.APPLE_SIGN_IN_P8_CONTENT }}
       GOOGLE_PLAY_VERIFIER_MODE: ${{ secrets.GOOGLE_PLAY_VERIFIER_MODE }}
       GOOGLE_PLAY_PACKAGE_NAME: ${{ secrets.GOOGLE_PLAY_PACKAGE_NAME }}
       GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
@@ -48,6 +52,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Skip when Cloudflare credentials are missing
         run: |
@@ -111,6 +117,10 @@ jobs:
               "APPLE_BUNDLE_ID",
               "APPLE_STORE_ENVIRONMENT",
               "APPLE_APP_APPLE_ID",
+              "APPLE_TEAM_ID",
+              "APPLE_SIGN_IN_KEY_ID",
+              "APPLE_SERVICES_ID",
+              "APPLE_SIGN_IN_P8_CONTENT",
               "GOOGLE_PLAY_PACKAGE_NAME",
               "GOOGLE_PLAY_SERVICE_ACCOUNT_JSON",
               "ENVIRONMENT_ALLOW_SAMPLE_FALLBACK",
@@ -126,6 +136,7 @@ jobs:
               "HIAIR_AUTH_PROVIDER": "supabase",
               "HIAIR_AUTH_EMAIL_BRIDGE_ENABLED": "true",
               "ENVIRONMENT_ALLOW_SAMPLE_FALLBACK": "false",
+              "APPLE_SERVICES_ID": "com.hiair.app.auth",
           }
           out = Path("/tmp/hiair-api-secrets.env")
           lines = []

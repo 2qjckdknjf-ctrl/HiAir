@@ -181,6 +181,33 @@ def _run_checks(env: dict[str, str]) -> list[CheckResult]:
     else:
         checks.append(CheckResult("OK", f"APPLE_STORE_VERIFIER_MODE={apple_mode}."))
 
+    if protected_env:
+        apple_team_id = env.get("APPLE_TEAM_ID", "").strip()
+        apple_sign_in_key_id = env.get("APPLE_SIGN_IN_KEY_ID", "").strip()
+        apple_services_id = env.get("APPLE_SERVICES_ID", "").strip()
+        apple_p8_content = env.get("APPLE_SIGN_IN_P8_CONTENT", "").strip()
+        apple_p8_path = env.get("APPLE_SIGN_IN_P8_PATH", "").strip()
+        if not apple_team_id or not apple_sign_in_key_id or not apple_services_id:
+            checks.append(
+                CheckResult(
+                    "ERROR",
+                    "APPLE_TEAM_ID, APPLE_SIGN_IN_KEY_ID, and APPLE_SERVICES_ID "
+                    "are required in production/staging for Sign in with Apple account deletion.",
+                )
+            )
+        if not apple_p8_content and not apple_p8_path:
+            checks.append(
+                CheckResult(
+                    "ERROR",
+                    "APPLE_SIGN_IN_P8_CONTENT or APPLE_SIGN_IN_P8_PATH is required "
+                    "in production/staging for Sign in with Apple account deletion.",
+                )
+            )
+        if apple_team_id and apple_sign_in_key_id and apple_services_id and (
+            apple_p8_content or apple_p8_path
+        ):
+            checks.append(CheckResult("OK", "Apple Sign in with Apple server credentials present."))
+
     google_mode = env.get("GOOGLE_PLAY_VERIFIER_MODE", "stub").strip().lower()
     google_package = env.get("GOOGLE_PLAY_PACKAGE_NAME", "com.hiair").strip()
     if google_mode not in ("stub", "live", "disabled"):

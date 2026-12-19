@@ -1,19 +1,23 @@
-# Итоговый отчёт — 2026-12-07
+# Итоговый отчёт — 2026-12-19
 
 ## Вердикт
 
 **READY_FOR_OWNER_ACTION / PARTIAL_EXTERNAL_BLOCKERS**
 
+Публичный релиз и physical certification **не** закрыты.
+
 ## Сделано
 
-- Production smoke PASS; API **`30114ee5`**
-- Dependabot: смержены #110, #111, #114, #115, #126 (cryptography 51 + локальные Apple verifier tests PASS)
-- HOLD задокументированы: #120 (нужен AGP 8.9.1+), #127 containers 0.3.x, billing/health majors
-- iPhone **unavailable**; Play 404; EXT без изменений
+- TestFlight **1.2.1 (348)** VALID
+- Production API **`66c2a5be`**: legacy auth закрыт (410); invalid token даёт 401, но пока ещё утекает decoder internals до follow-up redaction
+- Post-deploy + feature smokes PASS, live AI PASS
+- Dependabot #133 и #138 merged
+- iPhone подключён, на устройстве всё ещё **1.2 (347)**
 
 ## Owner next
 
-1. Подключить/разблокировать iPhone + XCTest auth → Restore/Premium  
-2. EXT подписи / screenshot packet  
-3. Android + Play 200  
-4. Решение по #127 / AGP upgrade  
+1. Обновить TestFlight до **1.2.1 (348)**  
+2. HITL Sandbox restore/purchase вне XCTest  
+3. EXT подписи / screenshot packet  
+4. Android + Play 200  
+5. Явная команда на публичный App Review  

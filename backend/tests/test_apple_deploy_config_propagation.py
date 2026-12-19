@@ -24,7 +24,20 @@ def _load_check_env_security():
     return module
 
 
-REQUIRED_KEYS = ("APPLE_STORE_ENVIRONMENT", "APPLE_APP_APPLE_ID")
+REQUIRED_KEYS = (
+    "APPLE_STORE_ENVIRONMENT",
+    "APPLE_APP_APPLE_ID",
+    "APPLE_TEAM_ID",
+    "APPLE_SIGN_IN_KEY_ID",
+    "APPLE_SERVICES_ID",
+    "APPLE_SIGN_IN_P8_CONTENT",
+)
+APPLE_SIGN_IN_KEYS = {
+    "APPLE_TEAM_ID": "43A4KW5BKB",
+    "APPLE_SIGN_IN_KEY_ID": "8BXW8SG2B4",
+    "APPLE_SERVICES_ID": "com.hiair.app.auth",
+    "APPLE_SIGN_IN_P8_CONTENT": "dGVzdA==",
+}
 
 
 @pytest.mark.parametrize(
@@ -47,6 +60,10 @@ def test_cloudflare_worker_forwards_apple_env_keys() -> None:
     text = _read("infra/cloudflare/hiair-api/src/index.js")
     assert "APPLE_STORE_ENVIRONMENT" in text
     assert "APPLE_APP_APPLE_ID" in text
+    assert "APPLE_TEAM_ID" in text
+    assert "APPLE_SIGN_IN_KEY_ID" in text
+    assert "APPLE_SERVICES_ID" in text
+    assert "APPLE_SIGN_IN_P8_CONTENT" in text
     assert "CONTAINER_ENV_KEYS" in text
 
 
@@ -107,6 +124,14 @@ def test_deploy_backend_skips_stub_smoke_in_protected_envs() -> None:
 def test_cloudflare_workflow_maps_notification_admin_token() -> None:
     text = _read(".github/workflows/hiair-api-cloudflare.yml")
     assert "NOTIFICATION_ADMIN_TOKEN: ${{ secrets.NOTIFICATION_ADMIN_TOKEN }}" in text
+    assert "APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}" in text
+    assert "APPLE_SIGN_IN_KEY_ID: ${{ secrets.APPLE_SIGN_IN_KEY_ID }}" in text
+    assert "APPLE_SERVICES_ID: ${{ secrets.APPLE_SERVICES_ID }}" in text
+    assert "APPLE_SIGN_IN_P8_CONTENT: ${{ secrets.APPLE_SIGN_IN_P8_CONTENT }}" in text
+    assert '"APPLE_TEAM_ID"' in text
+    assert '"APPLE_SIGN_IN_KEY_ID"' in text
+    assert '"APPLE_SERVICES_ID"' in text
+    assert '"APPLE_SIGN_IN_P8_CONTENT"' in text
     assert "post_deploy_api_smoke.py --require-live-ai" in text
 
 
@@ -172,12 +197,38 @@ def test_check_env_security_rejects_production_subscription_stub() -> None:
             "NOTIFICATION_ADMIN_TOKEN": "notification-admin-token-16",
             "NOTIFICATIONS_PROVIDER_MODE": "stub",
             "ENVIRONMENT_ALLOW_SAMPLE_FALLBACK": "false",
+            **APPLE_SIGN_IN_KEYS,
         }
     )
     errors = [item.message for item in results if item.level == "ERROR"]
     assert errors == []
     oks = [item.message for item in results if item.level == "OK"]
     assert any("GOOGLE_PLAY_VERIFIER_MODE=disabled" in msg for msg in oks)
+
+
+def test_check_env_security_rejects_missing_apple_sign_in_credentials() -> None:
+    module = _load_check_env_security()
+    results = module._run_checks(
+        {
+            "APP_ENV": "production",
+            "JWT_SECRET": "x" * 32,
+            "DATABASE_URL": "postgresql://hiair:hiair@localhost:5432/hiair",
+            "APPLE_STORE_VERIFIER_MODE": "live",
+            "APPLE_STORE_ENVIRONMENT": "production",
+            "APPLE_APP_APPLE_ID": "6773610034",
+            "HIAIR_ALLOW_INSECURE_LOCAL_DEV": "false",
+            "SUBSCRIPTION_PROVIDER": "apple",
+            "SUBSCRIPTION_WEBHOOK_SECRET": "webhook-secret-16+",
+            "GOOGLE_PLAY_VERIFIER_MODE": "disabled",
+            "GOOGLE_PLAY_PACKAGE_NAME": "com.hiair",
+            "NOTIFICATION_ADMIN_TOKEN": "notification-admin-token-16",
+            "NOTIFICATIONS_PROVIDER_MODE": "stub",
+            "ENVIRONMENT_ALLOW_SAMPLE_FALLBACK": "false",
+        }
+    )
+    errors = [item.message for item in results if item.level == "ERROR"]
+    assert any("APPLE_TEAM_ID" in msg for msg in errors)
+    assert any("APPLE_SIGN_IN_P8_CONTENT" in msg for msg in errors)
 
 
 def test_check_env_security_rejects_production_legacy_auth() -> None:
