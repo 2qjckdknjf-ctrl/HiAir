@@ -113,6 +113,8 @@ internal object PlannerDeepGlassLayout {
         val outdoor = state.safeWindows.firstOrNull()?.substringBefore(" ·")
             ?: ctx.l("planner.no_windows")
         val ventilation = state.ventilationWindows.firstOrNull()
+            ?.substringBefore(" ·")
+            ?.ifBlank { ctx.l("planner.no_windows") }
             ?: ctx.l("planner.no_windows")
         val tiles = listOf(
             summaryTile(

@@ -267,8 +267,28 @@ capture_screen() {
     sleep 0.25
   done
 
+  if [[ "${screen}" == "settings" ]]; then
+    for _ in $(seq 1 8); do
+      "${ADB_S[@]}" shell uiautomator dump /sdcard/window_dump.xml >/dev/null 2>&1 || true
+      if "${ADB_S[@]}" shell grep -qi "Restore purchases" /sdcard/window_dump.xml 2>/dev/null \
+        && "${ADB_S[@]}" shell grep -qi "Manage subscription" /sdcard/window_dump.xml 2>/dev/null \
+        && "${ADB_S[@]}" shell grep -qi "hello@hiair.io" /sdcard/window_dump.xml 2>/dev/null; then
+        break
+      fi
+      "${ADB_S[@]}" shell input swipe 540 1700 540 700 350 >/dev/null 2>&1 || true
+      sleep 0.4
+    done
+  fi
+
   "${ADB_S[@]}" shell uiautomator dump /sdcard/window_dump.xml >/dev/null
   "${ADB_S[@]}" pull /sdcard/window_dump.xml "${xml}" >/dev/null
+  if [[ "${screen}" == "settings" ]]; then
+    if ! grep -qi "Restore purchases" "${xml}" || ! grep -qi "Manage subscription" "${xml}" || ! grep -qi "hello@hiair.io" "${xml}"; then
+      FAILURE_REASON="settings missing Restore/Manage/support copy"
+      echo "[android-shots] ${FAILURE_REASON}" >&2
+      return 1
+    fi
+  fi
   "${ADB_S[@]}" exec-out screencap -p > "${raw_png}"
   cp "${raw_png}" "${png}"
   "${ADB_S[@]}" shell dumpsys window windows >"${window_dump}" 2>/dev/null || true
