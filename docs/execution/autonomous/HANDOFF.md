@@ -2,33 +2,27 @@
 
 ## Current goal
 
-Ship restore Apple-auth hardening (build **348**), then owner HITL Sandbox restore/purchase outside XCTest. Do not claim READY_FOR_RELEASE until HITL Premium + physical matrix close.
+Install TestFlight **1.2.1 (348)** and complete HITL Sandbox restore/purchase outside XCTest. Do not claim READY_FOR_RELEASE.
 
-## Active task
+## Last confirmed results (2026-12-19)
 
-**Agent done for restore loop:** root cause fixed in code + UITests no longer open Apple password sheet under Automation Mode.  
-**Owner next:** install TestFlight **1.2 (348)** → HITL restore/purchase per `docs/audit/RESTORE_APPLE_AUTH_ROOT_CAUSE_2026-12-12.md`.
-
-## Last confirmed results (2026-12-12)
-
-- Production API `deploy_git_sha=db614369105ded98ffa4d5e82ceaf2660e21c6f4` (cryptography #135); live-AI smoke PASS
-- Physical iPhone connected: dashboard + catalog PASS; Restore/Action/Insights blocked by expired Sandbox + Automation Mode conflict (not code hang alone)
-- Branch `fix/ios-restore-apple-auth-hardening`: build 348, SubscriptionServiceTests 26/26 PASS
-- HOLD Dependabot: #120 AGP, #127 containers, billing/health-connect majors; #133 upload-artifact still open if CI stuck
-
-## Working tree
-
-`/Users/alex/Projects/HIAir-main` — `fix/ios-restore-apple-auth-hardening` off `hiair/main`.
+- Live App Store **1.2 READY_FOR_SALE** (train 1.2 closed)
+- TestFlight **1.2.1 (348)** VALID / READY_FOR_BETA_TESTING; ASC id `a059f23f-18a9-4482-add8-3f4b31783eaa`; Xcode Cloud run 348 SUCCEEDED; source `ac0d1b33`; merge `ab68143f` (#139)
+- Production API still `db614369` (iOS-only release; backend tree unchanged)
+- Physical iPhone connected, unlocked; installed app still **1.2 (347)**; XCTest automation mode timed out twice on 2026-12-19 — do not retry restore under automation
+- EXT 4/8, 4/8, 7/9; Play 404; no adb
+- Live-AI 24h window `llm_success_count=0` (quiet); non-strict smoke PASS
 
 ## Next
 
-1. Merge restore hardening PR → Xcode Cloud / TestFlight **348**
-2. Owner HITL: quit UITest runner → Sandbox Apple ID → Restore or new Sandbox purchase
-3. Re-run Action/Insights after Premium active
-4. EXT signatures / Android / Play 200 remain owner/external
+1. Owner: TestFlight update to **1.2.1 (348)** (keep app data)
+2. HITL restore/purchase per `docs/audit/RESTORE_APPLE_AUTH_ROOT_CAUSE_2026-12-12.md`
+3. Action/Insights after Premium
+4. EXT signatures; Android device; Play 200
+5. Public App Store submit only after owner verification
 
 ## Do not
 
-- Run restore XCTests / tap Restore while Automation Mode is on  
-- Invent PASS / forge EXT signatures  
-- Merge #120 without AGP upgrade / blind-merge #127  
+- Run restore XCTests / enter Apple password while Automation Mode is on
+- Invent PASS / forge EXT signatures
+- Submit 1.2.1 to App Review without owner verification
