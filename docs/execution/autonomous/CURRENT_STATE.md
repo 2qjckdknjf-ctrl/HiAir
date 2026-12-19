@@ -2,8 +2,9 @@
 
 Updated: 2026-12-19 Europe/Madrid  
 Worktree: `/Users/alex/Projects/HIAir-main`  
-**production API:** `580fd4df3e0fbb8758a7e6ddbcd3663d5a639706`  
-**main at API deploy:** `580fd4df3e0fbb8758a7e6ddbcd3663d5a639706`  
+**production API:** `b286ffa18e27b2a037c99bd391462d5879d3d9aa`  
+**main at API deploy:** `b286ffa18e27b2a037c99bd391462d5879d3d9aa`  
+**main now:** `49def35947c9a2b2cdf20aec782baac8d327b67f` (#154 website Version 1.2)  
 **TestFlight:** 1.2.1 (348) VALID / READY_FOR_BETA_TESTING  
 **device install:** 1.2 (347)
 
@@ -13,9 +14,10 @@ Worktree: `/Users/alex/Projects/HIAir-main`
 |---|---|
 | Live App Store | 1.2 READY_FOR_SALE |
 | TestFlight 1.2.1 (348) | VALID via ASC `a059f23f-18a9-4482-add8-3f4b31783eaa` |
-| Production deploy | `backend-deploy-production` 50440914772 PASS |
-| Auth fail-closed | signup/login 410; invalid token exactly Invalid Supabase token |
-| Live AI smoke | PASS `llm_success_count=11` |
+| Production deploy | `backend-deploy-production` 50462945280 PASS |
+| Auth fail-closed | signup 410; invalid token exactly Invalid Supabase token |
+| Live AI smoke | PASS `llm_success_count=14` |
+| Website | hiair.io Version 1.2 |
 | Feature surfaces | PASS |
 | Fingerprint | `ff665c92` matches local `application_source_digest()` |
 | Pytest isolation | local suite no longer loads production `.env.local` DB |

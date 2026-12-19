@@ -9,8 +9,9 @@
 ## Сделано
 
 - TestFlight **1.2.1 (348)** VALID
-- Production API **`580fd4df`**: legacy auth закрыт (410), invalid token отвечает ровно `Invalid Supabase token`
-- Post-deploy + feature smokes PASS, live AI PASS (`llm_success_count=11`)
+- Production API **`b286ffa1`**: fingerprint `ff665c92`; legacy auth закрыт (410), invalid token отвечает ровно `Invalid Supabase token`
+- Post-deploy + feature smokes PASS, live AI PASS (`llm_success_count=14`)
+- Сайт hiair.io показывает Version 1.2, как живой App Store
 - PR #147: локальный pytest и backend gate больше не ходят в production Supabase через `.env.local`
 - iPhone подключён и разблокирован, на устройстве всё ещё **1.2 (347)**
 - Android emulator store-кадры 9/9 на телефоне и планшете, включая Auth и paywall Close

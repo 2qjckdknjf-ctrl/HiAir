@@ -4,11 +4,13 @@
 
 - PR #147 required CI: backend-smoke (coverage 78.99%), android-build, ios-build
 - Backend Deploy Production run `50440914772` PASS
-- `curl https://api.hiair.io/api/health` → `deploy_git_sha=580fd4df`, fingerprint `ff665c92`
+- PR #153 required CI PASS; Backend Deploy Production `50462945280` PASS
+- `curl https://api.hiair.io/api/health` → `deploy_git_sha=b286ffa1`, fingerprint `ff665c92`
 - Local digest matches live `app_source_sha256`
-- `post_deploy_api_smoke.py --require-live-ai --expect-sha 580fd4df…` → **PASS** (`llm_success_count=11`)
+- `post_deploy_api_smoke.py --require-live-ai --expect-sha b286ffa1…` → **PASS** (`llm_success_count=14`)
 - `smoke_feature_surfaces_prod.py` → **PASS**
 - Live auth probes: signup/login **410**; invalid bearer exactly **Invalid Supabase token**
+- Live `https://hiair.io` shows Version 1.2; `/terms/` and `/privacy/` load
 - Local unit: pytest DB isolation + deploy SHA PATH (`--no-cov`) 9 passed
 - Local DB test without isolated Postgres now fails on localhost:5432, not production FKs
 - Local `run_backend_gate.py` refuses pooler host from `.env.local`

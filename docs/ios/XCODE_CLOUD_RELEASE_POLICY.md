@@ -1,9 +1,9 @@
 # Xcode Cloud release policy
 
 **App:** HiAir (`com.hiair.app`, Apple ID `6773610034`)  
-**Last updated:** 2026-08-29
+**Last updated:** 2026-12-19
 
-This document is the repository policy after the 2026-08-29 incident: web/SEO/docs commits triggered Xcode Cloud **Archive** and App Store Connect delivery of a binary still stamped `CFBundleShortVersionString = 1.0.1` while the live store version is **1.1**.
+This document is the repository policy after the 2026-08-29 incident: web/SEO/docs commits triggered Xcode Cloud **Archive** and App Store Connect delivery of a binary still stamped `CFBundleShortVersionString = 1.0.1` while the live store version was **1.1**. Live App Store is now **1.2**.
 
 Apple rejected those deliveries (`ITMS-90478`, `ITMS-90186`, `ITMS-90062`). The SEO diffs were not the version error. The architecture error was coupling ordinary git events to App Store distribution.
 
@@ -38,7 +38,7 @@ Archive/App Store delivery is allowed only when **all** of these are true:
    - `CI_TAG` matches `ios-*`, `v[0-9]*`, or `release-*`, **or**
    - `CI_BRANCH` matches `release/*`
 2. **iOS app source** changed in the commit/PR diff (`ios_app_source_gate.sh`). `web/`, `docs/`, and `mobile/ios/ci_scripts` alone do **not** count.
-3. **Marketing version > live 1.1** (`stale_marketing_version` is false). Source: `MARKETING_VERSION` in `mobile/ios/project.yml` (that string is `CFBundleShortVersionString`). Rejected: `1.0`, `1.0.*`, `1.1`, `1.1.0`. `CFBundleVersion` / `CURRENT_PROJECT_VERSION` is not consulted.
+3. **Marketing version > live 1.2** (`stale_marketing_version` is false). Source: `MARKETING_VERSION` in `mobile/ios/project.yml` (that string is `CFBundleShortVersionString`). Rejected: `1.0`, `1.0.*`, `1.1`, `1.1.*`, `1.2`, `1.2.0`. Current candidate `1.2.1` is allowed by the version gate and still requires an explicit release start. `CFBundleVersion` / `CURRENT_PROJECT_VERSION` is not consulted.
 
 Otherwise `ci_post_clone.sh` exits 1 and Xcode Cloud does not Archive.
 
