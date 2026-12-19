@@ -2,11 +2,11 @@
 
 ## Live production
 
-- `/api/health` `deploy_git_sha=0be5fc9b590688d6da8a9c487fabf7150f0058bd`
+- `/api/health` `deploy_git_sha=96d31a89151772ef9aed7310017d84cd4a625446`
 - `/api/health` `app_source_sha256=ab26f74f5c4d19c54efcd1080d19d98092dfef70db5868518f85cb9c5839055e`
-- Backend Deploy Production `50436891755` PASS
-- `post_deploy_api_smoke.py --require-live-ai` PASS on retry, `llm_success_count=9`
-- `smoke_feature_surfaces_prod.py` PASS on retry
+- Backend Deploy Production `50438222607` PASS
+- `post_deploy_api_smoke.py --require-live-ai` PASS, `llm_success_count=10`
+- `smoke_feature_surfaces_prod.py` PASS
 - Auth probes: signup/login 410; invalid bearer exactly Invalid Supabase token
 
 ## Store / device
