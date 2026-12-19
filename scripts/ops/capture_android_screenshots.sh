@@ -303,8 +303,8 @@ capture_screen() {
     fi
   fi
   if [[ "${screen}" == "paywall" ]]; then
-    if ! grep -qi "Restore purchases" "${xml}" || ! grep -qi "Terms of Use" "${xml}" || ! grep -qi "Privacy Policy" "${xml}"; then
-      FAILURE_REASON="paywall missing Restore/Terms/Privacy"
+    if ! grep -qi "Restore purchases" "${xml}" || ! grep -qi "Terms of Use" "${xml}" || ! grep -qi "Privacy Policy" "${xml}" || ! grep -qi "Close" "${xml}"; then
+      FAILURE_REASON="paywall missing Restore/Terms/Privacy/Close"
       echo "[android-shots] ${FAILURE_REASON}" >&2
       return 1
     fi

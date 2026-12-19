@@ -38,12 +38,12 @@ HiAir helps users plan daily activity around heat and air quality trends, log sy
 - Notes: account must include at least one profile and symptom log for Insights flows.
 
 ## TestFlight Checklist
-- [ ] Upload build from Xcode Organizer.
-- [ ] Attach release notes and known limitations.
-- [ ] Confirm login/signup/refresh/logout flow.
-- [ ] Confirm Dashboard/Planner/Insights/Symptoms/Settings.
-- [ ] Confirm privacy export/delete endpoints from app.
-- [ ] Confirm no blocking crashes on iPhone 15 + SE simulator baseline.
+- [x] TestFlight **1.2.1 (348)** uploaded via Xcode Cloud and ASC **VALID / READY_FOR_BETA_TESTING**.
+- [ ] Owner install of 348 on the paired iPhone; device still **1.2 (347)**.
+- [ ] Confirm login/signup/refresh/logout flow on 348.
+- [ ] Confirm Dashboard/Planner/Insights/Symptoms/Settings on 348.
+- [ ] Confirm privacy export/delete endpoints from the 348 app.
+- [ ] HITL Sandbox restore/purchase outside XCTest.
 
 ## External Blockers
 - Apple Developer account roles/permissions.

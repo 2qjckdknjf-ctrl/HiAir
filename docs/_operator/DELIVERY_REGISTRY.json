@@ -31,7 +31,7 @@
         "HIAIR-RESTORE-308 genuine sandbox restore completion",
         "Physical Android ACTION/Health Connect/Play Billing"
       ],
-      "evidence_2026_12_19": "Production API smoke PASS on 580fd4df; TF 1.2.1 (348) VALID; device still 1.2 (347); public submit OWNER_VERIFICATION_REQUIRED"
+      "evidence_2026_12_19": "Production API smoke PASS on 580fd4df; TF 1.2.1 (348) VALID; device still 1.2 (347) with unlocked RU dashboard observation; public submit OWNER_VERIFICATION_REQUIRED"
     },
     {
       "id": "HIAIR-PRED-002",

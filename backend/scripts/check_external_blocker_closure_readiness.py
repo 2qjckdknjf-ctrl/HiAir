@@ -2,16 +2,20 @@ from __future__ import annotations
 
 import json
 import re
-import subprocess
 import sys
 from pathlib import Path
+
+try:
+    from scripts.gh_cli_retry import run_gh_read
+except ImportError:
+    from gh_cli_retry import run_gh_read
 
 
 REPO = "2qjckdknjf-ctrl/HiAir"
 
 
 def _run(cmd: list[str]) -> str:
-    return subprocess.check_output(cmd, text=True).strip()
+    return run_gh_read(cmd)
 
 
 def _list_ext_issue_numbers() -> list[int]:

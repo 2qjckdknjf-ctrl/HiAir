@@ -1,21 +1,19 @@
-# Current device certification — build 347
+# Current device certification — build 347 installed; TestFlight candidate 348
 
 ## Current release certification
 
 Status: **BLOCKED**
 
-Partial unlocked-device evidence recorded 2026-12-05; full matrix not PASS.
+Partial unlocked-device evidence recorded 2026-12-05 and 2026-12-19; full matrix not PASS.
 
-Candidate source: `hiair/main` @ `282744e3174ce9aac48c5042c2e90583acaef38e` (PR #125).  
-iOS build introducing commit: `95f46ccf4c07e21ea925bffba2d0f4be0a94bbdc`.  
-App version: **1.2**. Build number: **347** (`mobile/ios/project.yml` `CURRENT_PROJECT_VERSION`).  
-Production API readback (2026-12-05 post-deploy): `deploy_git_sha=282744e3174ce9aac48c5042c2e90583acaef38e` — **matches** main; live-AI smoke PASS (`llm_success_count=7`).  
-Physical iPhone 17 Pro UDID `00008150-001E4C911100C01C`: HiAir **1.2 / 347** confirmed; XCTest intermittently blocked by device lock. Physical Android: unavailable.
+Production API readback (2026-12-19): `deploy_git_sha=580fd4df3e0fbb8758a7e6ddbcd3663d5a639706`.  
+TestFlight candidate: **1.2.1 (348)** VALID / READY_FOR_BETA_TESTING.  
+Physical iPhone 17 Pro UDID `00008150-001E4C911100C01C`: HiAir **1.2 / 347** confirmed. Unlocked launch without XCTest on 2026-12-19 showed a live Russian dashboard, realtime data, and risk **20 / Низкий**. That is one observation, not full localization or matrix certification. XCTest automation mode still times out. Physical Android: unavailable.
 
-Detailed matrix: `docs/execution/autonomous/PHYSICAL_QA_347_MATRIX_2026-12-05.md`  
-Raw bundles: `.evidence/dec5-autonomous-2026-12-05/physical-347/`
+Detailed 2026-12-05 matrix: `docs/execution/autonomous/PHYSICAL_QA_347_MATRIX_2026-12-05.md`  
+Raw 2026-12-19 launch evidence: `.evidence/dec19-autonomous-2026-12-19/physical-347-observe/dashboard-launch.png`
 
-Owner: release / mobile QA. Open issues: HIAIR-REL-001 incomplete rows; HIAIR-RESTORE-308 Apple Sandbox settlement; Play public page (#80). Production API is on `282744e3` (same family as release evidence). XCTest currently needs device unlock + LocalAuthentication approval. Do **not** invent PASS for Restore / Planner Action / paid Insights.
+Owner: release / mobile QA. Open issues: HIAIR-REL-001 incomplete rows; HIAIR-RESTORE-308 Apple Sandbox settlement; Play public page (#80). Do **not** invent PASS for Restore / Planner Action / paid Insights. Owner must install TestFlight 348 before restore acceptance.
 
 ### iOS device matrix
 

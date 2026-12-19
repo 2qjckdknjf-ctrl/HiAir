@@ -10,12 +10,9 @@ Install TestFlight **1.2.1 (348)** and complete HITL Sandbox restore/purchase ou
 - TestFlight **1.2.1 (348)** VALID / READY_FOR_BETA_TESTING; ASC id `a059f23f-18a9-4482-add8-3f4b31783eaa`
 - Production API `580fd4df3e0fbb8758a7e6ddbcd3663d5a639706` (PR #147); fingerprint `ff665c920c2e9ec8732d5bd8f6bd79add52f06dba90b215e7bf4597ec213e555`
 - Production auth fail-closed: `/api/auth/signup` and `/login` return **410**; invalid bearer returns exactly **Invalid Supabase token**
-- Post-deploy smoke PASS with `--require-live-ai` (`llm_success_count=11`); feature surfaces PASS
-- Backend Deploy Production 50440914772 PASS
-- PR #147 keeps local pytest / backend gate off the production Supabase pooler
-- Physical iPhone connected and unlocked; installed app still **1.2 (347)**; do not retry restore under XCTest
-- EXT 4/8, 4/8, 7/9; Play 404; no adb device
-- Android emulator store screenshots 9/9 phone + tablet, including Auth with Log In primary
+- Physical iPhone connected and unlocked; installed app still **1.2 (347)**; dashboard observation showed live RU risk **20 / Низкий**; do not retry restore under XCTest
+- EXT 4/8, 4/8, 7/9; evidence INCOMPLETE; Play 404; no adb device
+- Android emulator store screenshots 9/9 phone + tablet, including Auth and phone paywall Close
 
 ## Next
 

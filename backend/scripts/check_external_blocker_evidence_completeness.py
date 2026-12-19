@@ -2,11 +2,15 @@ from __future__ import annotations
 
 import json
 import re
-import subprocess
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
+
+try:
+    from scripts.gh_cli_retry import run_gh_read
+except ImportError:
+    from gh_cli_retry import run_gh_read
 
 
 REPO = "2qjckdknjf-ctrl/HiAir"
@@ -35,7 +39,7 @@ PLACEHOLDER = re.compile(r"\[ADD\]|\[TODO\]|\[TBD\]", re.IGNORECASE)
 
 
 def _run(cmd: list[str]) -> str:
-    return subprocess.check_output(cmd, text=True).strip()
+    return run_gh_read(cmd)
 
 
 def _list_ext_issues() -> list[dict[str, object]]:
