@@ -16,7 +16,7 @@ Production API during run: `deploy_git_sha=1d1ec8f2` (behind main `18200fea`)
 | Restore settles without purchase | **FAIL** | Same bundle — no final restore outcome / Apple auth prompt; owner Sandbox path required |
 | Planner Action + calendar cancel | **FAIL** | `08-action-insights.xcresult` — missing `planner.action.time` (live Action configuration absent on this session) |
 | Primary Insights &lt;8s | **FAIL** | `09b-insights.xcresult` — `insights.primary.ready` not within budget (likely Premium/paid Insights gate on this account) |
-| RU localization (explanation) | **OBSERVED BUG** | Dashboard copy showed raw enum `low` in RU fallback (“уровень риска: low”); **source fix** applied in this branch (`localized_risk_level`); **not live on production API** until owner deploys newer SHA |
+| RU localization (explanation) | **OBSERVED BUG then later observation** | 2026-12-05 dashboard copy showed raw enum `low`. Source fix `localized_risk_level` later shipped. 2026-12-19 unlocked dashboard showed localized **Низкий**; full RU matrix still not run. |
 | Android | **BLOCKED** | No physical Android |
 | Sandbox purchase / full Restore acceptance | **NOT RUN** | No owner Apple authentication / purchase authorization |
 

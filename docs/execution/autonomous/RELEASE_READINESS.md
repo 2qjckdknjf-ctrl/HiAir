@@ -2,9 +2,10 @@
 
 | Gate | Status |
 |---|---|
-| Production deploy SHA | `580fd4df` |
+| Production deploy SHA | `b286ffa1` |
 | Production API fingerprint | **PASS** (`ff665c92`) |
-| Live AI smoke | **PASS** (`llm_success_count=11`) |
+| Live AI smoke | **PASS** (`llm_success_count=14`) |
+| Public website store identity | **PASS** (hiair.io Version 1.2) |
 | Feature surfaces smoke | **PASS** |
 | Production auth fail-closed | **PASS** (legacy 410; invalid token exactly Invalid Supabase token) |
 | Pytest / local gate DB isolation | **PASS** (PR #147 deployed) |

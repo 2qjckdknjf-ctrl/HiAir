@@ -1,6 +1,6 @@
 {
   "updated_at": "2026-12-19T08:55:00+01:00",
-  "base_sha": "580fd4df3e0fbb8758a7e6ddbcd3663d5a639706",
+  "base_sha": "b286ffa18e27b2a037c99bd391462d5879d3d9aa",
   "branch": "main",
   "plan_refs": [
     "docs/roadmap/HIAIR_PLAN_AMENDMENT_2026-09-23.md",
@@ -13,7 +13,7 @@
       "id": "HIAIR-REL-001",
       "priority": "P0",
       "status": "PARTIAL_EXTERNAL_BLOCKERS",
-      "notes": "API live 580fd4df; TF 1.2.1 (348) VALID; device still 347; Android emulator store 9/9 including Auth and paywall Close"
+      "notes": "API live b286ffa1; TF 1.2.1 (348) VALID; device still 347; Android emulator store 9/9 including Auth and paywall Close; website Version 1.2"
     },
     {
       "id": "HIAIR-RESTORE-308",
@@ -25,7 +25,7 @@
       "id": "AUTH-LEGACY-PROD",
       "priority": "P0",
       "status": "VERIFIED",
-      "notes": "PR #141/#142 deployed; live 410 and generic Supabase 401 confirmed on 580fd4df"
+      "notes": "PR #141/#142 deployed; live 410 and generic Supabase 401 reconfirmed on b286ffa1"
     },
     {
       "id": "PYTEST-PROD-DB",
@@ -73,7 +73,7 @@
       "id": "API-DEPLOY-MAIN",
       "priority": "P0",
       "status": "VERIFIED",
-      "notes": "580fd4df live; smoke PASS"
+      "notes": "b286ffa1 live; smoke PASS; fingerprint ff665c92 unchanged"
     }
   ]
 }

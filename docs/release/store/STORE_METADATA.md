@@ -61,14 +61,21 @@
 - `docs/release/store/DATA_SAFETY.md`
 
 
-## Play progress 2026-08-11
+## Current source identity (2026-12-19)
+
+- Public App Store: **1.2** READY_FOR_SALE
+- TestFlight candidate: **1.2.1 (348)** VALID / READY_FOR_BETA_TESTING; paired iPhone still **1.2 (347)**
+- Android source: **versionName 1.2.0 / versionCode 305**, compileSdk/targetSdk **36**
+- Public Play storefront remains HTTP 404 until the owner publishes
+
+## Historical Play progress 2026-08-11
 
 - Internal track Active with **182** (CI `android-release` success).
 - Store listing metadata + graphics uploaded via Play Developer API.
 - Privacy policy URL saved in App content.
 - Remaining questionnaires: content rating, target audience, data safety, advertising ID, health declaration.
 
-## Play identity pass 2026-08-21
+## Historical Play identity pass 2026-08-21
 
 - Align Android **versionName 1.0 / versionCode 188** with iOS marketing 1.0 build 188.
 - Listing copy rewritten to match ASC Deep Glass ASO (en-US + ru).
@@ -76,7 +83,7 @@
 - Do **not** production-publish until owner verifies.
 
 
-## ASC product page 2026-08-21
+## Historical ASC product page 2026-08-21
 
 - Version **1.0** / build **187** / state **PREPARE_FOR_SUBMISSION**
 - Subtitle en-US: Air quality & heat day planner; ru: Планировщик воздуха и жары
