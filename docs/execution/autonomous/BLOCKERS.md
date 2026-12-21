@@ -1,4 +1,4 @@
-# BLOCKERS — 2026-12-19
+# BLOCKERS — 2026-12-21
 
 | ID | Class | Detail | Blocks | Next owner action |
 |---|---|---|---|---|
