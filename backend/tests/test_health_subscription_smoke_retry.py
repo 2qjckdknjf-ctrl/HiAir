@@ -67,6 +67,42 @@ def test_health_request_retries_read_timeout_then_succeeds(monkeypatch) -> None:
     assert calls["n"] == 3
 
 
+def test_health_post_retries_connect_timeout_then_succeeds(monkeypatch) -> None:
+    module = _load_smoke("health_intelligence_production_smoke.py", "health_intelligence_production_smoke")
+    calls = {"n": 0}
+
+    def fake_urlopen(req, timeout=60, context=None):  # noqa: ANN001
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise TimeoutError("timed out")
+        return _Resp(b'{"ok":true}')
+
+    monkeypatch.setattr(module.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(module.time, "sleep", lambda _seconds: None)
+    status, body = module._request("POST", "https://api.hiair.io/api/v1/health/sync")
+    assert status == 200
+    assert body == {"ok": True}
+    assert calls["n"] == 3
+
+
+def test_subscription_post_retries_connect_timeout_then_succeeds(monkeypatch) -> None:
+    module = _load_smoke("subscription_production_smoke.py", "subscription_production_smoke")
+    calls = {"n": 0}
+
+    def fake_urlopen(req, timeout=30, context=None):  # noqa: ANN001
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise TimeoutError("Connection timed out")
+        return _Resp(b'{"ok":true}')
+
+    monkeypatch.setattr(module.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(module.time, "sleep", lambda _seconds: None)
+    status, body = module._request("POST", "https://example.supabase.co/auth/v1/signup")
+    assert status == 200
+    assert body == {"ok": True}
+    assert calls["n"] == 3
+
+
 def test_health_request_retries_handshake_timeout_then_succeeds(monkeypatch) -> None:
     module = _load_smoke("health_intelligence_production_smoke.py", "health_intelligence_production_smoke")
     calls = {"n": 0}

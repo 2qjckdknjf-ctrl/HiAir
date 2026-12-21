@@ -65,6 +65,8 @@ def _may_retry_transport(method: str, error: Exception) -> bool:
         marker in text
         for marker in (
             "handshake",
+            "timed out",
+            "connection timed out",
             "connection refused",
             "network is unreachable",
             "temporary failure",
