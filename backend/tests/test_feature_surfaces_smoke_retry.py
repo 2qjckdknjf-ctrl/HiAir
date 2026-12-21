@@ -146,6 +146,36 @@ def test_post_does_not_retry_read_timeout(monkeypatch) -> None:
     assert calls["n"] == 1
 
 
+def test_post_retries_connect_timeout_then_succeeds(monkeypatch) -> None:
+    module = _load_smoke()
+    calls = {"n": 0}
+
+    class _Resp:
+        status = 200
+
+        def read(self) -> bytes:
+            return b'{"id":"profile-1"}'
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):  # noqa: ANN002
+            return False
+
+    def fake_urlopen(req, timeout=60, context=None):  # noqa: ANN001
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise TimeoutError("timed out")
+        return _Resp()
+
+    monkeypatch.setattr(module.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(module.time, "sleep", lambda _seconds: None)
+    status, body = module._request("POST", "https://api.hiair.io/api/profiles", body={"persona_type": "adult"})
+    assert status == 200
+    assert body == {"id": "profile-1"}
+    assert calls["n"] == 3
+
+
 def test_post_retries_handshake_timeout_then_succeeds(monkeypatch) -> None:
     module = _load_smoke()
     calls = {"n": 0}

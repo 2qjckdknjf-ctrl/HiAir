@@ -33,13 +33,17 @@ def _is_pre_send_transport_error(exc: BaseException) -> bool:
     reason: BaseException | str = exc.reason if isinstance(exc, urllib.error.URLError) else exc
     if isinstance(reason, (ConnectionRefusedError, socket.gaierror)):
         return True
-    if isinstance(reason, (TimeoutError, ssl.SSLError)):
-        return "handshake" in str(reason).lower()
     text = str(reason).lower()
+    if "read operation timed out" in text:
+        return False
+    if isinstance(reason, (TimeoutError, socket.timeout, ssl.SSLError)):
+        return "handshake" in text or "timed out" in text
     return any(
         marker in text
         for marker in (
             "handshake",
+            "timed out",
+            "connection timed out",
             "connection refused",
             "network is unreachable",
             "temporary failure",
