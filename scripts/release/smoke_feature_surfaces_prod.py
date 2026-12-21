@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import socket
 import ssl
 import sys
 import time
@@ -22,6 +23,34 @@ def _ssl_context() -> ssl.SSLContext:
         return ssl.create_default_context(cafile=certifi.where())
     except Exception:
         return ssl.create_default_context()
+
+
+def _is_idempotent_request(method: str) -> bool:
+    return method.upper() in {"GET", "HEAD", "OPTIONS"}
+
+
+def _is_pre_send_transport_error(exc: BaseException) -> bool:
+    reason: BaseException | str = exc.reason if isinstance(exc, urllib.error.URLError) else exc
+    if isinstance(reason, (ConnectionRefusedError, socket.gaierror)):
+        return True
+    text = str(reason).lower()
+    if "read operation timed out" in text:
+        return False
+    if isinstance(reason, (TimeoutError, socket.timeout, ssl.SSLError)):
+        return "handshake" in text or "timed out" in text
+    return any(
+        marker in text
+        for marker in (
+            "handshake",
+            "timed out",
+            "connection timed out",
+            "connection refused",
+            "network is unreachable",
+            "temporary failure",
+            "name or service not known",
+            "nodename nor servname",
+        )
+    )
 
 
 def _request(
@@ -57,7 +86,8 @@ def _request(
             return exc.code, parsed
         except (TimeoutError, urllib.error.URLError) as exc:
             last_error = exc
-            if attempt < 3:
+            can_retry = _is_idempotent_request(method) or _is_pre_send_transport_error(exc)
+            if can_retry and attempt < 3:
                 time.sleep(2 * attempt)
                 continue
             raise
