@@ -14,7 +14,7 @@
 
 - App Store page: HiAir 1.2, `https://apps.apple.com/app/id6773610034`
 - ASC build `a059f23f-18a9-4482-add8-3f4b31783eaa` 348 VALID / READY_FOR_BETA_TESTING, train 1.2.1
-- Physical iPhone `00008150-001E4C911100C01C` connected and unlocked, installed 1.2 (347)
+- Physical iPhone `00008150-001E4C911100C01C` paired; 2026-12-19 unlocked observation installed 1.2 (347); 2026-12-21 device locked so CoreDevice app list was unavailable
 - Play `com.hiair` HTTP 404
 - adb: no device
 - Android emulator screenshots: `.evidence/android-screenshots/20261219-phone-en-dec19-paywall-close/` and `.evidence/android-screenshots/20261219-tablet-en-dec19-paywall-close/`
