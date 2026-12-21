@@ -85,6 +85,63 @@ def test_health_request_retries_handshake_timeout_then_succeeds(monkeypatch) -> 
     assert calls["n"] == 3
 
 
+def test_health_post_does_not_retry_read_timeout(monkeypatch) -> None:
+    module = _load_smoke("health_intelligence_production_smoke.py", "health_intelligence_production_smoke")
+    calls = {"n": 0}
+
+    def fake_urlopen(req, timeout=60, context=None):  # noqa: ANN001
+        calls["n"] += 1
+        return _Resp(b'{"ok":true}', fail_reads=1)
+
+    monkeypatch.setattr(module.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(module.time, "sleep", lambda _seconds: None)
+    try:
+        module._request("POST", "https://api.hiair.io/api/profiles")
+    except TimeoutError as exc:
+        assert "read operation timed out" in str(exc).lower()
+    else:
+        raise AssertionError("POST read timeout must fail without retry")
+    assert calls["n"] == 1
+
+
+def test_subscription_post_does_not_retry_read_timeout(monkeypatch) -> None:
+    module = _load_smoke("subscription_production_smoke.py", "subscription_production_smoke")
+    calls = {"n": 0}
+
+    def fake_urlopen(req, timeout=30, context=None):  # noqa: ANN001
+        calls["n"] += 1
+        return _Resp(b'{"ok":true}', fail_reads=1)
+
+    monkeypatch.setattr(module.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(module.time, "sleep", lambda _seconds: None)
+    try:
+        module._request("POST", "https://example.supabase.co/auth/v1/signup")
+    except TimeoutError as exc:
+        assert "read operation timed out" in str(exc).lower()
+    else:
+        raise AssertionError("signup POST read timeout must fail without retry")
+    assert calls["n"] == 1
+
+
+def test_health_post_does_not_retry_connection_reset(monkeypatch) -> None:
+    module = _load_smoke("health_intelligence_production_smoke.py", "health_intelligence_production_smoke")
+    calls = {"n": 0}
+
+    def fake_urlopen(req, timeout=60, context=None):  # noqa: ANN001
+        calls["n"] += 1
+        raise TimeoutError("Connection reset by peer")
+
+    monkeypatch.setattr(module.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(module.time, "sleep", lambda _seconds: None)
+    try:
+        module._request("POST", "https://api.hiair.io/api/v1/health/sync")
+    except TimeoutError as exc:
+        assert "connection reset" in str(exc).lower()
+    else:
+        raise AssertionError("POST connection reset must fail without retry")
+    assert calls["n"] == 1
+
+
 def test_health_request_does_not_retry_application_500(monkeypatch) -> None:
     module = _load_smoke("health_intelligence_production_smoke.py", "health_intelligence_production_smoke")
     calls = {"n": 0}

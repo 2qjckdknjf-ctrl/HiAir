@@ -25,6 +25,33 @@ def _is_transient_container_restart(status: int, body: dict | list | str) -> boo
     return "container is not running" in lowered or "error proxying request to container" in lowered
 
 
+def _error_text(error: Exception) -> str:
+    parts = [str(error)]
+    reason = getattr(error, "reason", None)
+    if reason is not None:
+        parts.append(str(reason))
+    return " ".join(parts).lower()
+
+
+def _may_retry_transport(method: str, error: Exception) -> bool:
+    if method.upper() in {"GET", "HEAD"}:
+        return True
+    text = _error_text(error)
+    if "read operation timed out" in text:
+        return False
+    return any(
+        marker in text
+        for marker in (
+            "handshake",
+            "connection refused",
+            "network is unreachable",
+            "temporary failure",
+            "name or service not known",
+            "nodename nor servname",
+        )
+    )
+
+
 def _request(
     method: str,
     url: str,
@@ -63,7 +90,7 @@ def _request(
             return exc.code, parsed
         except (TimeoutError, urllib.error.URLError) as exc:
             last_error = exc
-            if attempt < 3:
+            if attempt < 3 and _may_retry_transport(method, exc):
                 time.sleep(8 * attempt)
                 continue
             raise
@@ -125,9 +152,9 @@ def main() -> int:
     try:
         user_id, access_token = _supabase_signup(args.supabase_url, args.supabase_anon_key, email, password)
     except RuntimeError as exc:
-        print(f"authenticated-contract: SKIP ({exc})")
-        print("subscription_production_smoke: PARTIAL PASS")
-        return 0
+        print(f"authenticated-contract: FAIL ({exc})")
+        print("subscription_production_smoke: FAIL")
+        return 1
 
     auth = {"Authorization": f"Bearer {access_token}"}
 
