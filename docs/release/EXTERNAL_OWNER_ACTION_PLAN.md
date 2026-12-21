@@ -1,6 +1,6 @@
 # External Owner Action Plan
 
-- Source env file: `/Users/alex/Projects/HIAir/backend/.env.local`
+- Source env file: `/Users/alex/Projects/HIAir-main/backend/.env.local`
 
 ## Current strict status
 - `MISSING=0`
@@ -9,7 +9,7 @@
 ## Unresolved items
 | Name | Status | Detail |
 |---|---|---|
-| `REAL_DEVICE_QA_EXECUTION` | `BLOCKED` | Current real-device certification is not complete (Status: BLOCKED; 0 PASS, 40 unresolved rows) |
+| `REAL_DEVICE_QA_EXECUTION` | `BLOCKED` | Current real-device certification is not complete (Status: BLOCKED; 3 PASS, 30 unresolved rows) |
 
 ## Required runtime env values
 - No missing env values detected.
