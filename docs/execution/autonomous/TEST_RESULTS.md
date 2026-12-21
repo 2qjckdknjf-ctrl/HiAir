@@ -1,4 +1,4 @@
-# TEST_RESULTS — 2026-12-19
+# TEST_RESULTS — 2026-12-21
 
 ## PASS
 
@@ -19,7 +19,8 @@
 - Android emulator store capture 9/9 PASS on `hiair-qa-phone` and `hiair-qa-tablet`, including Auth and paywall Close
 - Local unit: GitHub CLI retry + EXT evidence gate (`--no-cov`) PASS
 - Physical 347 unlocked dashboard observation: live RU risk 20 / Низкий; not full matrix PASS
-- `check_external_readiness.py`: MISSING=0, BLOCKED=1 (physical matrix Status BLOCKED)
+- `check_external_readiness.py`: MISSING=0, BLOCKED=1 (physical matrix Status BLOCKED; 3 PASS, 30 unresolved)
+- 2026-12-21 live recheck: `/api/health` still `b286ffa1` / `ff665c92`; signup/login 410; invalid bearer exactly Invalid Supabase token; iTunes App Store 1.2; Play 404; terms/privacy/home 200; EXT 4/8, 4/8, 7/9 INCOMPLETE
 
 ## FAIL / BLOCKED
 
