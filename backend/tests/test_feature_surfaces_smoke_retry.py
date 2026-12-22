@@ -146,6 +146,55 @@ def test_post_does_not_retry_read_timeout(monkeypatch) -> None:
     assert calls["n"] == 1
 
 
+def test_get_retries_remote_disconnect_then_succeeds(monkeypatch) -> None:
+    module = _load_smoke()
+    calls = {"n": 0}
+
+    class _Resp:
+        status = 200
+
+        def read(self) -> bytes:
+            return b'{"ok":true}'
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):  # noqa: ANN002
+            return False
+
+    def fake_urlopen(req, timeout=60, context=None):  # noqa: ANN001
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise ConnectionResetError("Remote end closed connection without response")
+        return _Resp()
+
+    monkeypatch.setattr(module.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(module.time, "sleep", lambda _seconds: None)
+    status, body = module._request("GET", "https://api.hiair.io/api/air/hazards")
+    assert status == 200
+    assert body == {"ok": True}
+    assert calls["n"] == 3
+
+
+def test_post_does_not_retry_remote_disconnect(monkeypatch) -> None:
+    module = _load_smoke()
+    calls = {"n": 0}
+
+    def fake_urlopen(req, timeout=60, context=None):  # noqa: ANN001
+        calls["n"] += 1
+        raise ConnectionResetError("Remote end closed connection without response")
+
+    monkeypatch.setattr(module.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(module.time, "sleep", lambda _seconds: None)
+    try:
+        module._request("POST", "https://api.hiair.io/api/profiles", body={"persona_type": "adult"})
+    except ConnectionResetError:
+        pass
+    else:
+        raise AssertionError("POST remote disconnect must fail without retry")
+    assert calls["n"] == 1
+
+
 def test_post_retries_connect_timeout_then_succeeds(monkeypatch) -> None:
     module = _load_smoke()
     calls = {"n": 0}

@@ -113,7 +113,7 @@ def _request(
                 time.sleep(8 * attempt)
                 continue
             return exc.code, parsed
-        except (TimeoutError, urllib.error.URLError) as exc:
+        except (TimeoutError, urllib.error.URLError, ConnectionResetError) as exc:
             last_error = exc
             if attempt < 3 and _may_retry_transport(method, exc):
                 time.sleep(8 * attempt)

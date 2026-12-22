@@ -84,7 +84,7 @@ def _request(
             except json.JSONDecodeError:
                 parsed = raw
             return exc.code, parsed
-        except (TimeoutError, urllib.error.URLError) as exc:
+        except (TimeoutError, urllib.error.URLError, ConnectionResetError) as exc:
             last_error = exc
             can_retry = _is_idempotent_request(method) or _is_pre_send_transport_error(exc)
             if can_retry and attempt < 3:

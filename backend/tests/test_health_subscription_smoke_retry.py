@@ -178,6 +178,43 @@ def test_health_post_does_not_retry_connection_reset(monkeypatch) -> None:
     assert calls["n"] == 1
 
 
+def test_health_get_retries_remote_disconnect_then_succeeds(monkeypatch) -> None:
+    module = _load_smoke("health_intelligence_production_smoke.py", "health_intelligence_production_smoke")
+    calls = {"n": 0}
+
+    def fake_urlopen(req, timeout=60, context=None):  # noqa: ANN001
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise ConnectionResetError("Remote end closed connection without response")
+        return _Resp(b'{"ok":true}')
+
+    monkeypatch.setattr(module.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(module.time, "sleep", lambda _seconds: None)
+    status, body = module._request("GET", "https://api.hiair.io/api/v1/health/insights")
+    assert status == 200
+    assert body == {"ok": True}
+    assert calls["n"] == 3
+
+
+def test_health_post_does_not_retry_remote_disconnect(monkeypatch) -> None:
+    module = _load_smoke("health_intelligence_production_smoke.py", "health_intelligence_production_smoke")
+    calls = {"n": 0}
+
+    def fake_urlopen(req, timeout=60, context=None):  # noqa: ANN001
+        calls["n"] += 1
+        raise ConnectionResetError("Remote end closed connection without response")
+
+    monkeypatch.setattr(module.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(module.time, "sleep", lambda _seconds: None)
+    try:
+        module._request("POST", "https://api.hiair.io/api/profiles")
+    except ConnectionResetError:
+        pass
+    else:
+        raise AssertionError("POST remote disconnect must fail without retry")
+    assert calls["n"] == 1
+
+
 def test_health_request_does_not_retry_application_500(monkeypatch) -> None:
     module = _load_smoke("health_intelligence_production_smoke.py", "health_intelligence_production_smoke")
     calls = {"n": 0}
