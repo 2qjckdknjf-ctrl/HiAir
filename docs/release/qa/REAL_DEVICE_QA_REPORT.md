@@ -6,11 +6,11 @@ Status: **BLOCKED**
 
 Partial unlocked-device evidence recorded 2026-12-05 and 2026-12-19; full matrix not PASS.
 
-Production API readback (2026-12-19): `deploy_git_sha=b286ffa18e27b2a037c99bd391462d5879d3d9aa`.  
+Production API readback (2026-12-26): `deploy_git_sha=fab427f6808acbb26c396470a60e319bfee00b4c`.  
 App version: installed iOS **1.2**; TestFlight candidate **1.2.1**; Android source **1.2.0**.  
 Build number: installed iOS **347**; TestFlight candidate **348**; Android source **305**.  
 TestFlight candidate: **1.2.1 (348)** VALID / READY_FOR_BETA_TESTING.  
-Physical iPhone 17 Pro UDID `00008150-001E4C911100C01C`: HiAir **1.2 / 347** confirmed. Unlocked launch without XCTest on 2026-12-19 showed a live Russian dashboard, realtime data, and risk **20 / Низкий**. That is one observation, not full localization or matrix certification. XCTest automation mode still times out. Physical Android: unavailable.
+Physical iPhone 17 Pro UDID `00008150-001E4C911100C01C`: last confirmed HiAir **1.2 / 347**. Unlocked launch without XCTest on 2026-12-19 showed a live Russian dashboard, realtime data, and risk **20 / Низкий**. That is one observation, not full localization or matrix certification. 2026-12-26 CoreDevice reported the iPhone unavailable, so the installed version was not re-read. XCTest automation mode still times out. Physical Android: unavailable.
 
 Detailed 2026-12-05 matrix: `docs/execution/autonomous/PHYSICAL_QA_347_MATRIX_2026-12-05.md`  
 Raw 2026-12-19 launch evidence: `.evidence/dec19-autonomous-2026-12-19/physical-347-observe/dashboard-launch.png`

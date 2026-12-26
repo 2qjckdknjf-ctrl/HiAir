@@ -1,0 +1,24 @@
+{
+  "android_source_sha": "fab427f6808acbb26c396470a60e319bfee00b4c",
+  "android_version": "1.2.0",
+  "android_version_code": 305,
+  "clean_source": true,
+  "merged_sha": "fab427f6808acbb26c396470a60e319bfee00b4c",
+  "deployed_sha": "fab427f6808acbb26c396470a60e319bfee00b4c",
+  "play_internal_run": 51931495258,
+  "play_internal_edit": "10351783112002448115",
+  "play_internal_upload": "SUCCESS",
+  "play_production_reupload_run": 51931854570,
+  "play_production_reupload": "FAILED_VERSION_CODE_ALREADY_USED",
+  "public_play_storefront": "HTTP_404",
+  "artifacts": [
+    {
+      "path": "GitHub Actions artifact hiair-android-1.2.0 from run 51931495258",
+      "sha256": "dac345c693839a4fb52c1d788791f22effcc36488bbeefd5341133128544c169",
+      "bytes": 8826581,
+      "source_sha": "fab427f6808acbb26c396470a60e319bfee00b4c",
+      "distribution": "Google Play internal"
+    }
+  ],
+  "note": "Internal track upload is not a public Play listing. Production promotion of versionCode 305 requires Play Console or a promote-without-reupload path. Physical Android matrix remains uncertified. Do not claim READY_FOR_RELEASE."
+}
