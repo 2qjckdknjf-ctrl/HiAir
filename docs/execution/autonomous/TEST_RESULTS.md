@@ -20,11 +20,13 @@
 - Play Internal upload run `51931495258` SUCCESS for 1.2.0 (305)
 - Smoke retry unit tests 22 passed `--no-cov` on 2026-12-26
 - `check_external_readiness.py`: MISSING=0, BLOCKED=1 (physical matrix Status BLOCKED; 3 PASS, 30 unresolved)
+- Android versionCode guard: isolated patch 10/10; integrated branch 11/11 `--no-cov` (includes current `RELEASE_TRAIN.json` floor 305 → next candidate 306)
 
 ## FAIL / BLOCKED
 
 - Play production re-upload run `51931854570` FAILED: Version code 305 has already been used
 - Play public storefront — HTTP 404
+- Play closed testing — owner Console 2026-12-26: 0 opted-in; production access needs 12 opted-in for 14 consecutive days
 - Physical iPhone 2026-12-26 unavailable; last observation 347
 - Physical Restore / Action / Insights — HITL
 - EXT closure-readiness — 4/8, 4/8, 7/9 NOT_READY
@@ -34,6 +36,7 @@
 ## NOT_RUN
 
 - Physical Android matrix
+- Physical acceptance scenario `docs/release/qa/PHYSICAL_ACCEPTANCE_348_305_2026-12-26.md`
 - HITL Sandbox restore/purchase on 1.2.1 (348)
 - Local full pytest against isolated arm64 Postgres (local Postgres/Docker binaries are x86_64)
 - Public App Store 1.2.1 submission

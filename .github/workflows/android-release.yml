@@ -29,9 +29,14 @@ on:
         type: string
         default: ""
       version_code:
-        description: Android versionCode (defaults to max(release train, run_number))
+        description: Android versionCode (defaults to next candidate above verified Play floor)
         required: false
         type: string
+      play_highest_used_version_code:
+        description: Highest versionCode confirmed in Play App Bundle Explorer, all tracks/history (required before upload)
+        required: false
+        type: string
+        default: ""
       changes_not_sent_for_review:
         description: Leave changes for manual review only when required by Play Console
         required: true
@@ -43,6 +48,11 @@ on:
 
 permissions:
   contents: write
+
+# Serialize this application’s release runs; external Play edits still require fresh inventory.
+concurrency:
+  group: hiair-android-release
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -125,29 +135,15 @@ jobs:
 
       - name: Resolve release metadata
         id: release_meta
+        working-directory: .
         env:
           INPUT_VERSION_NAME: ${{ inputs.version_name }}
           INPUT_VERSION_CODE: ${{ inputs.version_code }}
+          INPUT_PLAY_HIGHEST_VERSION_CODE: ${{ inputs.play_highest_used_version_code }}
           INPUT_TRACK: ${{ inputs.track }}
           INPUT_STATUS: ${{ inputs.status }}
-        run: |
-          python3 <<'PY'
-          import json, os, re
-          from pathlib import Path
-          train = json.loads(Path('../../docs/release/RELEASE_TRAIN.json').read_text())
-          name = os.getenv('INPUT_VERSION_NAME') or train['android_version_name']
-          code = int(os.getenv('INPUT_VERSION_CODE') or max(train['android_version_code'], int(os.environ['GITHUB_RUN_NUMBER'])))
-          if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.+_-]{0,49}', name) or not 1 <= code <= 2100000000:
-              raise SystemExit('Invalid release version')
-          metadata = {'version_name': name, 'version_code': code,
-              'track': os.getenv('INPUT_TRACK') or 'internal',
-              'status': os.getenv('INPUT_STATUS') or 'completed'}
-          if metadata['track'] not in ('internal', 'alpha', 'beta', 'production') or metadata['status'] not in ('completed', 'draft', 'inProgress', 'halted'):
-              raise SystemExit('Invalid release track/status')
-          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              for key, value in metadata.items():
-                  output.write(f'{key}={value}\n')
-          PY
+          PUBLISH_READY: ${{ steps.release_gate.outputs.publish_ready }}
+        run: python3 scripts/release/resolve_android_release_metadata.py
 
       - name: Build release AAB
         env:

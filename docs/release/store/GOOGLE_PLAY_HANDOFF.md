@@ -1,9 +1,9 @@
 # Google Play Handoff
 
-**Updated:** 2026-12-19  
-**Identity target:** Android **1.2.0 (305)**; public Play storefront still HTTP 404  
+**Updated:** 2026-12-26  
+**Identity target:** Android **1.2.0 (305)** Internal; public Play storefront still HTTP 404  
 **Application ID:** `com.hiair`  
-**Do not publish production** until the owner verifies. Physical Android matrix remains blocked.
+**Do not publish production** until the owner verifies. Physical Android matrix remains blocked. Closed testing currently blocks production access.
 
 ## Listing Metadata (en-US)
 
@@ -65,7 +65,9 @@ HiAir Premium Yearly — 1 год
 ## Binary
 
 - versionName: `1.2.0` (override with `ANDROID_VERSION_NAME`)
-- versionCode: `305` (override with `ANDROID_VERSION_CODE`)
+- versionCode: release train `305` is already used. Internal upload [run 51931495258](https://github.com/2qjckdknjf-ctrl/HiAir/actions/runs/51931495258) from `fab427f6` succeeded; production re-upload [run 51931854570](https://github.com/2qjckdknjf-ctrl/HiAir/actions/runs/51931854570) was rejected as already used. Owner Console inventory on 2026-12-26 showed 305 active on Internal and highest used code 305. This is a timestamped inventory, not proof of future availability or public release.
+- Before a new signed upload, read **App Bundle Explorer** for `com.hiair`, including inactive/draft bundles and all tracks, then pass the highest used code as `play_highest_used_version_code`. The resolver rejects a missing/stale inventory or a previously used code before Gradle. Do not retry the failed 305 production upload. A tag-triggered publish stops until a manual dispatch supplies this inventory.
+- Do not rebuild or re-upload 305. A later source change needs a fresh inventory and a versionCode of at least 306. Production access is currently blocked: owner Console check on 2026-12-26 showed 0 opted-in closed testers; Play requires at least 12 opted-in testers for 14 consecutive days. Do not promote 305 to Production until that gate and physical Android acceptance are actually met.
 - compileSdk/targetSdk: `36`
 - Signing: `mobile/android/keystore.properties` (gitignored)
 - Release API: `https://api.hiair.io`
@@ -108,6 +110,7 @@ See `docs/release/store/PLAY_CONSOLE_QUESTIONNAIRES.md`.
 ## External Blockers
 
 - Owner verification before production track.
+- Play closed testing: owner Console check 2026-12-26 recorded 0 opted-in testers; production access stays disabled until 12 opted-in testers remain for 14 consecutive days.
 - Play Console questionnaires (content rating, target audience, data safety, advertising ID, health apps).
 - Android Deep Glass screenshot recapture is emulator-complete 2026-12-19 (phone + tablet, 9/9 including Auth; phone paywall shows Restore, Terms, Privacy, Close). Play Console screenshot upload remains an owner gate. Existing public Play screenshots are from 2026-08-11, pre-v4.
-- Source `targetSdk` is 36. Internal 305 is uploaded; public listing still needs Console promotion. This handoff does not certify physical Android or a public storefront.
+- Source `targetSdk` is 36. Internal 305 is uploaded; do not re-upload 305 and do not promote it to Production while the closed-test gate is open. This handoff does not certify physical Android or a public storefront.

@@ -22,5 +22,7 @@
 2. HITL Sandbox restore/purchase вне XCTest  
 3. EXT подписи / screenshot packet  
 4. Подключить Android-устройство  
-5. Play Console: продвинуть Internal 305, анкеты, публичная страница 200  
-6. Публичный App Review 1.2.1 только после проверки на устройстве  
+5. Не перезаливать и не продвигать 305 в Production  
+6. Closed testing: 12 opted-in testers 14 дней подряд; сейчас 0  
+7. Физическая приёмка 348 и 305 — NOT RUN без устройств  
+8. Публичный App Review 1.2.1 только после проверки на устройстве; draft в ASC готовит владелец  

@@ -20,5 +20,5 @@
       "distribution": "Google Play internal"
     }
   ],
-  "note": "Internal track upload is not a public Play listing. Production promotion of versionCode 305 requires Play Console or a promote-without-reupload path. Physical Android matrix remains uncertified. Do not claim READY_FOR_RELEASE."
+  "note": "Internal track upload is not a public Play listing. Do not re-upload versionCode 305. Owner Console 2026-12-26: closed testing has 0 opted-in testers; production access requires 12 opted-in testers for 14 consecutive days. Physical Android matrix remains uncertified. Do not claim READY_FOR_RELEASE."
 }

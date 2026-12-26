@@ -7,8 +7,9 @@
 | XCTEST-AUTOMATION | REAL_DEVICE_REQUIRED | Earlier 2026-12-19 UITest runner timed out enabling automation mode | Fresh physical XCTest | Unlock + approve automation if XCTest needed; restore remains HITL |
 | EXT-003/004/005 | OWNER_APPROVAL_REQUIRED | 4/8, 4/8, 7/9 | Strict external | Signatures + screenshot packet |
 | ANDROID-DEVICE | REAL_DEVICE_REQUIRED | adb present, no device attached | Android matrix | Connect device |
-| #80 Play public | EXTERNAL_ACCESS_REQUIRED | HTTP 404 after Internal 305 upload | PUBLIC_CONFIRMED | Promote Internal 305 in Play Console; complete questionnaires |
-| PLAY-CONSOLE-LOGIN | EXTERNAL_ACCESS_REQUIRED | Play Console and App Store Connect browser sessions require owner login | Public listing / 1.2.1 review UI | Owner signs in if Console promotion is needed |
+| #80 Play public | EXTERNAL_ACCESS_REQUIRED | HTTP 404 after Internal 305 upload | PUBLIC_CONFIRMED | Keep 305 on Internal; do not re-upload |
+| PLAY-CLOSED-TEST | EXTERNAL_ACCESS_REQUIRED | Owner Console check 2026-12-26: 0 opted-in closed testers; production access disabled | Play production / public listing | Reach 12 opted-in testers for 14 consecutive days |
+| PLAY-CONSOLE-LOGIN | EXTERNAL_ACCESS_REQUIRED | Play Console and App Store Connect browser sessions require owner login | Public listing / 1.2.1 review UI | Owner signs in if Console action is needed |
 | DEP-ANDROID-AGP | TECHNICAL_BLOCKER | AGP 8.5.2 / Kotlin 1.9.24 blocks #116 core 1.16, #120 browser 1.10, #113/#117 Kotlin metadata 2.2/2.3 | Remaining Android Dependabot | Plan AGP + Kotlin upgrade off the release train |
 | DEP-CF-CONTAINERS | OWNER_APPROVAL_REQUIRED | #127 0.0.28→0.3.7 held | Optional infra bump | Controlled staging smoke |
 | APP-REVIEW-1.2.1 | OWNER_APPROVAL_REQUIRED | Public 1.2 already live; 1.2.1 not submitted | Store 1.2.1 | Device HITL first, then explicit submit |
