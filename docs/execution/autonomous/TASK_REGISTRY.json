@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-21T21:05:00+01:00",
-  "base_sha": "8798cbb7fa84627bf4f6390aadacf5b87ff79ece",
+  "updated_at": "2026-12-26T11:15:00+01:00",
+  "base_sha": "fab427f6808acbb26c396470a60e319bfee00b4c",
   "branch": "main",
   "plan_refs": [
     "docs/roadmap/HIAIR_PLAN_AMENDMENT_2026-09-23.md",
@@ -13,7 +13,7 @@
       "id": "HIAIR-REL-001",
       "priority": "P0",
       "status": "PARTIAL_EXTERNAL_BLOCKERS",
-      "notes": "API live b286ffa1; TF 1.2.1 (348) VALID; device still 347 from 2026-12-19 observation; 2026-12-21 iPhone locked; Android emulator store 9/9 including Auth and paywall Close; website Version 1.2"
+      "notes": "API live fab427f6; TF 1.2.1 (348) VALID; device last observed 347; 2026-12-26 iPhone unavailable; Play Internal 305 uploaded; public Play 404; App Store 1.2 already public"
     },
     {
       "id": "HIAIR-RESTORE-308",
@@ -25,7 +25,7 @@
       "id": "AUTH-LEGACY-PROD",
       "priority": "P0",
       "status": "VERIFIED",
-      "notes": "PR #141/#142 deployed; live 410 and generic Supabase 401 reconfirmed on b286ffa1"
+      "notes": "PR #141/#142 deployed; live 410 and generic Supabase 401 reconfirmed on fab427f6"
     },
     {
       "id": "PYTEST-PROD-DB",
@@ -73,7 +73,13 @@
       "id": "API-DEPLOY-MAIN",
       "priority": "P0",
       "status": "VERIFIED",
-      "notes": "b286ffa1 live; smoke PASS; fingerprint ff665c92 unchanged"
+      "notes": "fab427f6 live; smoke PASS; fingerprint ff665c92 unchanged"
+    },
+    {
+      "id": "PLAY-INTERNAL-305",
+      "priority": "P0",
+      "status": "INTERNAL_UPLOADED",
+      "notes": "Run 51931495258 SUCCESS; public storefront 404; production re-upload of 305 rejected as already used"
     }
   ]
 }

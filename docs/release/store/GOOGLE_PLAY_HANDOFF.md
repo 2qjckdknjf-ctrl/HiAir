@@ -85,7 +85,7 @@ See `docs/release/store/DATA_SAFETY.md`.
 
 - [x] Internal testing track historically live (182).
 - [x] Later Play Internal upload/edit commit SUCCESS recorded for Android 1.2.0 (302) in `docs/release/RELEASE_MANIFEST_302_2026-10-11.json`.
-- [ ] Current source identity is Android 1.2.0 (305); a newly signed 305 AAB upload is not certified in this checkout (local Play service-account JSON is absent).
+- [x] Current source identity Android 1.2.0 (305): signed Internal upload SUCCESS on 2026-12-26, run `51931495258`, edit `10351783112002448115`, AAB sha256 `dac345c693839a4fb52c1d788791f22effcc36488bbeefd5341133128544c169`. Public storefront remains 404. Production re-upload of 305 failed because the version code is already used.
 - [ ] License testers can purchase Premium.
 - [ ] Validate login/Google OAuth/session refresh/logout.
 - [ ] Validate notification permission flow on Android 13+.
@@ -109,5 +109,5 @@ See `docs/release/store/PLAY_CONSOLE_QUESTIONNAIRES.md`.
 
 - Owner verification before production track.
 - Play Console questionnaires (content rating, target audience, data safety, advertising ID, health apps).
-- Android Deep Glass screenshot recapture is emulator-complete 2026-12-19 (phone + tablet, 9/9 including Auth; phone paywall shows Restore, Terms, Privacy, Close). Play Console upload remains an owner gate. Existing public Play screenshots are from 2026-08-11, pre-v4.
-- Source `targetSdk` is 36. A newly signed Play AAB still needs owner upload; this handoff does not certify an uploaded binary.
+- Android Deep Glass screenshot recapture is emulator-complete 2026-12-19 (phone + tablet, 9/9 including Auth; phone paywall shows Restore, Terms, Privacy, Close). Play Console screenshot upload remains an owner gate. Existing public Play screenshots are from 2026-08-11, pre-v4.
+- Source `targetSdk` is 36. Internal 305 is uploaded; public listing still needs Console promotion. This handoff does not certify physical Android or a public storefront.

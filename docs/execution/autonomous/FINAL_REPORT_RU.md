@@ -1,26 +1,26 @@
-# Итоговый отчёт — 2026-12-21
+# Итоговый отчёт — 2026-12-26
 
 ## Вердикт
 
 **READY_FOR_OWNER_ACTION / PARTIAL_EXTERNAL_BLOCKERS**
 
-Публичный релиз и physical certification **не** закрыты.
+Публичный Google Play и physical certification **не** закрыты. App Store уже отдаёт публичную **1.2**.
 
 ## Сделано
 
-- TestFlight **1.2.1 (348)** VALID
-- Production API **`b286ffa1`**: fingerprint `ff665c92`; legacy auth закрыт (410), invalid token отвечает ровно `Invalid Supabase token`
-- Post-deploy + feature smokes PASS, live AI PASS (`llm_success_count=14`)
-- Сайт hiair.io показывает Version 1.2, как живой App Store
-- PR #147: локальный pytest и backend gate больше не ходят в production Supabase через `.env.local`
-- iPhone сопряжён; на устройстве по наблюдению 2026-12-19 всё ещё **1.2 (347)**; 2026-12-21 телефон был заблокирован, повторное чтение версии ждало разблокировки
-- Android emulator store-кадры 9/9 на телефоне и планшете, включая Auth и paywall Close
-- На iPhone 347 без XCTest: живой RU dashboard, риск 20 / Низкий; это не полная матрица
+- PR #156 влит как `fab427f6`; production API на этом SHA, fingerprint `ff665c92`
+- Post-deploy, feature, health и subscription smokes PASS; live AI PASS после `recompute-risk`
+- TestFlight **1.2.1 (348)** VALID; публичный App Store **1.2**
+- Подписанный Android **1.2.0 (305)** загружен в Play Internal
+- Повторная загрузка 305 в production отклонена: version code already used
+- Публичная Play-страница по-прежнему 404
+- iPhone 2026-12-26 недоступен; последнее наблюдение установки **1.2 (347)**
 
 ## Owner next
 
 1. Обновить TestFlight до **1.2.1 (348)**  
 2. HITL Sandbox restore/purchase вне XCTest  
 3. EXT подписи / screenshot packet  
-4. Android + Play 200  
-5. Явная команда на публичный App Review  
+4. Подключить Android-устройство  
+5. Play Console: продвинуть Internal 305, анкеты, публичная страница 200  
+6. Публичный App Review 1.2.1 только после проверки на устройстве  
