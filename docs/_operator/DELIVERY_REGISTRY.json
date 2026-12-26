@@ -30,11 +30,14 @@
         "Execute Current release certification matrix to Status PASS",
         "HIAIR-RESTORE-308 genuine sandbox restore completion",
         "Physical Android ACTION/Health Connect/Play Billing",
-        "Promote Play Internal 305 to a public storefront 200"
+        "Play closed testing: 12 opted-in testers for 14 consecutive days before production access",
+        "Do not re-upload or immediately promote Play versionCode 305",
+        "Public Play storefront 200 only after closed-test, physical Android, and owner verification"
       ],
       "evidence_2026_12_19": "Production API smoke PASS on b286ffa1; fingerprint ff665c92; TF 1.2.1 (348) VALID; device still 1.2 (347) with unlocked RU dashboard observation; public submit OWNER_VERIFICATION_REQUIRED",
       "evidence_2026_12_21": "Live recheck: API b286ffa1 / ff665c92; ASC 348 VALID / READY_FOR_BETA_TESTING; App Store 1.2; Play 404; EXT 4/8, 4/8, 7/9 INCOMPLETE; iPhone paired but locked so installed 347 was not re-read",
-      "evidence_2026_12_26": "PR #156 merged/deployed fab427f6; fingerprint ff665c92; smokes PASS; Play Internal 305 upload SUCCESS; Play production re-upload FAILED version code already used; public Play 404; iPhone unavailable; App Store 1.2 already public; 1.2.1 not submitted"
+      "evidence_2026_12_26": "PR #156 merged/deployed fab427f6; fingerprint ff665c92; smokes PASS; Play Internal 305 upload SUCCESS; Play production re-upload FAILED version code already used; public Play 404; iPhone unavailable; App Store 1.2 already public; 1.2.1 not submitted",
+      "evidence_2026_12_26_console": "Owner Console check: 305 active on Internal; closed testing 0 opted-in; production access disabled until 12 opted-in testers for 14 consecutive days. Physical 348/305 QA NOT RUN."
     },
     {
       "id": "HIAIR-PRED-002",

@@ -19,6 +19,8 @@
 - Play Internal 1.2.0 (305): run `51931495258`, edit `10351783112002448115`, AAB sha256 `dac345c693839a4fb52c1d788791f22effcc36488bbeefd5341133128544c169`
 - Play production re-upload `51931854570` FAILED: version code 305 already used
 - Play `com.hiair` HTTP 404
+- Owner Console 2026-12-26: Internal 305 active; closed testing 0 opted-in; production access disabled until 12 opted-in testers for 14 consecutive days
+- Physical acceptance 348/305: `docs/release/qa/PHYSICAL_ACCEPTANCE_348_305_2026-12-26.md` — NOT RUN
 - Physical iPhone `00008150-001E4C911100C01C` unavailable on 2026-12-26; last observation 1.2 (347)
 - adb: no device
 - Android emulator screenshots: `.evidence/android-screenshots/20261219-phone-en-dec19-paywall-close/` and `.evidence/android-screenshots/20261219-tablet-en-dec19-paywall-close/`

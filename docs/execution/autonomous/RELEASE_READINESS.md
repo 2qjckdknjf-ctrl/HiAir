@@ -15,8 +15,10 @@
 | EXT-003/004/005 | **NOT_READY** (4/8, 4/8, 7/9) |
 | Android physical | **BLOCKED** |
 | Android emulator store screenshots | **PASS** 9/9 phone + tablet, including Auth and paywall Close |
-| Play Internal 305 | **PASS** upload run 51931495258 |
+| Play Internal 305 | **PASS** upload run 51931495258; do not re-upload |
+| Play closed testing | **BLOCKED** (owner Console: 0 opted-in; need 12 for 14 days) |
 | Play public | **404** |
+| Physical 348 / 305 acceptance | **NOT RUN** |
 | Public 1.2.1 submit | **not performed** |
 
 **Overall: READY_FOR_OWNER_ACTION — not public-store ready.**

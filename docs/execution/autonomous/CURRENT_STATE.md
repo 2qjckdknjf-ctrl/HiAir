@@ -21,6 +21,7 @@ Worktree: `/Users/alex/Projects/HIAir-main`
 | Fingerprint | `ff665c92` matches local `application_source_digest()` |
 | Play Internal | 1.2.0 (305) upload SUCCESS run 51931495258 |
 | Play public | HTTP 404; production re-upload of 305 failed, version code already used |
+| Play closed testing | Owner Console 2026-12-26: 0 opted-in; production access needs 12 opted-in for 14 days |
 | Physical iPhone 2026-12-26 | CoreDevice unavailable |
 | EXT | 4/8, 4/8, 7/9; evidence INCOMPLETE |
 | Android | emulator store 9/9; no physical device; local unit tests PASS |
@@ -30,5 +31,6 @@ Worktree: `/Users/alex/Projects/HIAir-main`
 
 1. Owner install 1.2.1 (348) + HITL Sandbox restore/purchase  
 2. EXT / Android device  
-3. Play Console promotion of Internal 305 and public listing 200  
-4. Public App Store 1.2.1 submit only after owner device verification  
+3. Play closed testing 12/14; do not re-upload or promote 305 now  
+4. Physical acceptance 348 and 305 — NOT RUN without devices  
+5. Public App Store 1.2.1 submit only after owner device verification; owner prepares ASC draft  

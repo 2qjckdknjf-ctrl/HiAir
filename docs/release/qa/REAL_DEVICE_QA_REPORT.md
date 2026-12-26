@@ -15,7 +15,7 @@ Physical iPhone 17 Pro UDID `00008150-001E4C911100C01C`: last confirmed HiAir **
 Detailed 2026-12-05 matrix: `docs/execution/autonomous/PHYSICAL_QA_347_MATRIX_2026-12-05.md`  
 Raw 2026-12-19 launch evidence: `.evidence/dec19-autonomous-2026-12-19/physical-347-observe/dashboard-launch.png`
 
-Owner: release / mobile QA. Open issues: HIAIR-REL-001 incomplete rows; HIAIR-RESTORE-308 Apple Sandbox settlement; Play public page (#80). Do **not** invent PASS for Restore / Planner Action / paid Insights. Owner must install TestFlight 348 before restore acceptance.
+Owner: release / mobile QA. Open issues: HIAIR-REL-001 incomplete rows; HIAIR-RESTORE-308 Apple Sandbox settlement; Play closed testing 12 opted-in / 14 days; Play public page (#80). Do **not** invent PASS for Restore / Planner Action / paid Insights. Owner must install TestFlight 348 and Play Internal 305 before the physical acceptance scenario in `docs/release/qa/PHYSICAL_ACCEPTANCE_348_305_2026-12-26.md`. That scenario remains **NOT RUN** until devices are connected.
 
 ### iOS device matrix
 
