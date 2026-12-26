@@ -10,12 +10,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import sys
+import ssl
+import time
 import urllib.error
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from uuid import uuid4
+
+import psycopg
+from psycopg.rows import dict_row
 
 
 def _load_dotenv(path: Path) -> None:
@@ -29,6 +33,47 @@ def _load_dotenv(path: Path) -> None:
         key = key.strip()
         if key and key not in os.environ:
             os.environ[key] = value.strip().strip("'").strip('"')
+
+
+def _ssl_context() -> ssl.SSLContext:
+    return ssl.create_default_context()
+
+
+def _is_transient_container_restart(status: int, body: dict | list | str) -> bool:
+    if status not in (500, 502, 503):
+        return False
+    text = body if isinstance(body, str) else json.dumps(body)
+    lowered = text.lower()
+    return "container is not running" in lowered or "error proxying request to container" in lowered
+
+
+def _error_text(error: Exception) -> str:
+    parts = [str(error)]
+    reason = getattr(error, "reason", None)
+    if reason is not None:
+        parts.append(str(reason))
+    return " ".join(parts).lower()
+
+
+def _may_retry_transport(method: str, error: Exception) -> bool:
+    if method.upper() in {"GET", "HEAD"}:
+        return True
+    text = _error_text(error)
+    if "read operation timed out" in text:
+        return False
+    return any(
+        marker in text
+        for marker in (
+            "handshake",
+            "timed out",
+            "connection timed out",
+            "connection refused",
+            "network is unreachable",
+            "temporary failure",
+            "name or service not known",
+            "nodename nor servname",
+        )
+    )
 
 
 def _request(
@@ -47,20 +92,36 @@ def _request(
         payload = json.dumps(body).encode("utf-8")
         merged["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=payload, headers=merged, method=method)
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw = resp.read().decode("utf-8")
-            try:
-                return resp.status, json.loads(raw)
-            except json.JSONDecodeError:
-                return resp.status, raw
-    except urllib.error.HTTPError as exc:
-        raw = exc.read().decode("utf-8", errors="replace")
+    last_error: Exception | None = None
+    last_http: tuple[int, dict | list | str] | None = None
+    for attempt in range(1, 4):
         try:
-            parsed: dict | list | str = json.loads(raw)
-        except json.JSONDecodeError:
-            parsed = raw
-        return exc.code, parsed
+            with urllib.request.urlopen(req, timeout=timeout, context=_ssl_context()) as resp:
+                raw = resp.read().decode("utf-8")
+                try:
+                    return resp.status, json.loads(raw)
+                except json.JSONDecodeError:
+                    return resp.status, raw
+        except urllib.error.HTTPError as exc:
+            raw = exc.read().decode("utf-8", errors="replace")
+            try:
+                parsed: dict | list | str = json.loads(raw)
+            except json.JSONDecodeError:
+                parsed = raw
+            last_http = (exc.code, parsed)
+            if _is_transient_container_restart(exc.code, parsed) and attempt < 3:
+                time.sleep(8 * attempt)
+                continue
+            return exc.code, parsed
+        except (TimeoutError, urllib.error.URLError, ConnectionResetError) as exc:
+            last_error = exc
+            if attempt < 3 and _may_retry_transport(method, exc):
+                time.sleep(8 * attempt)
+                continue
+            raise
+    if last_http is not None:
+        return last_http
+    raise last_error or RuntimeError(f"{method} failed: {url}")
 
 
 def _ok(name: str, detail: str = "") -> None:
@@ -90,9 +151,6 @@ def _supabase_signup(base: str, anon_key: str, email: str, password: str) -> tup
 
 
 def _grant_premium(database_url: str, user_id: str) -> None:
-    import psycopg
-    from psycopg.rows import dict_row
-
     until = datetime.now(tz=timezone.utc) + timedelta(days=2)
     with psycopg.connect(database_url, row_factory=dict_row) as conn:
         with conn.cursor() as cur:
