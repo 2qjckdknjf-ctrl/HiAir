@@ -13,6 +13,7 @@ import com.hiair.ui.DashboardStatus
 import com.hiair.ui.DashboardViewModel
 import com.hiair.ui.family.FamilyRiskParser
 import com.hiair.ui.design.HiAirComponents
+import com.hiair.ui.design.HiAirFreshnessDisplay
 import com.hiair.ui.design.HiAirRiskStyle
 import com.hiair.ui.design.HiAirSpacing
 import com.hiair.ui.design.HiAirV4Presentation
@@ -306,13 +307,7 @@ internal object DashboardScreenRenderer {
 
     private fun dataSourceLabel(ctx: RenderContext, state: DashboardState): TextView? {
         val source = state.freshness ?: state.dataSource ?: return null
-        val key = when {
-            source.equals("live", ignoreCase = true) -> "planner.freshness.live"
-            source.equals("cached", ignoreCase = true) -> "planner.freshness.cached"
-            source.equals("stale", ignoreCase = true) -> "planner.freshness.stale"
-            source.equals("sample", ignoreCase = true) -> "dashboard.source_estimated"
-            else -> "dashboard.source_live"
-        }
+        val key = HiAirFreshnessDisplay.dashboardLabelKey(source) ?: return null
         return V2Ui.styledSecondaryText(ctx.activity, ctx.l(key)).apply {
             textSize = 11f
             gravity = Gravity.CENTER_HORIZONTAL
@@ -470,17 +465,12 @@ internal object DashboardScreenRenderer {
             } else {
                 ctx.l("location.unknown")
             }
-        val freshnessKey = when (state.freshness?.lowercase() ?: state.dataSource?.lowercase()) {
-            "cached" -> "planner.freshness.cached"
-            "stale" -> "planner.freshness.stale"
-            "sample", "estimated" -> "dashboard.source_sample"
-            "live" -> "planner.freshness.live"
-            else -> if (state.status == com.hiair.ui.DashboardStatus.SUCCESS) {
-                "planner.freshness.live"
+        val freshnessKey = HiAirFreshnessDisplay.dashboardLabelKey(state.freshness ?: state.dataSource)
+            ?: if (state.status == com.hiair.ui.DashboardStatus.SUCCESS) {
+                "dashboard.metric.unavailable"
             } else {
                 "location.resolving"
             }
-        }
         return LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -516,7 +506,10 @@ internal object DashboardScreenRenderer {
                 activity,
                 ctx.l("dashboard.metric_temp"),
                 "${round1(temp)}°C",
-                state.feelsLikeC?.let { "${ctx.l("dashboard.metric_feels")} ${round1(it)}°C" } ?: ctx.l("dashboard.source_live"),
+                HiAirFreshnessDisplay.metricCaption(
+                    state.feelsLikeC?.let { "${ctx.l("dashboard.metric_feels")} ${round1(it)}°C" },
+                    ctx.l("dashboard.metric.unavailable"),
+                ),
             ),
         )
         row.addView(
@@ -524,7 +517,10 @@ internal object DashboardScreenRenderer {
                 activity,
                 ctx.l("dashboard.metric_aqi"),
                 aqi.toString(),
-                state.pm25?.let { "PM2.5 ${round1(it)} µg/m³" } ?: ctx.l("dashboard.source_live"),
+                HiAirFreshnessDisplay.metricCaption(
+                    state.pm25?.let { "PM2.5 ${round1(it)} µg/m³" },
+                    ctx.l("dashboard.metric.unavailable"),
+                ),
             ),
         )
         return row

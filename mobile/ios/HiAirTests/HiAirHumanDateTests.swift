@@ -44,6 +44,33 @@ final class HiAirHumanDateTests: XCTestCase {
     }
 }
 
+final class HiAirFreshnessDisplayTests: XCTestCase {
+    func testKnownFreshnessTokensStayHonest() {
+        XCTAssertEqual(HiAirFreshnessDisplay.plannerCaptionKey(for: "live"), "planner.freshness.live")
+        XCTAssertEqual(HiAirFreshnessDisplay.plannerCaptionKey(for: "cached"), "planner.freshness.cached")
+        XCTAssertEqual(HiAirFreshnessDisplay.plannerCaption(for: "live", lang: "en"), "Forecast updated")
+        XCTAssertTrue(HiAirFreshnessDisplay.isLive("live"))
+        XCTAssertEqual(HiAirFreshnessDisplay.weatherIconName(uv: 6), "sun.max.fill")
+        XCTAssertEqual(HiAirFreshnessDisplay.weatherIconName(uv: 2), "cloud.sun.fill")
+    }
+
+    func testSampleUnknownAndMissingUvAreNeverTreatedAsLiveOrZero() {
+        for token in ["sample", "estimated", "mock", "unknown", "openmeteo"] {
+            let caption = HiAirFreshnessDisplay.plannerCaption(for: token, lang: "en")
+            XCTAssertNotEqual(caption, "Forecast updated")
+            XCTAssertFalse(caption.localizedCaseInsensitiveContains("Live"))
+            XCTAssertFalse(HiAirFreshnessDisplay.isLive(token))
+        }
+        XCTAssertEqual(HiAirFreshnessDisplay.plannerCaption(for: "sample", lang: "en"), "Estimated from nearby data")
+        XCTAssertEqual(HiAirFreshnessDisplay.plannerCaption(for: "unknown", lang: "en"), "Unavailable")
+        XCTAssertEqual(HiAirFreshnessDisplay.plannerCaption(for: nil, lang: "en"), "")
+        XCTAssertEqual(HiAirFreshnessDisplay.dashboardSourceKey(for: "sample"), "dashboard.source_estimated")
+        XCTAssertEqual(HiAirFreshnessDisplay.dashboardSourceKey(for: "mystery"), "dashboard.metric.unavailable")
+        XCTAssertEqual(HiAirFreshnessDisplay.weatherIconName(uv: nil), "cloud.sun.fill")
+        XCTAssertNotEqual(HiAirFreshnessDisplay.weatherIconName(uv: nil), HiAirFreshnessDisplay.weatherIconName(uv: 6))
+    }
+}
+
 final class HiAirStatusLevelTests: XCTestCase {
     func testMapsLegacyRiskTokens() {
         XCTAssertEqual(HiAirStatusLevel(riskLevel: "low"), .good)

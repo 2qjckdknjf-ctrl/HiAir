@@ -8,6 +8,7 @@ import com.hiair.ui.DashboardState
 import com.hiair.ui.DashboardViewModel
 import com.hiair.ui.accessibility.HiAirGeometryMarkers
 import com.hiair.ui.design.HiAirComponents
+import com.hiair.ui.design.HiAirFreshnessDisplay
 import com.hiair.ui.design.HiAirGridLayout
 import com.hiair.ui.design.HiAirLayoutMode
 import com.hiair.ui.design.HiAirResponsiveLayout
@@ -46,14 +47,19 @@ internal object DashboardResponsiveLayout {
             activity,
             ctx.l("dashboard.metric_temp"),
             "${round1(temp)}°C",
-            state.feelsLikeC?.let { "${ctx.l("dashboard.metric_feels")} ${round1(it)}°C" }
-                ?: ctx.l("dashboard.source_live"),
+            HiAirFreshnessDisplay.metricCaption(
+                state.feelsLikeC?.let { "${ctx.l("dashboard.metric_feels")} ${round1(it)}°C" },
+                ctx.l("dashboard.metric.unavailable"),
+            ),
         )
         val aqiTile = HiAirComponents.glassMetricTile(
             activity,
             ctx.l("dashboard.metric_aqi"),
             aqi.toString(),
-            state.pm25?.let { "PM2.5 ${round1(it)} µg/m³" } ?: ctx.l("dashboard.source_live"),
+            HiAirFreshnessDisplay.metricCaption(
+                state.pm25?.let { "PM2.5 ${round1(it)} µg/m³" },
+                ctx.l("dashboard.metric.unavailable"),
+            ),
         )
         val host = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL

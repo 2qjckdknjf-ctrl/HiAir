@@ -4,6 +4,7 @@ import com.hiair.analytics.ProductAnalytics
 import com.hiair.network.ApiClient
 import com.hiair.network.ApiHttpException
 import com.hiair.network.AppConfig
+import com.hiair.ui.design.HiAirFreshnessDisplay
 import com.hiair.ui.design.HiAirHumanDate
 import com.hiair.ui.settings.SavedPlaceItem
 import com.hiair.ui.settings.SettingsViewModel
@@ -843,12 +844,7 @@ class DailyPlannerViewModel(
         }
 
         private fun freshnessCaption(freshness: String, preferredLanguage: String): String {
-            return when (freshness.lowercase()) {
-                "cached" -> l("planner.freshness.cached", preferredLanguage)
-                "stale" -> l("planner.freshness.stale", preferredLanguage)
-                "live" -> l("planner.freshness.live", preferredLanguage)
-                else -> if (freshness.isBlank()) "" else l("planner.freshness.live", preferredLanguage)
-            }
+            return HiAirFreshnessDisplay.plannerCaption(freshness, preferredLanguage)
         }
 
         private fun buildPeakLine(hourly: JSONArray, preferredLanguage: String, zoneId: ZoneId): String {

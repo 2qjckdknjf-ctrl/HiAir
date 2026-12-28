@@ -118,3 +118,57 @@ enum HiAirHumanDate {
         return .autoupdatingCurrent
     }
 }
+
+/// Honest freshness and missing-metric captions.
+/// Unknown or sample tokens are never rewritten as live.
+enum HiAirFreshnessDisplay {
+    static func normalized(_ raw: String?) -> String {
+        raw?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
+    }
+
+    static func plannerCaptionKey(for freshness: String?) -> String? {
+        switch normalized(freshness) {
+        case "live":
+            return "planner.freshness.live"
+        case "cached":
+            return "planner.freshness.cached"
+        case "stale":
+            return "planner.freshness.stale"
+        case "sample", "estimated":
+            return "dashboard.source_estimated"
+        case "":
+            return nil
+        default:
+            return "dashboard.metric.unavailable"
+        }
+    }
+
+    static func plannerCaption(for freshness: String?, lang: String) -> String {
+        guard let key = plannerCaptionKey(for: freshness) else { return "" }
+        return HiAirL10n.t(key, lang: lang)
+    }
+
+    static func dashboardSourceKey(for source: String?) -> String {
+        switch normalized(source) {
+        case "live":
+            return "dashboard.source_live"
+        case "cached":
+            return "dashboard.source_cached"
+        case "stale":
+            return "dashboard.freshness_stale"
+        case "sample", "estimated", "":
+            return "dashboard.source_estimated"
+        default:
+            return "dashboard.metric.unavailable"
+        }
+    }
+
+    static func isLive(_ freshness: String?) -> Bool {
+        normalized(freshness) == "live"
+    }
+
+    static func weatherIconName(uv: Double?) -> String {
+        guard let uv else { return "cloud.sun.fill" }
+        return uv >= 5 ? "sun.max.fill" : "cloud.sun.fill"
+    }
+}

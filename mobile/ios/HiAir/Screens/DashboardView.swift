@@ -721,7 +721,7 @@ struct DashboardView: View {
                     subtitle: weatherConditionLabel(env),
                     footnote: "\(dg("feels")) \(String(format: "%.0f°", env.feelsLike)) · " +
                         "\(dg("humidity")) \(env.humidity.map { String(format: "%.0f%%", $0) } ?? "—")",
-                    icon: (env.uv ?? 0) >= 5 ? "sun.max.fill" : "cloud.sun.fill",
+                    icon: HiAirFreshnessDisplay.weatherIconName(uv: env.uv),
                     accent: HiAirColors.Risk.moderate
                 )
                 HiAirGlassMetricTile(
@@ -1155,15 +1155,7 @@ struct DashboardView: View {
     }
 
     private func sourceLabelKey(for source: String) -> String {
-        switch source.lowercased() {
-        case "live":
-            return "dashboard.source_live"
-        case "cached":
-            return "dashboard.source_cached"
-        default:
-            // Never label production UI as "sample/demo" for end users.
-            return "dashboard.source_estimated"
-        }
+        HiAirFreshnessDisplay.dashboardSourceKey(for: source)
     }
 
     @ViewBuilder
@@ -1179,17 +1171,10 @@ struct DashboardView: View {
                 return session.l("dashboard.no_data")
             }
             switch lower {
-            case "live":
-                return session.l("dashboard.source_live")
-            case "cached":
-                return session.l("dashboard.source_cached")
-            case "stale":
-                return session.l("dashboard.freshness_stale")
-            case "":
-                return session.l("dashboard.source_estimated")
+            case "live", "cached", "stale", "sample", "estimated", "":
+                return session.l(HiAirFreshnessDisplay.dashboardSourceKey(for: raw))
             default:
-                // Prefer explicit age/source from API when present.
-                return raw
+                return session.l("dashboard.metric.unavailable")
             }
         }()
         HiAirLivePill(isLive: isLive && !viewModel.loading, label: label)
