@@ -6,7 +6,7 @@ psycopg-pool==3.3.4
 httpx
 email-validator
 pyjwt[crypto]
-app-store-server-library==3.1.2
+app-store-server-library==4.0.0
 cryptography==51.0.1
 pyOpenSSL==26.5.1
 pytest
