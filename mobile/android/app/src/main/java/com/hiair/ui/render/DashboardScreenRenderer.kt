@@ -13,6 +13,7 @@ import com.hiair.ui.DashboardStatus
 import com.hiair.ui.DashboardViewModel
 import com.hiair.ui.family.FamilyRiskParser
 import com.hiair.ui.design.HiAirComponents
+import com.hiair.ui.design.HiAirLocationDisplay
 import com.hiair.ui.design.HiAirRiskStyle
 import com.hiair.ui.design.HiAirSpacing
 import com.hiair.ui.design.HiAirV4Presentation
@@ -464,12 +465,11 @@ internal object DashboardScreenRenderer {
     private fun buildLocationHeader(ctx: RenderContext, state: DashboardState): LinearLayout {
         val activity = ctx.activity
         val settings = ctx.rootShell.settingsViewModel.state
-        val locality = settings.displayPlaceName.takeIf { it.isNotBlank() }
-            ?: if (ctx.rootShell.settingsViewModel.hasValidLocation()) {
-                ctx.l("location.resolving")
-            } else {
-                ctx.l("location.unknown")
-            }
+        val locality = HiAirLocationDisplay.localityLabel(
+            settings.displayPlaceName,
+            ctx.rootShell.settingsViewModel.hasValidLocation(),
+            settings.preferredLanguage,
+        )
         val freshnessKey = when (state.freshness?.lowercase() ?: state.dataSource?.lowercase()) {
             "cached" -> "planner.freshness.cached"
             "stale" -> "planner.freshness.stale"
@@ -489,6 +489,7 @@ internal object DashboardScreenRenderer {
                     textSize = 13f
                     setTextColor(Tokens.Cta.start)
                     gravity = Gravity.CENTER
+                    contentDescription = locality
                 },
             )
             addView(

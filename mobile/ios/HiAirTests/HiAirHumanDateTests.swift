@@ -44,6 +44,49 @@ final class HiAirHumanDateTests: XCTestCase {
     }
 }
 
+final class HiAirLocationDisplayTests: XCTestCase {
+    func testNamedPlaceIsShownAsIs() {
+        XCTAssertEqual(
+            HiAirLocationDisplay.chipLabel(placeName: "Castelldefels", hasValidLocation: true, lang: "en"),
+            "Castelldefels"
+        )
+        XCTAssertEqual(
+            HiAirLocationDisplay.chipLabel(placeName: "  Barcelona  ", hasValidLocation: false, lang: "en"),
+            "Barcelona"
+        )
+    }
+
+    func testMissingPlaceWithCoordinatesStaysResolvingNotAKnownArea() {
+        let label = HiAirLocationDisplay.chipLabel(placeName: nil, hasValidLocation: true, lang: "en")
+        XCTAssertEqual(label, "Finding your place…")
+        XCTAssertNotEqual(label, "Your area")
+        XCTAssertFalse(label.localizedCaseInsensitiveContains("Barcelona"))
+        XCTAssertEqual(
+            HiAirLocationDisplay.chipLabel(placeName: "  ", hasValidLocation: true, lang: "ru"),
+            "Определяем место…"
+        )
+        XCTAssertEqual(
+            HiAirLocationDisplay.chipLabel(placeName: nil, hasValidLocation: true, lang: "es"),
+            "Buscando tu lugar…"
+        )
+    }
+
+    func testMissingPlaceWithoutCoordinatesStaysUnknown() {
+        XCTAssertEqual(
+            HiAirLocationDisplay.chipLabel(placeName: nil, hasValidLocation: false, lang: "en"),
+            "Location not set"
+        )
+        XCTAssertEqual(
+            HiAirLocationDisplay.chipLabel(placeName: "", hasValidLocation: false, lang: "ru"),
+            "Локация не задана"
+        )
+        XCTAssertEqual(
+            HiAirLocationDisplay.chipLabel(placeName: "   ", hasValidLocation: false, lang: "fr"),
+            "Lieu non défini"
+        )
+    }
+}
+
 final class HiAirStatusLevelTests: XCTestCase {
     func testMapsLegacyRiskTokens() {
         XCTAssertEqual(HiAirStatusLevel(riskLevel: "low"), .good)

@@ -8,6 +8,7 @@ import android.widget.TextView
 import com.hiair.StoreScreenshotMode
 import com.hiair.ui.accessibility.HiAirGeometryMarkers
 import com.hiair.ui.design.HiAirComponents
+import com.hiair.ui.design.HiAirLocationDisplay
 import com.hiair.ui.design.HiAirGridLayout
 import com.hiair.ui.design.HiAirLayoutMode
 import com.hiair.ui.design.HiAirResponsiveLayout
@@ -77,12 +78,11 @@ internal object PlannerDeepGlassLayout {
         val activity = ctx.activity
         val settings = ctx.rootShell.settingsViewModel.state
         val day = Calendar.getInstance().getDisplayName(Calendar.DAY_OF_WEEK, Calendar.LONG, Locale.getDefault())
-        val locality = settings.displayPlaceName.takeIf { it.isNotBlank() }
-            ?: if (ctx.rootShell.settingsViewModel.hasValidLocation()) {
-                ctx.l("location.resolving")
-            } else {
-                ctx.l("location.unknown")
-            }
+        val locality = HiAirLocationDisplay.localityLabel(
+            settings.displayPlaceName,
+            ctx.rootShell.settingsViewModel.hasValidLocation(),
+            settings.preferredLanguage,
+        )
         val tight = useTightStoreViewport(ctx)
         return LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -91,6 +91,7 @@ internal object PlannerDeepGlassLayout {
                 textSize = if (tight) 12f else 13f
                 setTextColor(Tokens.Cta.start)
                 gravity = Gravity.CENTER
+                contentDescription = locality
             })
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,

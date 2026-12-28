@@ -1757,6 +1757,7 @@ enum HiAirL10n {
             "dashboard.badge_moderate": "УМЕРЕННЫЙ",
             "dashboard.reason_unavailable": "Объяснение пока недоступно.",
             "dashboard.location": "Ваш район",
+            "dashboard.location_resolving": "Определяем место…",
             "dashboard.location_unknown": "Локация не задана",
             "dashboard.weather_title": "Условия сегодня",
             "dashboard.weather_unavailable": "Погодные данные недоступны",
@@ -2669,6 +2670,7 @@ enum HiAirL10n {
             "dashboard.badge_moderate": "MODERATE",
             "dashboard.reason_unavailable": "Explanation is not available yet.",
             "dashboard.location": "Your area",
+            "dashboard.location_resolving": "Finding your place…",
             "dashboard.location_unknown": "Location not set",
             "dashboard.weather_title": "Today's conditions",
             "dashboard.weather_unavailable": "Weather data unavailable",
@@ -3268,6 +3270,8 @@ enum HiAirL10n {
 
     private static let localizedOverrides: [String: [String: String]] = [
         "es": [
+            "dashboard.location_resolving": "Buscando tu lugar…",
+            "dashboard.location_unknown": "Ubicación no definida",
             "profile.ensure.unavailable": "HiAir no está disponible temporalmente. Reinténtalo más tarde.",
             "profile.ensure.load_failed_title": "No se pudo cargar tu perfil",
             "profile.ensure.load_failed_body": "Los datos personalizados necesitan acceso a tu perfil. Reintenta cuando el servicio esté disponible.",
@@ -3575,6 +3579,8 @@ enum HiAirL10n {
             "guide.faq_title": "Preguntas frecuentes",
         ],
         "it": [
+            "dashboard.location_resolving": "Cerco il tuo luogo…",
+            "dashboard.location_unknown": "Posizione non impostata",
             "profile.ensure.unavailable": "HiAir è temporaneamente non disponibile. Riprova più tardi.",
             "profile.ensure.load_failed_title": "Impossibile caricare il profilo",
             "profile.ensure.load_failed_body": "I dati personalizzati richiedono accesso al profilo. Riprova quando il servizio sarà disponibile.",
@@ -3836,6 +3842,8 @@ enum HiAirL10n {
             "settings.wearables.connect": "Collega Apple Health",
         ],
         "fr": [
+            "dashboard.location_resolving": "Recherche de votre lieu…",
+            "dashboard.location_unknown": "Lieu non défini",
             "profile.ensure.unavailable": "HiAir est temporairement indisponible. Réessayez plus tard.",
             "profile.ensure.load_failed_title": "Impossible de charger votre profil",
             "profile.ensure.load_failed_body": "Les données personnalisées nécessitent l’accès à votre profil. Réessayez lorsque le service sera disponible.",
