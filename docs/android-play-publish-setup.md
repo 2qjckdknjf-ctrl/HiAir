@@ -64,19 +64,15 @@ bash mobile/scripts/publish_android.sh internal
 
 Workflow: `.github/workflows/android-release.yml`
 
+Supported trigger: `workflow_dispatch` only. The `android/v*` tag trigger is retired because a tag cannot carry a verified Play inventory.
+
 Manual run:
 1. GitHub -> Actions -> Android Release -> Run workflow.
 2. Choose track (`internal` recommended for first upload).
-3. Optionally set `version_name` (defaults to `0.1.<run_number>`).
+3. Enter the current Play highest-used `versionCode` from App Bundle Explorer, all tracks and history.
+4. Optionally set `version_name` (defaults to `RELEASE_TRAIN.json`).
 
-Tag trigger (optional):
-
-```bash
-git tag android/v0.1.0
-git push origin android/v0.1.0
-```
-
-Tag pushes publish to the `internal` track by default.
+Release runs are serialized. Dispatch inventory is only a snapshot. At execution the workflow refreshes live Play inventory and fails closed if the snapshot is stale or credentials cannot refresh Play. Re-dispatch with a fresh inventory after a queued wait or a previous upload. Do not reuse a previous run's highest-used value.
 
 ## 5. Post-publish verification
 
@@ -104,6 +100,6 @@ Output:
 
 ## Notes
 
-- CI uses `github.run_number` as monotonic `versionCode`.
+- CI names `versionCode` only from a fresh Play highest-used inventory, re-checked at execution.
 - Release builds without signing env vars still compile locally/CI using debug signing (not Play-ready).
 - Manual upload fallback remains documented in `docs/store-upload-last-mile.md`.
