@@ -31,6 +31,10 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: python3 scripts/ci/scope.py --scope android --base "${{ github.event.pull_request.base.sha || github.event.before }}" --head "${{ github.event.pull_request.head.sha || github.sha }}"
 
+      - name: Android versionCode guard tests
+        working-directory: ${{ github.workspace }}
+        run: python3 scripts/release/tests/test_android_release_version_guard.py
+
       - name: Setup Java
         if: steps.changes.outputs.run == 'true'
         uses: actions/setup-java@v6
