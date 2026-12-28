@@ -1,6 +1,7 @@
 package com.hiair.ui
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class DashboardViewModelTest {
@@ -14,9 +15,10 @@ class DashboardViewModelTest {
     }
 
     @Test
-    fun `unknown level falls back to moderate score`() {
-        assertEquals(45, DashboardViewModel.scoreForLevel(""))
-        assertEquals(45, DashboardViewModel.scoreForLevel("garbage"))
+    fun `unknown level stays unscored instead of moderate`() {
+        assertNull(DashboardViewModel.scoreForLevel(""))
+        assertNull(DashboardViewModel.scoreForLevel("garbage"))
+        assertNull(DashboardViewModel.scoreForLevel("unknown"))
     }
 
     @Test

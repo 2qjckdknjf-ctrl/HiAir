@@ -434,7 +434,7 @@ object HiAirComponents {
         }
     }
 
-    fun riskGaugeView(context: Context, score: Int, statusLabel: String, riskLevel: String): HiAirRiskGaugeView {
+    fun riskGaugeView(context: Context, score: Int?, statusLabel: String, riskLevel: String): HiAirRiskGaugeView {
         return HiAirRiskGaugeView(context).apply {
             bind(score, statusLabel, riskLevel)
             layoutParams = LinearLayout.LayoutParams(

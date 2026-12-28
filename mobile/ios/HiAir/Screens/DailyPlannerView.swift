@@ -838,7 +838,7 @@ struct DailyPlannerView: View {
     private var peakRisk: String {
         viewModel.hourlyItems.max(by: { riskWeight($0.overallRisk) < riskWeight($1.overallRisk) })?.overallRisk
             ?? viewModel.hourlyItems.first?.overallRisk
-            ?? "moderate"
+            ?? "unavailable"
     }
 
     private var outdoorRangeText: String {
@@ -886,23 +886,12 @@ struct DailyPlannerView: View {
                 return hour >= 22 || hour < 6
             }
         }
-        let risk = items.max(by: { riskWeight($0.overallRisk) < riskWeight($1.overallRisk) })?.overallRisk ?? "low"
+        let risk = items.max(by: { riskWeight($0.overallRisk) < riskWeight($1.overallRisk) })?.overallRisk ?? "unavailable"
         return DayPart(title: title, hours: hours, risk: risk, body: body, icon: icon)
     }
 
     private func localizedRisk(_ risk: String) -> String {
-        switch risk.lowercased() {
-        case "low":
-            return dg("spectrum.low")
-        case "moderate", "medium":
-            return dg("spectrum.moderate")
-        case "high":
-            return dg("spectrum.high")
-        case "very_high", "very high":
-            return dg("spectrum.very_high")
-        default:
-            return dg("spectrum.moderate")
-        }
+        HiAirRiskDisplay.spectrumLabel(for: risk, lang: session.preferredLanguage)
     }
 
     private func riskWeight(_ risk: String) -> Int {

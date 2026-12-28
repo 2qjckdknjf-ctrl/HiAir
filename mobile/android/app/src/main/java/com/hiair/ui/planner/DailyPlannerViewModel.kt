@@ -5,6 +5,7 @@ import com.hiair.network.ApiClient
 import com.hiair.network.ApiHttpException
 import com.hiair.network.AppConfig
 import com.hiair.ui.design.HiAirHumanDate
+import com.hiair.ui.design.HiAirRiskDisplay
 import com.hiair.ui.settings.SavedPlaceItem
 import com.hiair.ui.settings.SettingsViewModel
 import com.hiair.ui.i18n.AndroidL10n
@@ -904,13 +905,7 @@ class DailyPlannerViewModel(
         }
 
         private fun localizedRisk(risk: String, preferredLanguage: String): String {
-            return when (risk.lowercase()) {
-                "low" -> l("dashboard.mood.calm", preferredLanguage)
-                "moderate", "medium" -> l("dashboard.mood.aware", preferredLanguage)
-                "high" -> l("dashboard.mood.cautious", preferredLanguage)
-                "very_high", "very high" -> l("dashboard.mood.protective", preferredLanguage)
-                else -> l("dashboard.mood.calm", preferredLanguage)
-            }
+            return HiAirRiskDisplay.moodLabel(risk, preferredLanguage)
         }
 
         private fun riskWeight(risk: String): Int {
@@ -924,13 +919,7 @@ class DailyPlannerViewModel(
         }
 
         fun riskScoreFor(risk: String): Int {
-            return when (risk.lowercase()) {
-                "low" -> 20
-                "moderate", "medium" -> 45
-                "high" -> 70
-                "very_high", "very high" -> 90
-                else -> 0
-            }
+            return HiAirRiskDisplay.scoreOrNull(risk) ?: 0
         }
 
         private fun currentHourRisk(hourly: JSONArray, levels: List<String>): String {

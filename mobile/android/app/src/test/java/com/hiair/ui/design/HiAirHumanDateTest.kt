@@ -66,5 +66,7 @@ class HiAirStatusLevelTest {
         assertEquals(HiAirStatusLevel.MODERATE, HiAirStatusLevel.fromRiskLevel("moderate"))
         assertEquals(HiAirStatusLevel.BAD, HiAirStatusLevel.fromRiskLevel("high"))
         assertEquals(HiAirStatusLevel.EXCELLENT, HiAirStatusLevel.fromRiskLevel("excellent"))
+        assertEquals(HiAirStatusLevel.UNAVAILABLE, HiAirStatusLevel.fromRiskLevel("unknown"))
+        assertEquals(HiAirStatusLevel.UNAVAILABLE, HiAirStatusLevel.fromRiskLevel(""))
     }
 }

@@ -13,6 +13,7 @@ import com.hiair.ui.DashboardStatus
 import com.hiair.ui.DashboardViewModel
 import com.hiair.ui.family.FamilyRiskParser
 import com.hiair.ui.design.HiAirComponents
+import com.hiair.ui.design.HiAirRiskDisplay
 import com.hiair.ui.design.HiAirRiskStyle
 import com.hiair.ui.design.HiAirSpacing
 import com.hiair.ui.design.HiAirV4Presentation
@@ -181,9 +182,10 @@ internal object DashboardScreenRenderer {
             canvas.addView(buildLocationHeader(ctx, state))
         }
 
+        val riskScore = state.riskScore ?: DashboardViewModel.scoreForLevel(level)
         val riskGauge = HiAirComponents.riskGaugeView(
             activity,
-            state.riskScore ?: DashboardViewModel.scoreForLevel(level),
+            riskScore,
             moodLabel(ctx, level),
             level,
         )
@@ -214,7 +216,9 @@ internal object DashboardScreenRenderer {
                     ).apply { gravity = Gravity.CENTER_HORIZONTAL }
                 },
             )
-            addView(HiAirComponents.riskSpectrumBarView(activity, state.riskScore ?: DashboardViewModel.scoreForLevel(level)))
+            if (riskScore != null) {
+                addView(HiAirComponents.riskSpectrumBarView(activity, riskScore))
+            }
             addView(riskDetail)
             dataSourceLabel(ctx, state)?.let { addView(it) }
         }
@@ -671,13 +675,7 @@ internal object DashboardScreenRenderer {
     }
 
     private fun moodLabel(ctx: RenderContext, riskLevel: String): String {
-        return when (riskLevel.lowercase()) {
-            "low" -> ctx.l("dashboard.mood.calm")
-            "medium", "moderate" -> ctx.l("dashboard.mood.aware")
-            "high" -> ctx.l("dashboard.mood.cautious")
-            "very_high", "very high" -> ctx.l("dashboard.mood.protective")
-            else -> ctx.l("dashboard.mood.calm")
-        }
+        return ctx.l(HiAirRiskDisplay.moodKey(riskLevel))
     }
 
     private fun wearableLoadLabel(ctx: RenderContext, level: String): String {
