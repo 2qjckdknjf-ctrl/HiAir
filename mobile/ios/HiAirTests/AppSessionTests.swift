@@ -168,6 +168,7 @@ private final class IsolatedSessionDurableHarness {
     let defaults: UserDefaults
     let credentials: InMemorySessionCredentialStore
     let ownership: SessionDurableOwnership
+    private var sessions: [AppSession] = []
 
     init() {
         suiteName = "hiair.tests.session.\(UUID().uuidString)"
@@ -186,10 +187,20 @@ private final class IsolatedSessionDurableHarness {
             durableOwnership: ownership
         )
         session.cancelLifecycleForTests()
+        sessions.append(session)
         return session
     }
 
     func tearDown() {
+        // Live test sessions keep tokens in memory and can persist them back onto
+        // the shared APIClient after a later test logs out.
+        for session in sessions.reversed() {
+            if !(session.userId.isEmpty && session.accessToken.isEmpty) {
+                session.logout()
+            }
+            session.cancelLifecycleForTests()
+        }
+        sessions.removeAll()
         credentials.removeAll()
         defaults.removePersistentDomain(forName: suiteName)
     }
@@ -718,6 +729,8 @@ extension AppSessionLogoutRemoteRevokeTests {
         XCTAssertEqual(refreshedSnapshot.generation, originalSnapshot.generation)
         XCTAssertEqual(harness.peekAuth().access, "refreshed-a")
         XCTAssertEqual(harness.peekAuth().refresh, "rotated-a")
+        session.logout()
+        session.cancelLifecycleForTests()
     }
 }
 
@@ -747,6 +760,9 @@ extension AppSessionLogoutRemoteRevokeTests {
             durableOwnership: harness.ownership, apiClient: api
         )
         defer {
+            if !(session.userId.isEmpty && session.accessToken.isEmpty) {
+                session.logout()
+            }
             session.cancelLifecycleForTests()
             APIClient.setAuthState(nil)
         }
@@ -766,5 +782,113 @@ extension AppSessionLogoutRemoteRevokeTests {
         XCTAssertEqual(harness.peekAuth().access, "refreshed-a")
         XCTAssertEqual(harness.peekAuth().refresh, "rotated-a")
         XCTAssertEqual(APIClient.getAuthSnapshot(), snapshot)
+    }
+
+    /// Regression: a refresh `sessionDidChange` must not leave a live host/test
+    /// session that later reinstalls `refreshed-a` after an owning logout.
+    @MainActor
+    func testRefreshNotificationLeftoverCannotRestoreAuthAfterLaterLogout() async throws {
+        let harness = IsolatedSessionDurableHarness()
+        defer { harness.tearDown() }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [SessionNotificationNoNetworkProtocol.self]
+        let api = APIClient(
+            baseURL: URL(string: "https://api.test.hiair.invalid")!,
+            session: URLSession(configuration: configuration)
+        )
+        let session = AppSession(
+            remoteSessionRevoker: RecordingRemoteSessionRevoker(),
+            defaults: harness.defaults, credentials: harness.credentials,
+            durableOwnership: harness.ownership, apiClient: api
+        )
+        defer {
+            if !(session.userId.isEmpty && session.accessToken.isEmpty) {
+                session.logout()
+            }
+            session.cancelLifecycleForTests()
+            APIClient.setAuthState(nil)
+        }
+        installLocalSession(session, userId: "user-a", accessToken: "bearer-a", refreshToken: "refresh-a")
+        let refreshed = SupabaseAuthSession(
+            userId: "user-a", email: "a@example.com", accessToken: "refreshed-a", refreshToken: "rotated-a"
+        )
+        let snapshot = try XCTUnwrap(APIClient.installRefreshedSession(refreshed, ifCurrent: APIClient.getAuthSnapshot()))
+        NotificationCenter.default.post(
+            name: SupabaseAuthService.sessionDidChange, object: refreshed,
+            userInfo: [SupabaseAuthService.authSnapshotKey: snapshot]
+        )
+        session.preferredLanguage = "en"
+        XCTAssertEqual(session.accessToken, "refreshed-a")
+        session.logout()
+        session.cancelLifecycleForTests()
+        APIClient.setAuthState(nil)
+
+        let laterHarness = IsolatedSessionDurableHarness()
+        defer { laterHarness.tearDown() }
+        let later = laterHarness.makeSession(revoker: RecordingRemoteSessionRevoker())
+        installLocalSession(later, userId: "user-a", accessToken: "bearer-a")
+        later.logout()
+        await later.awaitRemoteRevokeForTests()
+        installLocalSession(later, userId: "user-b", accessToken: "bearer-b")
+        later.logout()
+        await later.awaitRemoteRevokeForTests()
+
+        // Host/test leftover persist is asynchronous; the baseline failure landed
+        // a few milliseconds after owning logout cleared APIClient.
+        for _ in 0..<40 {
+            if APIClient.getAuthState() != nil { break }
+            await Task.yield()
+            try await Task.sleep(nanoseconds: 5_000_000)
+        }
+
+        XCTAssertEqual(later.userId, "")
+        XCTAssertNil(
+            APIClient.getAuthState(),
+            "leftover refresh session must not reinstall global auth after logout"
+        )
+        XCTAssertNil(laterHarness.peekAuth().userId)
+        XCTAssertNil(laterHarness.peekAuth().access)
+    }
+
+    /// Regression: unit-test host isolation must stop a leftover host session
+    /// from restoring stale credentials onto APIClient. Isolation must not call
+    /// production logout, remote revoke, or durable account wipe.
+    @MainActor
+    func testUnitTestHostIsolationPreventsStaleCredentialRestoreWithoutLogout() {
+        XCTAssertTrue(UITestBootstrap.isUnitTesting)
+        XCTAssertFalse(UITestBootstrap.isUITesting)
+
+        let harness = IsolatedSessionDurableHarness()
+        defer { harness.tearDown() }
+        let revoker = RecordingRemoteSessionRevoker()
+        let host = AppSession(
+            remoteSessionRevoker: revoker,
+            defaults: harness.defaults,
+            credentials: harness.credentials,
+            durableOwnership: harness.ownership
+        )
+        defer {
+            if !(host.userId.isEmpty && host.accessToken.isEmpty) {
+                host.logout()
+            }
+            host.cancelLifecycleForTests()
+            APIClient.setAuthState(nil)
+        }
+
+        installLocalSession(host, userId: "host-user", accessToken: "host-access", refreshToken: "host-refresh")
+        XCTAssertEqual(harness.peekAuth().userId, "host-user")
+        XCTAssertEqual(APIClient.getAuthState()?.accessToken, "host-access")
+
+        UITestBootstrap.isolateHostSessionForUnitTests(host)
+        APIClient.setAuthState(nil)
+        host.preferredLanguage = host.preferredLanguage == "en" ? "es" : "en"
+
+        XCTAssertNil(
+            APIClient.getAuthState(),
+            "isolated host session must not restore stale credentials onto APIClient"
+        )
+        XCTAssertEqual(revoker.revokeCallCount, 0, "unit-test isolation must not remote-revoke")
+        XCTAssertEqual(harness.peekAuth().userId, "host-user", "isolation must not wipe durable account storage")
+        XCTAssertEqual(harness.peekAuth().access, "host-access")
     }
 }
