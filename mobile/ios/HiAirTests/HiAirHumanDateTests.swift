@@ -50,5 +50,6 @@ final class HiAirStatusLevelTests: XCTestCase {
         XCTAssertEqual(HiAirStatusLevel(riskLevel: "moderate"), .moderate)
         XCTAssertEqual(HiAirStatusLevel(riskLevel: "high"), .bad)
         XCTAssertEqual(HiAirStatusLevel(riskLevel: "excellent"), .excellent)
+        XCTAssertEqual(HiAirStatusLevel(riskLevel: "unknown"), .unavailable)
     }
 }

@@ -44,8 +44,8 @@ class HiAirRiskGaugeView @JvmOverloads constructor(
         style = Paint.Style.FILL
     }
     private val arcBounds = RectF()
-    private var score: Int = 58
-    private var riskLevel: String = "moderate"
+    private var score: Int? = null
+    private var riskLevel: String = "unavailable"
     private var ringStrokePx: Float = V2Ui.dp(context, 10).toFloat()
 
     private val orbView = ImageView(context).apply {
@@ -95,10 +95,10 @@ class HiAirRiskGaugeView @JvmOverloads constructor(
         statusDot.layoutParams = dotParams
     }
 
-    fun bind(score: Int, statusLabelText: String, riskLevel: String) {
-        this.score = score.coerceIn(0, 100)
+    fun bind(score: Int?, statusLabelText: String, riskLevel: String) {
+        this.score = score?.coerceIn(0, 100)
         this.riskLevel = riskLevel
-        scoreView.text = this.score.toString()
+        scoreView.text = this.score?.toString() ?: "—"
         statusLabel.text = statusLabelText
         val accent = HiAirRiskStyle.colorForLevel(riskLevel)
         statusDot.background = V2Ui.cardBackground(
@@ -107,6 +107,11 @@ class HiAirRiskGaugeView @JvmOverloads constructor(
             HiAirComponents.colorHex(accent),
             HiAirRadius.pill,
         )
+        contentDescription = if (this.score != null) {
+            "$statusLabelText ${this.score}"
+        } else {
+            statusLabelText
+        }
         invalidate()
     }
 

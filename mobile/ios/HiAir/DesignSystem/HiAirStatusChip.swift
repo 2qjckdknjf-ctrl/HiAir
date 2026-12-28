@@ -7,6 +7,7 @@ enum HiAirStatusLevel: String, CaseIterable, Equatable {
     case good
     case moderate
     case bad
+    case unavailable
 
     init(riskLevel: String) {
         switch riskLevel.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
@@ -19,7 +20,7 @@ enum HiAirStatusLevel: String, CaseIterable, Equatable {
         case "bad", "poor", "high", "very_high", "very high", "плохо", "высокий":
             self = .bad
         default:
-            self = .moderate
+            self = .unavailable
         }
     }
 
@@ -32,6 +33,8 @@ enum HiAirStatusLevel: String, CaseIterable, Equatable {
             return "moderate"
         case .bad:
             return "high"
+        case .unavailable:
+            return "unavailable"
         }
     }
 
@@ -45,6 +48,8 @@ enum HiAirStatusLevel: String, CaseIterable, Equatable {
             return HiAirColors.Risk.moderate
         case .bad:
             return HiAirColors.Risk.high
+        case .unavailable:
+            return HiAirColors.Text.secondary
         }
     }
 }

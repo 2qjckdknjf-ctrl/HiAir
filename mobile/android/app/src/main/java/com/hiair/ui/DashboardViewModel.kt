@@ -5,6 +5,7 @@ import com.hiair.analytics.ProductAnalytics
 import com.hiair.network.ApiClient
 import com.hiair.network.AppConfig
 import com.hiair.ui.design.HiAirHumanDate
+import com.hiair.ui.design.HiAirRiskDisplay
 import com.hiair.ui.family.FamilyMemberRiskItem
 import com.hiair.ui.family.FamilyRiskParser
 import com.hiair.ui.i18n.AndroidL10n
@@ -536,18 +537,10 @@ class DashboardViewModel(
 
         /**
          * Canonical numeric encoding of the backend risk level, matching the
-         * server's RISK_LEVEL_TO_SCORE mapping. This is a deterministic visual
-         * representation of the real categorical risk, not synthetic data.
+         * server's RISK_LEVEL_TO_SCORE mapping. Unknown tokens return null so
+         * the UI cannot invent a moderate score.
          */
-        fun scoreForLevel(level: String): Int {
-            return when (level.lowercase()) {
-                "low" -> 20
-                "moderate", "medium" -> 45
-                "high" -> 70
-                "very_high", "very high" -> 90
-                else -> 45
-            }
-        }
+        fun scoreForLevel(level: String): Int? = HiAirRiskDisplay.scoreOrNull(level)
 
         fun isElevatedRisk(level: String?): Boolean {
             val normalized = level?.lowercase()?.replace(' ', '_') ?: return false

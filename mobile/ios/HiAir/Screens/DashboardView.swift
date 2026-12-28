@@ -342,22 +342,11 @@ struct DashboardView: View {
 
     private var riskScore: Int? {
         // Keep in sync with backend RISK_LEVEL_TO_SCORE (air_score.py).
-        switch viewModel.riskLevel.lowercased() {
-        case "low":
-            return 20
-        case "moderate", "medium":
-            return 45
-        case "high":
-            return 70
-        case "very_high", "very high":
-            return 90
-        default:
-            return nil
-        }
+        HiAirRiskDisplay.score(for: viewModel.riskLevel)
     }
 
     private var riskColor: Color {
-        RiskAccentColor.color(for: viewModel.riskLevel.isEmpty ? "moderate" : viewModel.riskLevel)
+        RiskAccentColor.color(for: viewModel.riskLevel.isEmpty ? "unavailable" : viewModel.riskLevel)
     }
 
     private var pm25ForAtmosphere: Double? {
@@ -612,12 +601,7 @@ struct DashboardView: View {
     }
 
     private var riskLevelLabel: String {
-        switch viewModel.riskLevel.lowercased() {
-        case "low": return dg("spectrum.low")
-        case "high": return dg("spectrum.high")
-        case "very_high", "very high": return dg("spectrum.very_high")
-        default: return dg("spectrum.moderate")
-        }
+        HiAirRiskDisplay.spectrumLabel(for: viewModel.riskLevel, lang: session.preferredLanguage)
     }
 
     @ViewBuilder
@@ -692,14 +676,16 @@ struct DashboardView: View {
             HStack {
                 Spacer()
                 HiAirDeepGlassOrb(
-                    score: riskScore ?? 0,
+                    score: riskScore,
                     levelLabel: riskLevelLabel,
                     riskLevel: viewModel.riskLevel,
                     diameter: min(width * 0.58, 240)
                 )
                 Spacer()
             }
-            HiAirRiskSpectrumBar(score: riskScore ?? 45, lang: session.preferredLanguage)
+            if let riskScore {
+                HiAirRiskSpectrumBar(score: riskScore, lang: session.preferredLanguage)
+            }
             if !riskReason.isEmpty, riskReason != session.l("dashboard.reason_unavailable") {
                 Text(riskReason)
                     .font(HiAirTypography.bodyMD)

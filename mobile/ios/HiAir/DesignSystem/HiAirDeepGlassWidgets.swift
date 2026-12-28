@@ -403,7 +403,7 @@ enum HiAirDeepGlassCopy {
 }
 
 struct HiAirDeepGlassOrb: View {
-    var score: Int
+    var score: Int?
     var levelLabel: String
     var riskLevel: String
     var diameter: CGFloat = 220
@@ -416,16 +416,7 @@ struct HiAirDeepGlassOrb: View {
     private var accent: Color { HiAirRiskStyle.color(for: riskLevel) }
 
     private var levelAccent: Color {
-        switch riskLevel.lowercased() {
-        case "low":
-            return HiAirColors.Spectrum.cyan
-        case "high":
-            return HiAirColors.Risk.high
-        case "very_high", "very high":
-            return HiAirColors.Spectrum.magenta
-        default:
-            return HiAirColors.Spectrum.violet
-        }
+        HiAirRiskStyle.orbLevelAccent(for: riskLevel)
     }
 
     var body: some View {
@@ -484,7 +475,7 @@ struct HiAirDeepGlassOrb: View {
                     )
 
                 VStack(spacing: 3) {
-                    Text("\(score)")
+                    Text(score.map(String.init) ?? "—")
                         .font(.system(size: diameter * 0.32, weight: .bold, design: .rounded))
                         .foregroundStyle(Color.white)
                         .shadow(color: Color.black.opacity(0.9), radius: 1, y: 1)
@@ -517,7 +508,7 @@ struct HiAirDeepGlassOrb: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(levelLabel) \(score)")
+        .accessibilityLabel(score.map { "\(levelLabel) \($0)" } ?? levelLabel)
     }
 }
 

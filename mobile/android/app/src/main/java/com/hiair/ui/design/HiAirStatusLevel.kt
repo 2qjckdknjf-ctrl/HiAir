@@ -9,6 +9,7 @@ enum class HiAirStatusLevel {
     GOOD,
     MODERATE,
     BAD,
+    UNAVAILABLE,
     ;
 
     val color: Int
@@ -17,6 +18,7 @@ enum class HiAirStatusLevel {
             GOOD -> HiAirColors.Risk.low
             MODERATE -> HiAirColors.Risk.moderate
             BAD -> HiAirColors.Risk.high
+            UNAVAILABLE -> HiAirColors.Text.secondary
         }
 
     companion object {
@@ -26,7 +28,7 @@ enum class HiAirStatusLevel {
                 "good", "low", "хорошо" -> GOOD
                 "moderate", "medium", "умеренно", "средний" -> MODERATE
                 "bad", "poor", "high", "very_high", "very high", "плохо", "высокий" -> BAD
-                else -> MODERATE
+                else -> UNAVAILABLE
             }
         }
     }
