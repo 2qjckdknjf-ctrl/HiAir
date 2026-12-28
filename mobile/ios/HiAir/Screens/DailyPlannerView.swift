@@ -1233,14 +1233,7 @@ struct DailyPlannerView: View {
     }
 
     private var freshnessCaption: String {
-        switch viewModel.freshness.lowercased() {
-        case "cached":
-            return session.l("planner.freshness.cached")
-        case "stale":
-            return session.l("planner.freshness.stale")
-        default:
-            return session.l("planner.freshness.live")
-        }
+        HiAirFreshnessDisplay.plannerCaption(for: viewModel.freshness, lang: session.preferredLanguage)
     }
 
     private func color(for risk: String) -> Color {

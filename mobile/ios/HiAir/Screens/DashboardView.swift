@@ -124,7 +124,7 @@ final class DashboardViewModel: ObservableObject {
             headline = result.recommendation.headline
             actions = result.recommendation.actions
             environmental = result.environmental
-            freshness = result.freshness ?? result.environmental.source
+            freshness = result.freshness ?? ""
             dataQuality = result.dataQuality ?? ""
             let locale = Locale(identifier: language)
             let zone = HiAirHumanDate.timeZone(identifier: result.environmental.timezone)
@@ -721,7 +721,7 @@ struct DashboardView: View {
                     subtitle: weatherConditionLabel(env),
                     footnote: "\(dg("feels")) \(String(format: "%.0f°", env.feelsLike)) · " +
                         "\(dg("humidity")) \(env.humidity.map { String(format: "%.0f%%", $0) } ?? "—")",
-                    icon: (env.uv ?? 0) >= 5 ? "sun.max.fill" : "cloud.sun.fill",
+                    icon: HiAirFreshnessDisplay.weatherIconName(uv: env.uv),
                     accent: HiAirColors.Risk.moderate
                 )
                 HiAirGlassMetricTile(
@@ -1155,15 +1155,7 @@ struct DashboardView: View {
     }
 
     private func sourceLabelKey(for source: String) -> String {
-        switch source.lowercased() {
-        case "live":
-            return "dashboard.source_live"
-        case "cached":
-            return "dashboard.source_cached"
-        default:
-            // Never label production UI as "sample/demo" for end users.
-            return "dashboard.source_estimated"
-        }
+        HiAirFreshnessDisplay.dashboardSourceKey(for: source)
     }
 
     @ViewBuilder
@@ -1178,19 +1170,10 @@ struct DashboardView: View {
             if viewModel.environmental == nil {
                 return session.l("dashboard.no_data")
             }
-            switch lower {
-            case "live":
-                return session.l("dashboard.source_live")
-            case "cached":
-                return session.l("dashboard.source_cached")
-            case "stale":
-                return session.l("dashboard.freshness_stale")
-            case "":
-                return session.l("dashboard.source_estimated")
-            default:
-                // Prefer explicit age/source from API when present.
-                return raw
+            if let key = HiAirFreshnessDisplay.dashboardFreshnessKey(for: raw) {
+                return session.l(key)
             }
+            return session.l("dashboard.metric.unavailable")
         }()
         HiAirLivePill(isLive: isLive && !viewModel.loading, label: label)
     }

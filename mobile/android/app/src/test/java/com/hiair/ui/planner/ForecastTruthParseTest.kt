@@ -59,6 +59,45 @@ class ForecastTruthParseTest {
     }
 
     @Test
+    fun sampleAndUnknownFreshnessAreNotLabeledLive() {
+        val sample = DailyPlannerViewModel.parsePlan(
+            """
+            {
+              "profileId": "profile-1",
+              "timezone": "UTC",
+              "hourlyRisk": [{"hour": "2026-07-15T08:00:00+00:00", "overallRisk": "low"}],
+              "safeWindows": [],
+              "ventilationWindows": [],
+              "forecastAvailable": true,
+              "freshness": "sample"
+            }
+            """.trimIndent(),
+            "en",
+        )
+        assertTrue(sample.forecastAvailable)
+        assertTrue(sample.freshnessText.contains("Estimated", ignoreCase = true))
+        assertFalse(sample.freshnessText.contains("Forecast updated", ignoreCase = true))
+
+        val unknown = DailyPlannerViewModel.parsePlan(
+            """
+            {
+              "profileId": "profile-1",
+              "timezone": "UTC",
+              "hourlyRisk": [{"hour": "2026-07-15T08:00:00+00:00", "overallRisk": "low"}],
+              "safeWindows": [],
+              "ventilationWindows": [],
+              "forecastAvailable": true,
+              "freshness": "provider-x"
+            }
+            """.trimIndent(),
+            "en",
+        )
+        assertTrue(unknown.freshnessText.contains("Unavailable", ignoreCase = true))
+        assertFalse(unknown.freshnessText.contains("Forecast updated", ignoreCase = true))
+        assertFalse(unknown.freshnessText.contains("Live", ignoreCase = true))
+    }
+
+    @Test
     fun currentRiskTreatsNullOptionalMetricsAsMissing() {
         val raw = """
             {
