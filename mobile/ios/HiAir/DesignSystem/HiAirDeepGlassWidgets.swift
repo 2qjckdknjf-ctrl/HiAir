@@ -419,12 +419,14 @@ struct HiAirDeepGlassOrb: View {
         switch riskLevel.lowercased() {
         case "low":
             return HiAirColors.Spectrum.cyan
+        case "moderate", "medium":
+            return HiAirColors.Spectrum.violet
         case "high":
             return HiAirColors.Risk.high
         case "very_high", "very high":
             return HiAirColors.Spectrum.magenta
         default:
-            return HiAirColors.Spectrum.violet
+            return HiAirColors.Text.secondary
         }
     }
 
