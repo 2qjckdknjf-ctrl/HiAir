@@ -91,7 +91,6 @@ internal object PlannerDeepGlassLayout {
                 textSize = if (tight) 12f else 13f
                 setTextColor(Tokens.Cta.start)
                 gravity = Gravity.CENTER
-                contentDescription = locality
             })
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
