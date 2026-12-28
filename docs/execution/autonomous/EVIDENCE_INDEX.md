@@ -1,34 +1,22 @@
-# EVIDENCE_INDEX — 2026-12-26
+# EVIDENCE_INDEX — 2026-12-28
 
 ## Live production
 
 - `/api/health` `deploy_git_sha=fab427f6808acbb26c396470a60e319bfee00b4c`
 - `/api/health` `app_source_sha256=ff665c920c2e9ec8732d5bd8f6bd79add52f06dba90b215e7bf4597ec213e555`
-- Backend Deploy Production `51930928274` PASS
-- `post_deploy_api_smoke.py --require-live-ai --expect-sha fab427f6` PASS, `llm_success_count=2`
-- Live homepage `https://hiair.io` Version 1.2; `/terms/` and `/privacy/` load
-- `smoke_feature_surfaces_prod.py` PASS
-- `health_intelligence_production_smoke.py` PASS
-- `subscription_production_smoke.py` PASS
-- Auth probes: signup/login 410; invalid bearer exactly Invalid Supabase token
 
 ## Store / device
 
-- App Store page: HiAir 1.2, `https://apps.apple.com/app/id6773610034`
-- ASC build `a059f23f-18a9-4482-add8-3f4b31783eaa` 348 VALID / READY_FOR_BETA_TESTING, train 1.2.1
-- Play Internal 1.2.0 (305): run `51931495258`, edit `10351783112002448115`, AAB sha256 `dac345c693839a4fb52c1d788791f22effcc36488bbeefd5341133128544c169`
-- Play production re-upload `51931854570` FAILED: version code 305 already used
+- ASC app `6773610034`: public 1.2 build 347 READY_FOR_SALE; candidate 1.2.1 build 350 `e2cd180b-7f21-4a69-8a68-42307cb8d504` PENDING_DEVELOPER_RELEASE / MANUAL
+- iTunes lookup version 1.2, `https://apps.apple.com/app/id6773610034`
+- Physical iPhone `[device-id-redacted]` app list: HiAir 1.2.1 / 350
 - Play `com.hiair` HTTP 404
-- Physical iPhone `00008150-001E4C911100C01C` unavailable on 2026-12-26; last observation 1.2 (347)
-- adb: no device
-- Android emulator screenshots: `.evidence/android-screenshots/20261219-phone-en-dec19-paywall-close/` and `.evidence/android-screenshots/20261219-tablet-en-dec19-paywall-close/`
-- Physical 347 dashboard observation: `.evidence/dec19-autonomous-2026-12-19/physical-347-observe/dashboard-launch.png`
-- Manifest: `docs/release/RELEASE_MANIFEST_305_2026-12-26.json`
+- Last GitHub Internal upload: run `51931495258`, versionCode 305
+- PR #160 head `1be3607a4059f21ea948501f8808cb4f154ae5a6`
+- Reconcile receipt: `docs/release/RELEASE_RECONCILE_2026-12-28.json`
+- Physical scenario: `docs/release/qa/PHYSICAL_ACCEPTANCE_350_307_2026-12-28.md`
 
-## Docs
+## Historical, not current candidate
 
-- `docs/audit/PYTEST_PRODUCTION_DB_ISOLATION_2026-12-19.md`
-- `docs/audit/PROD_LEGACY_AUTH_FAIL_CLOSED_2026-12-19.md`
 - `docs/release/RELEASE_MANIFEST_348_2026-12-19.json`
-- `docs/audit/RESTORE_APPLE_AUTH_ROOT_CAUSE_2026-12-12.md`
-- `docs/execution/autonomous/HANDOFF.md`
+- `docs/release/RELEASE_MANIFEST_305_2026-12-26.json`

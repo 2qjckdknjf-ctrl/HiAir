@@ -1,26 +1,24 @@
-# Итоговый отчёт — 2026-12-26
+# Итоговый отчёт — 2026-12-28
 
 ## Вердикт
 
 **READY_FOR_OWNER_ACTION / PARTIAL_EXTERNAL_BLOCKERS**
 
-Публичный Google Play и physical certification **не** закрыты. App Store уже отдаёт публичную **1.2**.
+Публичный App Store остаётся **1.2 (347)**. Одобренный кандидат **1.2.1 (350)** ждёт manual release. Физическая матрица не PASS. Независимый Play inventory недоступен.
 
 ## Сделано
 
-- PR #156 влит как `fab427f6`; production API на этом SHA, fingerprint `ff665c92`
-- Post-deploy, feature, health и subscription smokes PASS; live AI PASS после `recompute-risk`
-- TestFlight **1.2.1 (348)** VALID; публичный App Store **1.2**
-- Подписанный Android **1.2.0 (305)** загружен в Play Internal
-- Повторная загрузка 305 в production отклонена: version code already used
-- Публичная Play-страница по-прежнему 404
-- iPhone 2026-12-26 недоступен; последнее наблюдение установки **1.2 (347)**
+- ASC независимо подтвердил 350 / 347
+- На физическом iPhone прочитана установка **1.2.1 (350)**; запуск не выполнен из‑за lock
+- PR #160 сверен: OPEN `1be3607a`, не merged
+- Acceptance docs/registry переведены с устаревших 348/305 на 350 и owner-reported 307
+- Simulator/emulator отделены от physical QA
+- Следующий Android candidate не назван
 
 ## Owner next
 
-1. Обновить TestFlight до **1.2.1 (348)**  
+1. Разблокировать iPhone и пройти physical scenario 350  
 2. HITL Sandbox restore/purchase вне XCTest  
-3. EXT подписи / screenshot packet  
-4. Подключить Android-устройство  
-5. Play Console: продвинуть Internal 305, анкеты, публичная страница 200  
-6. Публичный App Review 1.2.1 только после проверки на устройстве  
+3. Дать свежий Play inventory; не принимать 306 как candidate  
+4. Подключить Android и проверить 307  
+5. Manual release 1.2.1 только по явной команде  

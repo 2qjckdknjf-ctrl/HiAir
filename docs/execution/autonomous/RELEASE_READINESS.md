@@ -1,22 +1,19 @@
-# RELEASE_READINESS — 2026-12-26
+# RELEASE_READINESS — 2026-12-28
 
 | Gate | Status |
 |---|---|
 | Production deploy SHA | `fab427f6` |
 | Production API fingerprint | **PASS** (`ff665c92`) |
-| Live AI smoke | **PASS** (`llm_success_count=2`) |
-| Public website store identity | **PASS** (hiair.io Version 1.2) |
-| Feature / health / subscription smokes | **PASS** |
-| Production auth fail-closed | **PASS** (legacy 410; invalid token exactly Invalid Supabase token) |
-| Pytest / local gate DB isolation | **PASS** (PR #147 deployed) |
-| iOS candidate build | TestFlight **1.2.1 (348)** VALID; device last observed **347** |
-| Public App Store | **1.2 READY_FOR_SALE**; 1.2.1 not submitted |
-| Physical device matrix | **BLOCKED / PARTIAL** |
-| EXT-003/004/005 | **NOT_READY** (4/8, 4/8, 7/9) |
-| Android physical | **BLOCKED** |
-| Android emulator store screenshots | **PASS** 9/9 phone + tablet, including Auth and paywall Close |
-| Play Internal 305 | **PASS** upload run 51931495258 |
+| Public App Store | **1.2 (347) READY_FOR_SALE** |
+| Approved iOS candidate | **1.2.1 (350)** PENDING_DEVELOPER_RELEASE / MANUAL |
+| Physical iPhone install readback | **1.2.1 (350)**; not matrix PASS |
+| Physical device matrix | **BLOCKED / NOT RUN** |
+| Simulator / emulator | separate from physical QA |
+| Android Internal receipt | **305** GitHub upload |
+| Android owner report | **307** Alpha draft; not independently inventoried |
+| Next Android candidate | **unnamed**; do not hardcode 306 |
 | Play public | **404** |
-| Public 1.2.1 submit | **not performed** |
+| PR #160 | **OPEN** `1be3607a`; not merged |
+| Manual 1.2.1 release | **pending owner** |
 
-**Overall: READY_FOR_OWNER_ACTION — not public-store ready.**
+**Overall: READY_FOR_OWNER_ACTION — not public 1.2.1 / Play ready.**

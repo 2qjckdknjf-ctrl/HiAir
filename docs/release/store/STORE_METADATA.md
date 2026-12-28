@@ -1,6 +1,6 @@
 # Store Metadata — HiAir 1.2 / TestFlight 1.2.1
 
-**Updated:** 2026-12-19 (public App Store remains 1.2; TestFlight candidate is 1.2.1 (348); device still 1.2 (347))
+**Updated:** 2026-12-28 (public App Store remains 1.2 (347); approved candidate is 1.2.1 (350) pending manual release; physical iPhone app list reads 350)
 
 ## URLs (live)
 
@@ -20,13 +20,13 @@
 | Subtitle | Daily air quality wellness companion | Template ready |
 | Category | Health & Fitness | Owner: select |
 | Bundle ID | com.hiair.app | Configured |
-| Version | Public **1.2**; TestFlight candidate **1.2.1 (348)**; paired iPhone still **1.2 (347)** | Public 1.2 READY_FOR_SALE; 1.2.1 not submitted |
+| Version | Public **1.2 (347)**; approved candidate **1.2.1 (350)**; physical iPhone app list **1.2.1 (350)** | Public 1.2 READY_FOR_SALE; 1.2.1 MANUAL release pending |
 | Keywords | air quality, heat safety, wellness, symptom log, daily planner | Template ready |
 | Description | See `APP_STORE_HANDOFF.md` | Draft |
 | Review notes | See `REVIEWER_NOTES.md` | Draft |
 | Review account | `APP_REVIEW_TEST_EMAIL` / password in `.env.local` | Owner: create real ASC test user |
 | ASC App ID | `6773610034` | Verified via API |
-| TestFlight build | **1.2.1 (348)** VALID / READY_FOR_BETA_TESTING | Device install of 348 still pending |
+| Store candidate | **1.2.1 (350)** VALID / PENDING_DEVELOPER_RELEASE / IN_BETA_TESTING | Manual release pending; matrix NOT PASS |
 | Screenshots | See `SCREENSHOT_CHECKLIST.md` | Deep Glass ASC set uploaded 2026-08-21; public 1.2 listing remains owner-verified |
 | App icon 1024×1024 | `mobile/ios/.../Icon-App-1024x1024@1x.png` | Present |
 
@@ -38,7 +38,7 @@
 | Short description | Air quality & heat day planner for safer outdoor time. | Ready in GOOGLE_PLAY_HANDOFF.md |
 | Full description | See `GOOGLE_PLAY_HANDOFF.md` | Draft |
 | Application ID | com.hiair | Configured |
-| versionCode | **305** (`versionName` 1.2.0) | Physical Android matrix still blocked |
+| versionCode | Last GitHub Internal receipt **305**; owner report Alpha draft **307**; independent highest-used inventory unavailable | Do not hardcode next candidate 306; physical Android matrix still blocked |
 | Category | Health & Fitness | Owner: select |
 | Privacy policy URL | https://hiair.io/privacy/ | SET in Console |
 | Data safety | See `DATA_SAFETY.md` + `PLAY_CONSOLE_QUESTIONNAIRES.md` | Draft — owner submit |
@@ -51,7 +51,7 @@
 1. Google Play Console upload of the 2026-12-19 emulator screenshot set
 2. Final legal sign-off on wellness disclaimer wording
 3. Valid App Store review test account (`.test` TLD emails may fail backend validation)
-4. Owner install of TestFlight 1.2.1 (348) and HITL Sandbox restore/purchase
+4. Physical matrix and HITL Sandbox restore/purchase on installed 1.2.1 (350)
 
 ## Related docs
 
@@ -64,8 +64,8 @@
 ## Current source identity (2026-12-19)
 
 - Public App Store: **1.2** READY_FOR_SALE
-- TestFlight candidate: **1.2.1 (348)** VALID / READY_FOR_BETA_TESTING; paired iPhone still **1.2 (347)**
-- Android source: **versionName 1.2.0 / versionCode 305**, compileSdk/targetSdk **36**
+- Approved candidate: **1.2.1 (350)** VALID / PENDING_DEVELOPER_RELEASE; public App Store **1.2 (347)**
+- Android: Internal receipt **305**; owner-reported Alpha draft **307**; independent highest-used inventory unavailable; compileSdk/targetSdk **36**
 - Public Play storefront remains HTTP 404 until the owner publishes
 
 ## Historical Play progress 2026-08-11

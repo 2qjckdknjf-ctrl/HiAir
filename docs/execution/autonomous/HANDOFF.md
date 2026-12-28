@@ -2,34 +2,34 @@
 
 ## Current goal
 
-Install TestFlight **1.2.1 (348)** and complete HITL Sandbox restore/purchase outside XCTest. Promote Play Internal **1.2.0 (305)** to a public listing only after Console/device facts. Do not claim READY_FOR_RELEASE.
+Run physical acceptance of installed **1.2.1 (350)** and owner-reported Android Alpha draft **307**. Do not manually release 1.2.1, do not upload Android, and do not claim READY_FOR_RELEASE.
 
-## Last confirmed results (2026-12-26)
+## Last confirmed results (2026-12-28)
 
-- Live App Store **1.2** READY_FOR_SALE via ASC
-- TestFlight **1.2.1 (348)** VALID / READY_FOR_BETA_TESTING; ASC id `a059f23f-18a9-4482-add8-3f4b31783eaa`
-- Production API `fab427f6808acbb26c396470a60e319bfee00b4c` (PR #156 deploy `51930928274`); fingerprint `ff665c920c2e9ec8732d5bd8f6bd79add52f06dba90b215e7bf4597ec213e555`
-- Live homepage `https://hiair.io` shows Version 1.2
-- Production auth fail-closed: `/api/auth/signup` and `/login` return **410**; invalid bearer returns exactly **Invalid Supabase token**
-- Play Internal **1.2.0 (305)** upload SUCCESS; public Play storefront **404**; production re-upload of 305 failed because the version code is already used
-- Physical iPhone unavailable on 2026-12-26; last installed observation **1.2 (347)**; do not retry restore under XCTest
-- EXT 4/8, 4/8, 7/9; evidence INCOMPLETE; no adb device
-- Android emulator store screenshots 9/9 phone + tablet, including Auth and phone paywall Close
+- Independent ASC: public **1.2 (347)** READY_FOR_SALE; **1.2.1 (350)** VALID / PENDING_DEVELOPER_RELEASE / MANUAL
+- Physical iPhone app list: installed **1.2.1 (350)**; launch observation NOT RUN because the device was locked
+- Production API `fab427f6808acbb26c396470a60e319bfee00b4c`; fingerprint `ff665c92`
+- PR #160 OPEN at exact `1be3607a4059f21ea948501f8808cb4f154ae5a6`; not merged
+- Public Play HTTP 404
+- Independent Play highest-used inventory unavailable; next Android candidate not named; do not hardcode 306
+- Owner report: Android **307** Alpha draft, **305** Internal
+- Simulator/emulator evidence is not physical QA
+- EXT 4/8, 4/8, 7/9; evidence INCOMPLETE
 
 ## Next
 
-1. Owner: TestFlight update to **1.2.1 (348)** (keep app data)
-2. HITL restore/purchase per `docs/audit/RESTORE_APPLE_AUTH_ROOT_CAUSE_2026-12-12.md`
-3. Action/Insights after Premium
-4. EXT signatures; Android device
-5. Play Console: promote Internal 305 / complete questionnaires / public listing 200
-6. Public App Store 1.2.1 submit only after owner device verification
+1. Unlock iPhone and execute `docs/release/qa/PHYSICAL_ACCEPTANCE_350_307_2026-12-28.md`
+2. HITL restore/purchase on 350 outside XCTest
+3. Fresh independent Play inventory before any next versionCode
+4. Physical Android 307 on a connected device
+5. Owner manual release of 1.2.1 (350) only after explicit instruction
 
 ## Do not
 
 - Run restore XCTests / enter Apple password while Automation Mode is on
 - Invent PASS / forge EXT signatures
-- Submit 1.2.1 to App Review without owner verification
-- Sideload the local 1.2 (348) IPA as a substitute for TestFlight 1.2.1 (348)
-- Re-upload Play versionCode 305; it is already used
-- Run local pytest or `run_backend_gate.py` against production `DATABASE_URL`
+- Treat simulator evidence as physical QA
+- Hardcode Android candidate 306
+- Re-upload Play artifacts
+- Merge PR #160, deploy, or submit stores without explicit owner instruction
+- Sideload a local 349 IPA as a substitute for installed 350
