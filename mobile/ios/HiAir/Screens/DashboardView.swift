@@ -369,14 +369,11 @@ struct DashboardView: View {
     }
 
     private var locationLabel: String {
-        if let place = session.displayPlaceName, !place.isEmpty {
-            return place
-        }
-        if session.hasValidLocation {
-            // Coords known but geocode pending/failed — keep short area fallback.
-            return session.l("dashboard.location")
-        }
-        return session.l("dashboard.location_unknown")
+        HiAirLocationDisplay.chipLabel(
+            placeName: session.displayPlaceName,
+            hasValidLocation: session.hasValidLocation,
+            lang: session.preferredLanguage
+        )
     }
 
     private func reloadDashboard(skipProfileEnsure: Bool = false) async {
@@ -643,6 +640,8 @@ struct DashboardView: View {
                 .hiAirGlassSurface(prominence: .compact, cornerRadius: HiAirRadius.chip)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(locationLabel)
+            .accessibilityIdentifier(HiAirAccessibilityID.Dashboard.placeChip)
 
             Spacer()
             freshnessPill

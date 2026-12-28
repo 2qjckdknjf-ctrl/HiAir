@@ -118,3 +118,17 @@ enum HiAirHumanDate {
         return .autoupdatingCurrent
     }
 }
+
+/// Honest location chip copy. A missing place name is never rewritten as a known area.
+enum HiAirLocationDisplay {
+    static func chipLabel(placeName: String?, hasValidLocation: Bool, lang: String) -> String {
+        let trimmed = placeName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !trimmed.isEmpty {
+            return trimmed
+        }
+        if hasValidLocation {
+            return HiAirL10n.t("dashboard.location_resolving", lang: lang)
+        }
+        return HiAirL10n.t("dashboard.location_unknown", lang: lang)
+    }
+}
