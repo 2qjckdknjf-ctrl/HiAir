@@ -306,8 +306,8 @@ internal object DashboardScreenRenderer {
     }
 
     private fun dataSourceLabel(ctx: RenderContext, state: DashboardState): TextView? {
-        val source = state.freshness ?: state.dataSource ?: return null
-        val key = HiAirFreshnessDisplay.dashboardLabelKey(source) ?: return null
+        val source = state.dataSource ?: return null
+        val key = HiAirFreshnessDisplay.dashboardSourceKey(source)
         return V2Ui.styledSecondaryText(ctx.activity, ctx.l(key)).apply {
             textSize = 11f
             gravity = Gravity.CENTER_HORIZONTAL
@@ -465,7 +465,7 @@ internal object DashboardScreenRenderer {
             } else {
                 ctx.l("location.unknown")
             }
-        val freshnessKey = HiAirFreshnessDisplay.dashboardLabelKey(state.freshness ?: state.dataSource)
+        val freshnessKey = HiAirFreshnessDisplay.dashboardLabelKey(state.freshness)
             ?: if (state.status == com.hiair.ui.DashboardStatus.SUCCESS) {
                 "dashboard.metric.unavailable"
             } else {

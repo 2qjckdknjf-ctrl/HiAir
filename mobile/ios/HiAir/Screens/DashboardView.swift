@@ -124,7 +124,7 @@ final class DashboardViewModel: ObservableObject {
             headline = result.recommendation.headline
             actions = result.recommendation.actions
             environmental = result.environmental
-            freshness = result.freshness ?? result.environmental.source
+            freshness = result.freshness ?? ""
             dataQuality = result.dataQuality ?? ""
             let locale = Locale(identifier: language)
             let zone = HiAirHumanDate.timeZone(identifier: result.environmental.timezone)
@@ -1170,12 +1170,10 @@ struct DashboardView: View {
             if viewModel.environmental == nil {
                 return session.l("dashboard.no_data")
             }
-            switch lower {
-            case "live", "cached", "stale", "sample", "estimated", "":
-                return session.l(HiAirFreshnessDisplay.dashboardSourceKey(for: raw))
-            default:
-                return session.l("dashboard.metric.unavailable")
+            if let key = HiAirFreshnessDisplay.dashboardFreshnessKey(for: raw) {
+                return session.l(key)
             }
+            return session.l("dashboard.metric.unavailable")
         }()
         HiAirLivePill(isLive: isLive && !viewModel.loading, label: label)
     }

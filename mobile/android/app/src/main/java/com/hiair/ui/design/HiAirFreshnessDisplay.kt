@@ -14,7 +14,7 @@ object HiAirFreshnessDisplay {
             "live" -> "planner.freshness.live"
             "cached" -> "planner.freshness.cached"
             "stale" -> "planner.freshness.stale"
-            "sample", "estimated" -> "dashboard.source_estimated"
+            "sample", "estimated", "forecast", "derived" -> "dashboard.source_estimated"
             "" -> null
             else -> "dashboard.metric.unavailable"
         }
@@ -30,9 +30,18 @@ object HiAirFreshnessDisplay {
             "live" -> "planner.freshness.live"
             "cached" -> "planner.freshness.cached"
             "stale" -> "planner.freshness.stale"
-            "sample", "estimated" -> "dashboard.source_estimated"
+            "sample", "estimated", "forecast", "derived" -> "dashboard.source_estimated"
             "" -> null
             else -> "dashboard.metric.unavailable"
+        }
+    }
+
+    /** Source provenance only. Forecast/derived are not missing metrics and never live. */
+    fun dashboardSourceKey(source: String?): String {
+        return when (normalized(source)) {
+            "live" -> "dashboard.source_live"
+            "cached" -> "dashboard.source_cached"
+            else -> "dashboard.source_estimated"
         }
     }
 

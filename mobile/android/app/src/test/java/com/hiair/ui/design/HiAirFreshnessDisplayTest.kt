@@ -47,6 +47,28 @@ class HiAirFreshnessDisplayTest {
     }
 
     @Test
+    fun forecastDerivedSourcesStayDistinctFromFreshnessAndMissingMetrics() {
+        for (source in listOf("forecast", "derived")) {
+            val key = HiAirFreshnessDisplay.dashboardSourceKey(source)
+            assertEquals("dashboard.source_estimated", key)
+            assertFalse(key == "dashboard.metric.unavailable")
+            assertFalse(key.contains("live", ignoreCase = true))
+            assertFalse(HiAirFreshnessDisplay.isLive(source))
+            assertFalse(
+                HiAirFreshnessDisplay.plannerCaption(source, "en")
+                    .equals("Forecast updated", ignoreCase = true),
+            )
+        }
+        assertEquals("dashboard.source_live", HiAirFreshnessDisplay.dashboardSourceKey("live"))
+        assertEquals("dashboard.source_cached", HiAirFreshnessDisplay.dashboardSourceKey("cached"))
+        assertEquals("dashboard.source_estimated", HiAirFreshnessDisplay.dashboardSourceKey("stale"))
+        assertEquals("planner.freshness.stale", HiAirFreshnessDisplay.dashboardLabelKey("stale"))
+        assertEquals("dashboard.source_estimated", HiAirFreshnessDisplay.dashboardLabelKey("forecast"))
+        assertNull(HiAirFreshnessDisplay.dashboardLabelKey(null))
+        assertEquals("Unavailable", HiAirFreshnessDisplay.metricCaption(null, "Unavailable"))
+    }
+
+    @Test
     fun missingMetricCaptionDoesNotBecomeLive() {
         assertEquals("Unavailable", HiAirFreshnessDisplay.metricCaption(null, "Unavailable"))
         assertEquals("Unavailable", HiAirFreshnessDisplay.metricCaption("  ", "Unavailable"))

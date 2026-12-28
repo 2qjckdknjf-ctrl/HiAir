@@ -65,9 +65,32 @@ final class HiAirFreshnessDisplayTests: XCTestCase {
         XCTAssertEqual(HiAirFreshnessDisplay.plannerCaption(for: "unknown", lang: "en"), "Unavailable")
         XCTAssertEqual(HiAirFreshnessDisplay.plannerCaption(for: nil, lang: "en"), "")
         XCTAssertEqual(HiAirFreshnessDisplay.dashboardSourceKey(for: "sample"), "dashboard.source_estimated")
-        XCTAssertEqual(HiAirFreshnessDisplay.dashboardSourceKey(for: "mystery"), "dashboard.metric.unavailable")
+        XCTAssertEqual(HiAirFreshnessDisplay.dashboardSourceKey(for: "mystery"), "dashboard.source_estimated")
+        XCTAssertNotEqual(HiAirFreshnessDisplay.dashboardSourceKey(for: "mystery"), "dashboard.source_live")
         XCTAssertEqual(HiAirFreshnessDisplay.weatherIconName(uv: nil), "cloud.sun.fill")
         XCTAssertNotEqual(HiAirFreshnessDisplay.weatherIconName(uv: nil), HiAirFreshnessDisplay.weatherIconName(uv: 6))
+    }
+
+    func testForecastDerivedSourcesStayDistinctFromFreshnessAndMissingMetrics() {
+        for source in ["forecast", "derived"] {
+            let key = HiAirFreshnessDisplay.dashboardSourceKey(for: source)
+            XCTAssertEqual(key, "dashboard.source_estimated")
+            XCTAssertNotEqual(key, "dashboard.metric.unavailable")
+            XCTAssertNotEqual(key, "dashboard.source_live")
+            XCTAssertNotEqual(key, "dashboard.freshness_stale")
+            XCTAssertFalse(HiAirFreshnessDisplay.isLive(source))
+            XCTAssertNotEqual(HiAirFreshnessDisplay.plannerCaption(for: source, lang: "en"), "Forecast updated")
+        }
+        XCTAssertEqual(HiAirFreshnessDisplay.dashboardSourceKey(for: "live"), "dashboard.source_live")
+        XCTAssertEqual(HiAirFreshnessDisplay.dashboardSourceKey(for: "cached"), "dashboard.source_cached")
+        XCTAssertEqual(HiAirFreshnessDisplay.dashboardSourceKey(for: "stale"), "dashboard.source_estimated")
+        XCTAssertNotEqual(HiAirFreshnessDisplay.dashboardSourceKey(for: "stale"), "dashboard.freshness_stale")
+        XCTAssertEqual(HiAirFreshnessDisplay.dashboardFreshnessKey(for: "stale"), "dashboard.freshness_stale")
+        XCTAssertEqual(HiAirFreshnessDisplay.dashboardFreshnessKey(for: "forecast"), "dashboard.source_estimated")
+        XCTAssertNotEqual(HiAirFreshnessDisplay.dashboardFreshnessKey(for: "forecast"), "dashboard.metric.unavailable")
+        XCTAssertNil(HiAirFreshnessDisplay.dashboardFreshnessKey(for: nil))
+        XCTAssertNil(HiAirFreshnessDisplay.dashboardFreshnessKey(for: ""))
+        XCTAssertEqual(HiAirFreshnessDisplay.weatherIconName(uv: nil), "cloud.sun.fill")
     }
 }
 

@@ -418,7 +418,6 @@ class DashboardViewModel(
             val timezone = environment?.optString("timezone")?.takeIf { it.isNotBlank() }
             val zoneId = HiAirHumanDate.zoneId(timezone)
             val freshness = json.optString("freshness").takeIf { it.isNotBlank() }
-                ?: environment?.optString("source")?.takeIf { it.isNotBlank() }
             val dataQuality = json.optString("dataQuality").takeIf { it.isNotBlank() }
 
             val actions = mutableListOf<String>()
