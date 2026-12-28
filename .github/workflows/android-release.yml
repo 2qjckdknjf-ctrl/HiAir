@@ -33,23 +33,21 @@ on:
         required: false
         type: string
       play_highest_used_version_code:
-        description: Highest versionCode confirmed in Play App Bundle Explorer, all tracks/history (required before naming a candidate)
-        required: false
+        description: Highest versionCode confirmed in Play App Bundle Explorer, all tracks/history (required; re-checked against live Play inventory at execution)
+        required: true
         type: string
-        default: ""
       changes_not_sent_for_review:
         description: Leave changes for manual review only when required by Play Console
         required: true
         default: false
         type: boolean
-  push:
-    tags:
-      - "android/v*"
 
 permissions:
   contents: write
 
-# Serialize this application’s release runs; a fresh Play inventory is still required.
+# Serialize release runs. Dispatch inventory is not trusted after a queued wait;
+# execution must refresh live Play inventory and fail if the snapshot is stale.
+# Tag-triggered Android releases are retired: tags cannot supply a verified inventory.
 concurrency:
   group: hiair-android-release
   cancel-in-progress: false
@@ -143,6 +141,9 @@ jobs:
           INPUT_TRACK: ${{ inputs.track }}
           INPUT_STATUS: ${{ inputs.status }}
           PUBLISH_READY: ${{ steps.release_gate.outputs.publish_ready }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_PACKAGE_NAME: com.hiair
         run: python3 scripts/release/resolve_android_release_metadata.py
 
       - name: Build release AAB

@@ -2,6 +2,7 @@ import importlib.util
 import json
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3]
 SPEC = importlib.util.spec_from_file_location(
@@ -134,6 +135,136 @@ class VersionGuardTests(unittest.TestCase):
         self.assertIsNone(train["android_next_upload_candidate"])
         source = (ROOT / "scripts/release/resolve_android_release_metadata.py").read_text()
         self.assertNotIn("306", source)
+
+    def test_tag_trigger_is_retired_and_cannot_name_a_candidate(self):
+        workflow = (ROOT / ".github/workflows/android-release.yml").read_text()
+        self.assertNotIn("\n  push:\n", workflow)
+        self.assertNotIn("\n    tags:\n", workflow)
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("required: true", workflow)
+        with self.assertRaisesRegex(ValueError, "retired"):
+            guard.prepare_execution_inventory(
+                {
+                    **self.env,
+                    "GITHUB_EVENT_NAME": "push",
+                    "GOOGLE_PLAY_SERVICE_ACCOUNT_JSON": "",
+                }
+            )
+        with self.assertRaisesRegex(ValueError, "Fresh Play inventory"):
+            guard.resolve(
+                self.train,
+                {**self.env, "INPUT_PLAY_HIGHEST_VERSION_CODE": ""},
+            )
+
+    def test_queued_stale_dispatch_inventory_fails_closed(self):
+        dispatch_snapshot = "305"
+        live_after_prior_upload = 307
+
+        def fake_live(_credentials, _package="com.hiair"):
+            return live_after_prior_upload
+
+        with self.assertRaisesRegex(ValueError, "stale"):
+            guard.prepare_execution_inventory(
+                {
+                    **self.env,
+                    "GITHUB_EVENT_NAME": "workflow_dispatch",
+                    "INPUT_PLAY_HIGHEST_VERSION_CODE": dispatch_snapshot,
+                    "GOOGLE_PLAY_SERVICE_ACCOUNT_JSON": '{"client_email":"a@b.c","private_key":"k"}',
+                },
+                fetch_live=fake_live,
+            )
+
+    def test_execution_inventory_must_match_fresh_dispatch_snapshot(self):
+        def fake_live(_credentials, _package="com.hiair"):
+            return 305
+
+        prepared = guard.prepare_execution_inventory(
+            {
+                **self.env,
+                "GITHUB_EVENT_NAME": "workflow_dispatch",
+                "GOOGLE_PLAY_SERVICE_ACCOUNT_JSON": '{"client_email":"a@b.c","private_key":"k"}',
+            },
+            fetch_live=fake_live,
+        )
+        values = guard.resolve(self.train, prepared)
+        self.assertEqual(values["version_code"], 305 + 1)
+        self.assertEqual(prepared["LIVE_PLAY_HIGHEST_VERSION_CODE"], "305")
+
+    def test_live_inventory_refresh_failure_fails_closed(self):
+        def boom(_credentials, _package="com.hiair"):
+            raise ValueError("Play inventory request failed")
+
+        with self.assertRaisesRegex(ValueError, "Play inventory request failed"):
+            guard.prepare_execution_inventory(
+                {
+                    **self.env,
+                    "GITHUB_EVENT_NAME": "workflow_dispatch",
+                    "GOOGLE_PLAY_SERVICE_ACCOUNT_JSON": '{"client_email":"a@b.c","private_key":"k"}',
+                },
+                fetch_live=boom,
+            )
+
+    def test_publish_ready_requires_execution_refresh_credentials(self):
+        with self.assertRaisesRegex(ValueError, "refresh inventory at execution"):
+            guard.prepare_execution_inventory(
+                {
+                    **self.env,
+                    "GITHUB_EVENT_NAME": "workflow_dispatch",
+                    "GOOGLE_PLAY_SERVICE_ACCOUNT_JSON": "",
+                }
+            )
+
+    def test_workflow_refreshes_inventory_at_execution_under_serialization(self):
+        workflow = (ROOT / ".github/workflows/android-release.yml").read_text()
+        self.assertIn("concurrency:", workflow)
+        self.assertIn("cancel-in-progress: false", workflow)
+        self.assertIn("GITHUB_EVENT_NAME: ${{ github.event_name }}", workflow)
+        self.assertIn(
+            "GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}",
+            workflow,
+        )
+        self.assertIn("PLAY_PACKAGE_NAME: com.hiair", workflow)
+        self.assertIn("play_highest_used_version_code:", workflow)
+
+    def test_fetch_play_highest_used_reads_bundles_apks_and_tracks(self):
+        responses = {
+            "edit": {"id": "edit-1"},
+            "bundles": {"bundles": [{"versionCode": 305}, {"versionCode": 307}]},
+            "apks": {"apks": [{"versionCode": 302}]},
+            "tracks": {
+                "tracks": [
+                    {"releases": [{"versionCodes": ["305"]}]},
+                ]
+            },
+        }
+
+        def fake_http(url, **kwargs):
+            if url.endswith("/edits") and kwargs.get("method") == "POST":
+                return responses["edit"]
+            if url.endswith("/bundles"):
+                return responses["bundles"]
+            if url.endswith("/apks"):
+                return responses["apks"]
+            if url.endswith("/tracks"):
+                return responses["tracks"]
+            if kwargs.get("method") == "DELETE":
+                return {}
+            raise AssertionError(url)
+
+        with patch.object(guard, "play_access_token", return_value="token"), patch.object(
+            guard, "_http_json", side_effect=fake_http
+        ):
+            highest = guard.fetch_play_highest_used(
+                '{"client_email":"a@b.c","private_key":"k"}'
+            )
+        self.assertEqual(highest, 307)
+        with self.assertRaisesRegex(ValueError, "not allowed"):
+            guard.fetch_play_highest_used(
+                '{"client_email":"a@b.c","private_key":"k"}',
+                "com.other.app",
+            )
+        with self.assertRaisesRegex(ValueError, "refused"):
+            guard._http_json("https://example.invalid/token")
 
 
 if __name__ == "__main__":
