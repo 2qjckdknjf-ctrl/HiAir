@@ -28,4 +28,22 @@ final class HiAirRiskDisplayTests: XCTestCase {
         XCTAssertEqual(HiAirStatusLevel(riskLevel: "low"), .good)
         XCTAssertEqual(HiAirStatusLevel(riskLevel: "moderate"), .moderate)
     }
+
+    func testUnknownOrbAccentStaysNeutralAndModerateKeepsViolet() {
+        let moderate = HiAirRiskStyle.orbLevelAccent(for: "moderate")
+        XCTAssertEqual(moderate, HiAirColors.Spectrum.violet)
+        XCTAssertEqual(HiAirRiskStyle.orbLevelAccent(for: "medium"), HiAirColors.Spectrum.violet)
+        XCTAssertEqual(HiAirRiskStyle.orbLevelAccent(for: "low"), HiAirColors.Spectrum.cyan)
+        XCTAssertEqual(HiAirRiskStyle.orbLevelAccent(for: "high"), HiAirColors.Risk.high)
+        XCTAssertEqual(HiAirRiskStyle.orbLevelAccent(for: "very_high"), HiAirColors.Spectrum.magenta)
+
+        for token in ["", "unknown", "garbage", "error", "unavailable"] {
+            let accent = HiAirRiskStyle.orbLevelAccent(for: token)
+            XCTAssertEqual(accent, HiAirColors.Text.secondary)
+            XCTAssertEqual(accent, HiAirStatusLevel.unavailable.color)
+            XCTAssertEqual(accent, HiAirRiskStyle.color(for: token))
+            XCTAssertNotEqual(accent, HiAirColors.Spectrum.violet)
+            XCTAssertNotEqual(accent, moderate)
+        }
+    }
 }

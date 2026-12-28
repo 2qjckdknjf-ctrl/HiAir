@@ -416,16 +416,7 @@ struct HiAirDeepGlassOrb: View {
     private var accent: Color { HiAirRiskStyle.color(for: riskLevel) }
 
     private var levelAccent: Color {
-        switch riskLevel.lowercased() {
-        case "low":
-            return HiAirColors.Spectrum.cyan
-        case "high":
-            return HiAirColors.Risk.high
-        case "very_high", "very high":
-            return HiAirColors.Spectrum.magenta
-        default:
-            return HiAirColors.Spectrum.violet
-        }
+        HiAirRiskStyle.orbLevelAccent(for: riskLevel)
     }
 
     var body: some View {
