@@ -124,6 +124,8 @@ final class AppSession: ObservableObject {
     private var placeResolveGeneration: UInt64 = 0
     /// While true, skip APIClient mutation from `persist()` (logout memory clear).
     private var suppressAPIClientAuthSync = false
+    /// Unit-test host isolation: persist must not write durable storage or restore APIClient.
+    private var unitTestHostIsolated = false
     /// Bumped whenever an in-flight profile ensure must be abandoned (logout/auth switch).
     private var profileEnsureGeneration: UInt64 = 0
     /// One data-fetch / foreground cycle may perform at most one underlying profile ensure attempt.
@@ -272,6 +274,30 @@ final class AppSession: ObservableObject {
             if let observer {
                 NotificationCenter.default.removeObserver(observer)
             }
+        }
+    }
+
+    /// Unit-test-only host isolation. Drops in-memory credentials and observers
+    /// without production `logout()`, remote revoke, or durable account wipe.
+    /// Later persist on this instance cannot restore stale tokens onto APIClient.
+    func isolateHostCredentialsForUnitTests() {
+        cancelLifecycleForTests()
+        unitTestHostIsolated = true
+        let hostUserId = userId.trimmingCharacters(in: .whitespacesAndNewlines)
+        suppressAPIClientAuthSync = true
+        isHydratingFromStore = true
+        userId = ""
+        email = ""
+        accessToken = ""
+        refreshToken = ""
+        authNotice = ""
+        profileId = ""
+        isHydratingFromStore = false
+        suppressAPIClientAuthSync = false
+        if !hostUserId.isEmpty,
+           let global = APIClient.getAuthState(),
+           global.userId == hostUserId {
+            APIClient.setAuthState(nil)
         }
     }
 
@@ -1286,6 +1312,7 @@ final class AppSession: ObservableObject {
     ///   stale logout/didSet cannot clobber the signed-in account's durable prefs.
     private func persist() {
         guard !isHydratingFromStore else { return }
+        guard !unitTestHostIsolated else { return }
 
         let hasFullAuth = !userId.isEmpty && !accessToken.isEmpty && !refreshToken.isEmpty
         if durableOwnership.isCurrent(durableOwnershipGeneration) {

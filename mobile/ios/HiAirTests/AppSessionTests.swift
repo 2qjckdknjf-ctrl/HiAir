@@ -849,4 +849,46 @@ extension AppSessionLogoutRemoteRevokeTests {
         XCTAssertNil(laterHarness.peekAuth().userId)
         XCTAssertNil(laterHarness.peekAuth().access)
     }
+
+    /// Regression: unit-test host isolation must stop a leftover host session
+    /// from restoring stale credentials onto APIClient. Isolation must not call
+    /// production logout, remote revoke, or durable account wipe.
+    @MainActor
+    func testUnitTestHostIsolationPreventsStaleCredentialRestoreWithoutLogout() {
+        XCTAssertTrue(UITestBootstrap.isUnitTesting)
+        XCTAssertFalse(UITestBootstrap.isUITesting)
+
+        let harness = IsolatedSessionDurableHarness()
+        defer { harness.tearDown() }
+        let revoker = RecordingRemoteSessionRevoker()
+        let host = AppSession(
+            remoteSessionRevoker: revoker,
+            defaults: harness.defaults,
+            credentials: harness.credentials,
+            durableOwnership: harness.ownership
+        )
+        defer {
+            if !(host.userId.isEmpty && host.accessToken.isEmpty) {
+                host.logout()
+            }
+            host.cancelLifecycleForTests()
+            APIClient.setAuthState(nil)
+        }
+
+        installLocalSession(host, userId: "host-user", accessToken: "host-access", refreshToken: "host-refresh")
+        XCTAssertEqual(harness.peekAuth().userId, "host-user")
+        XCTAssertEqual(APIClient.getAuthState()?.accessToken, "host-access")
+
+        UITestBootstrap.isolateHostSessionForUnitTests(host)
+        APIClient.setAuthState(nil)
+        host.preferredLanguage = host.preferredLanguage == "en" ? "es" : "en"
+
+        XCTAssertNil(
+            APIClient.getAuthState(),
+            "isolated host session must not restore stale credentials onto APIClient"
+        )
+        XCTAssertEqual(revoker.revokeCallCount, 0, "unit-test isolation must not remote-revoke")
+        XCTAssertEqual(harness.peekAuth().userId, "host-user", "isolation must not wipe durable account storage")
+        XCTAssertEqual(harness.peekAuth().access, "host-access")
+    }
 }
