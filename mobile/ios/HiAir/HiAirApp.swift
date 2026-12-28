@@ -9,6 +9,7 @@ struct HiAirApp: App {
         UITestBootstrap.prepareBeforeAppLaunch()
         let session = AppSession()
         UITestBootstrap.apply(to: session)
+        UITestBootstrap.isolateHostSessionForUnitTests(session)
         _session = StateObject(wrappedValue: session)
     }
 

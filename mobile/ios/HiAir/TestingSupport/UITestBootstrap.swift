@@ -11,6 +11,19 @@ enum UITestBootstrap {
         ProcessInfo.processInfo.arguments.contains(uiTestingArgument)
     }
 
+    /// Unit tests load XCTest into the app process. The host `AppSession` must not
+    /// observe default-center auth notifications or it can reinstall test tokens
+    /// after a later logout.
+    static var isUnitTesting: Bool {
+        NSClassFromString("XCTestCase") != nil && !isUITesting
+    }
+
+    @MainActor
+    static func isolateHostSessionForUnitTests(_ session: AppSession) {
+        guard isUnitTesting else { return }
+        session.cancelLifecycleForTests()
+    }
+
     static var isMockAPIEnabled: Bool {
         isUITesting && ProcessInfo.processInfo.arguments.contains(mockAPIArgument)
     }
