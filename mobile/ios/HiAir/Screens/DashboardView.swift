@@ -1155,7 +1155,15 @@ struct DashboardView: View {
     }
 
     private func sourceLabelKey(for source: String) -> String {
-        HiAirFreshnessDisplay.dashboardSourceKey(for: source)
+        switch source.lowercased() {
+        case "live":
+            return "dashboard.source_live"
+        case "cached":
+            return "dashboard.source_cached"
+        default:
+            // Never label production UI as "sample/demo" for end users.
+            return "dashboard.source_estimated"
+        }
     }
 
     @ViewBuilder
