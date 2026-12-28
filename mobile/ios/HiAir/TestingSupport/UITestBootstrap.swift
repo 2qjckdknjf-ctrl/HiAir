@@ -12,8 +12,8 @@ enum UITestBootstrap {
     }
 
     /// Unit tests load XCTest into the app process. The host `AppSession` must not
-    /// observe default-center auth notifications or it can reinstall test tokens
-    /// after a later logout.
+    /// keep hydrated credentials or observe auth notifications, or RootTabView can
+    /// persist those tokens back onto APIClient after a later test logout.
     static var isUnitTesting: Bool {
         NSClassFromString("XCTestCase") != nil && !isUITesting
     }
@@ -21,7 +21,7 @@ enum UITestBootstrap {
     @MainActor
     static func isolateHostSessionForUnitTests(_ session: AppSession) {
         guard isUnitTesting else { return }
-        session.cancelLifecycleForTests()
+        session.isolateForUnitTestHost()
     }
 
     static var isMockAPIEnabled: Bool {

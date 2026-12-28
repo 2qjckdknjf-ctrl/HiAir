@@ -275,6 +275,23 @@ final class AppSession: ObservableObject {
         }
     }
 
+    /// Unit-test host isolation: stop lifecycle work and drop in-memory credentials
+    /// without mutating durable Keychain/UserDefaults. RootTabView then cannot
+    /// prepare a live session or persist tokens back onto APIClient after a test logout.
+    func isolateForUnitTestHost() {
+        cancelLifecycleForTests()
+        durableOwnershipGeneration = 0
+        suppressAPIClientAuthSync = true
+        isHydratingFromStore = true
+        userId = ""
+        email = ""
+        accessToken = ""
+        refreshToken = ""
+        authNotice = ""
+        profileId = ""
+        isHydratingFromStore = false
+    }
+
     /// Localized message for the last profile-ensure failure/blocker, if any.
     var profileEnsureUserMessage: String? {
         guard let key = lastProfileEnsureOutcome?.messageKey else { return nil }
