@@ -143,6 +143,8 @@ jobs:
           INPUT_TRACK: ${{ inputs.track }}
           INPUT_STATUS: ${{ inputs.status }}
           PUBLISH_READY: ${{ steps.release_gate.outputs.publish_ready }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_PACKAGE_NAME: com.hiair
         run: python3 scripts/release/resolve_android_release_metadata.py
 
       - name: Build release AAB

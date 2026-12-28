@@ -2,6 +2,7 @@ import importlib.util
 import json
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3]
 SPEC = importlib.util.spec_from_file_location(
@@ -134,6 +135,83 @@ class VersionGuardTests(unittest.TestCase):
         self.assertIsNone(train["android_next_upload_candidate"])
         source = (ROOT / "scripts/release/resolve_android_release_metadata.py").read_text()
         self.assertNotIn("306", source)
+
+    def test_tag_run_can_use_live_inventory_without_dispatch_input(self):
+        values = guard.resolve(
+            self.train,
+            {
+                "PUBLISH_READY": "true",
+                "INPUT_PLAY_HIGHEST_VERSION_CODE": "",
+                "LIVE_PLAY_HIGHEST_VERSION_CODE": "307",
+            },
+        )
+        self.assertEqual(values["version_code"], 308)
+        self.assertEqual(values["track"], "internal")
+
+    def test_live_inventory_overrides_stale_dispatch_snapshot(self):
+        values = guard.resolve(
+            self.train,
+            {
+                **self.env,
+                "INPUT_PLAY_HIGHEST_VERSION_CODE": "307",
+                "LIVE_PLAY_HIGHEST_VERSION_CODE": "308",
+            },
+        )
+        self.assertEqual(values["version_code"], 309)
+
+    def test_operator_inventory_still_raises_floor_above_live_tracks(self):
+        values = guard.resolve(
+            self.train,
+            {
+                **self.env,
+                "INPUT_PLAY_HIGHEST_VERSION_CODE": "310",
+                "LIVE_PLAY_HIGHEST_VERSION_CODE": "308",
+            },
+        )
+        self.assertEqual(values["version_code"], 311)
+
+    def test_workflow_refreshes_play_inventory_for_tag_and_queued_runs(self):
+        workflow = (ROOT / ".github/workflows/android-release.yml").read_text()
+        self.assertIn('android/v*', workflow)
+        self.assertIn(
+            "GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}",
+            workflow,
+        )
+        self.assertIn("PLAY_PACKAGE_NAME: com.hiair", workflow)
+
+    def test_fetch_play_highest_used_reads_bundles_apks_and_tracks(self):
+        responses = {
+            "token": {"access_token": "token"},
+            "edit": {"id": "edit-1"},
+            "bundles": {"bundles": [{"versionCode": 305}, {"versionCode": 307}]},
+            "apks": {"apks": [{"versionCode": 302}]},
+            "tracks": {
+                "tracks": [
+                    {"releases": [{"versionCodes": ["305", "308"]}]},
+                ]
+            },
+        }
+
+        def fake_http(url, **kwargs):
+            if url == guard.TOKEN_URL:
+                return responses["token"]
+            if url.endswith("/edits") and kwargs.get("method") == "POST":
+                return responses["edit"]
+            if url.endswith("/bundles"):
+                return responses["bundles"]
+            if url.endswith("/apks"):
+                return responses["apks"]
+            if url.endswith("/tracks"):
+                return responses["tracks"]
+            if kwargs.get("method") == "DELETE":
+                return {}
+            raise AssertionError(url)
+
+        with patch.object(guard, "play_access_token", return_value="token"), patch.object(
+            guard, "_http_json", side_effect=fake_http
+        ):
+            highest = guard.fetch_play_highest_used('{"client_email":"a@b.c","private_key":"k"}')
+        self.assertEqual(highest, 308)
 
 
 if __name__ == "__main__":
