@@ -1,39 +1,28 @@
-# TEST_RESULTS — 2026-12-26
+# TEST_RESULTS — 2026-12-28
 
 ## PASS
 
-- PR #156 required CI: backend-smoke, android-build, ios-build; merged `fab427f6`
-- Backend Deploy Production run `51930928274` PASS
-- `curl https://api.hiair.io/api/health` → `deploy_git_sha=fab427f6`, fingerprint `ff665c92`
-- Local digest matches live `app_source_sha256`
-- `post_deploy_api_smoke.py --require-live-ai --expect-sha fab427f6…` → **PASS** (`llm_success_count=2`)
-- Live `POST /api/air/recompute-risk` returned `explanationSource=llm`
-- `smoke_feature_surfaces_prod.py` → **PASS**
-- `health_intelligence_production_smoke.py` → **PASS**
-- `subscription_production_smoke.py` → **PASS**
-- Live auth probes: signup/login **410**; invalid bearer exactly **Invalid Supabase token**
-- Live `https://hiair.io` shows Version 1.2; `/terms/` and `/privacy/` load
-- ASC: TestFlight 1.2.1 (348) VALID / READY_FOR_BETA_TESTING; App Store 1.2 READY_FOR_SALE
-- Android local `:app:testDebugUnitTest` PASS
-- iOS local HiAirTests **301 passed, 0 failed/skipped**; runtime gate PASS
-- Signed local AAB validate_store_release_builds PASS
-- Play Internal upload run `51931495258` SUCCESS for 1.2.0 (305)
-- Smoke retry unit tests 22 passed `--no-cov` on 2026-12-26
-- `check_external_readiness.py`: MISSING=0, BLOCKED=1 (physical matrix Status BLOCKED; 3 PASS, 30 unresolved)
+- Independent ASC readback: public 1.2 (347) READY_FOR_SALE attached to build 347; candidate 1.2.1 (350) VALID / PENDING_DEVELOPER_RELEASE / MANUAL / IN_BETA_TESTING; build id `e2cd180b-7f21-4a69-8a68-42307cb8d504`
+- iTunes lookup: HiAir version 1.2
+- Live `/api/health`: `deploy_git_sha=fab427f6`, fingerprint `ff665c92`
+- Physical iPhone CoreDevice app list: HiAir 1.2.1 / 350 installed
+- PR #160 exact head `1be3607a`; required checks SUCCESS; PR remains OPEN
+- Public Play storefront HTTP 404
+- `bash mobile/ios/ci_scripts/test_ios_release_gates.sh` PASS
+- Local Android `:app:testDebugUnitTest`: **160 passed, 0 failed/skipped**
+- Local iOS HiAirTests on isolated simulator `HiAir 349 release QA isolated`: **301 passed, 0 failed/skipped**; runtime gate PASS
+- Simulator results above are not physical QA
 
 ## FAIL / BLOCKED
 
-- Play production re-upload run `51931854570` FAILED: Version code 305 has already been used
-- Play public storefront — HTTP 404
-- Physical iPhone 2026-12-26 unavailable; last observation 347
-- Physical Restore / Action / Insights — HITL
-- EXT closure-readiness — 4/8, 4/8, 7/9 NOT_READY
-- Dependabot #113/#116/#117/#119/#120 android-build FAIL on current AGP 8.5.2 / Kotlin 1.9.24
-- Play Console and App Store Connect browser sessions require owner login
+- Physical iPhone launch observation 2026-12-28: device locked (`Unable to launch com.hiair.app because the device was not, or could not be, unlocked`)
+- Independent Play highest-used versionCode inventory unavailable: no local Play service-account JSON; Play Console requires owner login
+- Physical Android matrix: adb devices empty
+- HITL Restore / purchase: not started
+- EXT 4/8, 4/8, 7/9
 
 ## NOT_RUN
 
-- Physical Android matrix
-- HITL Sandbox restore/purchase on 1.2.1 (348)
-- Local full pytest against isolated arm64 Postgres (local Postgres/Docker binaries are x86_64)
-- Public App Store 1.2.1 submission
+- Physical 350 / 307 acceptance matrix
+- Manual App Store release of 1.2.1
+- Any Play upload or production promotion

@@ -1,9 +1,9 @@
 # Google Play Handoff
 
-**Updated:** 2026-12-19  
-**Identity target:** Android **1.2.0 (305)**; public Play storefront still HTTP 404  
+**Updated:** 2026-12-28  
+**Identity target:** last GitHub Internal receipt **1.2.0 (305)**; owner report Alpha draft **307**; public Play storefront still HTTP 404  
 **Application ID:** `com.hiair`  
-**Do not publish production** until the owner verifies. Physical Android matrix remains blocked.
+**Do not publish production** until the owner verifies. Physical Android matrix remains blocked. Independent highest-used inventory is unavailable; do not hardcode next candidate 306.
 
 ## Listing Metadata (en-US)
 
@@ -65,7 +65,7 @@ HiAir Premium Yearly — 1 год
 ## Binary
 
 - versionName: `1.2.0` (override with `ANDROID_VERSION_NAME`)
-- versionCode: `305` (override with `ANDROID_VERSION_CODE`)
+- versionCode: last GitHub Internal receipt `305`. Owner report 2026-12-28: `307` accepted as Alpha draft, not public. Independent highest-used inventory was not obtained on 2026-12-28. Do not re-upload. Do not hardcode next candidate `306`. Name a new candidate only after a fresh Play inventory.
 - compileSdk/targetSdk: `36`
 - Signing: `mobile/android/keystore.properties` (gitignored)
 - Release API: `https://api.hiair.io`
@@ -85,7 +85,8 @@ See `docs/release/store/DATA_SAFETY.md`.
 
 - [x] Internal testing track historically live (182).
 - [x] Later Play Internal upload/edit commit SUCCESS recorded for Android 1.2.0 (302) in `docs/release/RELEASE_MANIFEST_302_2026-10-11.json`.
-- [x] Current source identity Android 1.2.0 (305): signed Internal upload SUCCESS on 2026-12-26, run `51931495258`, edit `10351783112002448115`, AAB sha256 `dac345c693839a4fb52c1d788791f22effcc36488bbeefd5341133128544c169`. Public storefront remains 404. Production re-upload of 305 failed because the version code is already used.
+- [x] Last GitHub Internal upload Android 1.2.0 (305): signed Internal upload SUCCESS on 2026-12-26, run `51931495258`, edit `10351783112002448115`, AAB sha256 `dac345c693839a4fb52c1d788791f22effcc36488bbeefd5341133128544c169`. Public storefront remains 404. Production re-upload of 305 failed because the version code is already used.
+- [ ] Owner report 2026-12-28: Android **307** accepted as Alpha draft, not public; **305** remains Internal. Independent Play highest-used inventory was not obtained. Do not re-upload. Do not hardcode next candidate 306.
 - [ ] License testers can purchase Premium.
 - [ ] Validate login/Google OAuth/session refresh/logout.
 - [ ] Validate notification permission flow on Android 13+.

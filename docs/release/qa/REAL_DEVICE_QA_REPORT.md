@@ -1,4 +1,4 @@
-# Current device certification — build 347 installed; TestFlight candidate 348
+# Current device certification — installed iOS 1.2.1 (350); public App Store 1.2 (347)
 
 ## Current release certification
 
@@ -6,39 +6,45 @@ Status: **BLOCKED**
 
 Partial unlocked-device evidence recorded 2026-12-05 and 2026-12-19; full matrix not PASS.
 
-Production API readback (2026-12-26): `deploy_git_sha=fab427f6808acbb26c396470a60e319bfee00b4c`.  
-App version: installed iOS **1.2**; TestFlight candidate **1.2.1**; Android source **1.2.0**.  
-Build number: installed iOS **347**; TestFlight candidate **348**; Android source **305**.  
-TestFlight candidate: **1.2.1 (348)** VALID / READY_FOR_BETA_TESTING.  
-Physical iPhone 17 Pro UDID `00008150-001E4C911100C01C`: last confirmed HiAir **1.2 / 347**. Unlocked launch without XCTest on 2026-12-19 showed a live Russian dashboard, realtime data, and risk **20 / Низкий**. That is one observation, not full localization or matrix certification. 2026-12-26 CoreDevice reported the iPhone unavailable, so the installed version was not re-read. XCTest automation mode still times out. Physical Android: unavailable.
+Production API readback (2026-12-28): `deploy_git_sha=fab427f6808acbb26c396470a60e319bfee00b4c`.  
+Public App Store: **1.2 (347)** READY_FOR_SALE.  
+Approved candidate: **1.2.1 (350)** VALID / PENDING_DEVELOPER_RELEASE / MANUAL.  
+Physical iPhone 17 Pro UDID `[device-id-redacted]` app list on 2026-12-28: installed HiAir **1.2.1 / 350**. Launch observation was denied because the device was locked. Install readback is not matrix PASS.  
+Android: last GitHub Internal receipt **305**; owner report **307** Alpha draft. Independent Play inventory unavailable. Physical Android: `adb devices` empty.  
+Simulator/emulator evidence is recorded separately and is not physical certification.
+
+Historical 2026-12-19 observation remains: unlocked launch of **1.2 / 347** showed a live Russian dashboard. That is one old observation, not current 350 certification.
 
 Detailed 2026-12-05 matrix: `docs/execution/autonomous/PHYSICAL_QA_347_MATRIX_2026-12-05.md`  
 Raw 2026-12-19 launch evidence: `.evidence/dec19-autonomous-2026-12-19/physical-347-observe/dashboard-launch.png`
 
-Owner: release / mobile QA. Open issues: HIAIR-REL-001 incomplete rows; HIAIR-RESTORE-308 Apple Sandbox settlement; Play public page (#80). Do **not** invent PASS for Restore / Planner Action / paid Insights. Owner must install TestFlight 348 before restore acceptance.
+Owner: release / mobile QA. Open issues: HIAIR-REL-001 incomplete rows; HIAIR-RESTORE-308 Apple Sandbox settlement on **350**; independent Play inventory; Play public page (#80). Do **not** invent PASS for Restore / Planner Action / paid Insights. Scenario: `docs/release/qa/PHYSICAL_ACCEPTANCE_350_307_2026-12-28.md`.
 
-### iOS device matrix
+### iOS device matrix — current candidate 1.2.1 (350)
+
+Install readback on 2026-12-28 is not matrix PASS. Historical 347 rows below are not current certification.
 
 | Critical flow | Result | Evidence |
 |---|---|---|
-| install/open app | **PASS** | Unlocked launch; existing session restored (`04-dashboard-test.log`) |
-| onboarding | **NOT RUN** | Existing account session |
-| login | **NOT RUN** | Existing session |
+| install readback | **PARTIAL** | CoreDevice app list: HiAir 1.2.1 / 350 installed. Launch NOT RUN, device locked. |
+| install/open app | **NOT RUN** | 350 launch observation blocked by lock |
+| onboarding | **NOT RUN** | |
+| login | **NOT RUN** | |
 | logout | **NOT RUN** | |
-| session restore | **PARTIAL** | App session restored; StoreKit Restore **FAIL** (no final outcome / Apple auth) — `06-restore-catalog.xcresult` |
-| dashboard load | **PASS** | `testDashboardObservedStates` + `testDashboardLoadsRealRiskAfterRecovery` PASS |
-| planner load | **FAIL** | Missing live Action configuration (`planner.action.time`) — `08-action-insights.xcresult` |
+| session restore | **NOT RUN** | HITL Sandbox restore remains outside XCTest |
+| dashboard load | **NOT RUN** | |
+| planner load | **NOT RUN** | |
 | symptom log create | **NOT RUN** | |
-| insights load | **FAIL** | `insights.primary.ready` not within 8s — `09b-insights.xcresult` |
+| insights load | **NOT RUN** | |
 | morning briefing settings | **NOT RUN** | |
 | notification permission | **NOT RUN** | |
 | push token registration | **NOT RUN** | |
 | privacy export | **NOT RUN** | |
 | account delete | **NOT RUN** | |
 | offline/poor network | **NOT RUN** | |
-| RU localization | **PARTIAL** | 2026-12-05 XCTest observed raw `low`; 2026-12-19 unlocked dashboard showed localized **Низкий** and Russian explanation copy. Full RU matrix still not run. |
+| RU localization | **NOT RUN** | |
 | EN localization | **NOT RUN** | |
-| Store catalog (no purchase) | **PASS** | Monthly/yearly catalog without purchase — `06-restore-catalog.xcresult` |
+| Store catalog (no purchase) | **NOT RUN** | |
 
 ### Android device matrix
 

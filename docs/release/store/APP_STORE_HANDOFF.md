@@ -6,7 +6,7 @@
 - Category: Health & Fitness
 - Primary locale: en-US (RU localized in-app)
 - Bundle ID: `com.hiair.app`
-- Version: public App Store `1.2`; TestFlight candidate `1.2.1` (build **348**); paired iPhone still `1.2` (build **347**)
+- Version: public App Store `1.2` build **347**; approved candidate `1.2.1` build **350** PENDING_DEVELOPER_RELEASE / MANUAL; physical iPhone app list on 2026-12-28 reads installed `1.2.1` (**350**)
 - Build introducing commit: `ac0d1b330c9352d0ebcea725e198f509cc51128a`
 - Main tip at reconciliation: recorded in `docs/_operator/CURRENT_DELIVERY_STATUS.md`
 - Privacy manifest: `mobile/ios/HiAir/PrivacyInfo.xcprivacy`
@@ -38,12 +38,13 @@ HiAir helps users plan daily activity around heat and air quality trends, log sy
 - Notes: account must include at least one profile and symptom log for Insights flows.
 
 ## TestFlight Checklist
-- [x] TestFlight **1.2.1 (348)** uploaded via Xcode Cloud and ASC **VALID / READY_FOR_BETA_TESTING**.
-- [ ] Owner install of 348 on the paired iPhone; device still **1.2 (347)**.
-- [ ] Confirm login/signup/refresh/logout flow on 348.
-- [ ] Confirm Dashboard/Planner/Insights/Symptoms/Settings on 348.
-- [ ] Confirm privacy export/delete endpoints from the 348 app.
+- [x] ASC **1.2.1 (350)** VALID; App Store state **PENDING_DEVELOPER_RELEASE**; release type **MANUAL**.
+- [x] Physical iPhone app list on 2026-12-28 reads installed **1.2.1 (350)**. This is not matrix PASS.
+- [ ] Confirm login/signup/refresh/logout flow on 350.
+- [ ] Confirm Dashboard/Planner/Insights/Symptoms/Settings on 350.
+- [ ] Confirm privacy export/delete endpoints from the 350 app.
 - [ ] HITL Sandbox restore/purchase outside XCTest.
+- [ ] Owner manual release of 1.2.1; public listing remains 1.2 (347) until then.
 
 ## External Blockers
 - Apple Developer account roles/permissions.

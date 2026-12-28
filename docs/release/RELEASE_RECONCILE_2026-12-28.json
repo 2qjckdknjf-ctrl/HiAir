@@ -1,0 +1,60 @@
+{
+  "task_id": "HIAIR-2812-RELEASE-RECONCILE",
+  "checked_at": "2026-12-28",
+  "main_sha": "a34bb7b043c80ff5ee3104304c0094d3c6d2d7cc",
+  "pr_160": {
+    "state": "OPEN",
+    "head_sha": "1be3607a4059f21ea948501f8808cb4f154ae5a6",
+    "merged": false
+  },
+  "production_api": {
+    "deploy_git_sha": "fab427f6808acbb26c396470a60e319bfee00b4c",
+    "fingerprint": "ff665c920c2e9ec8732d5bd8f6bd79add52f06dba90b215e7bf4597ec213e555"
+  },
+  "apple_independent": {
+    "public_version": "1.2",
+    "public_build": 347,
+    "public_state": "READY_FOR_SALE",
+    "candidate_version": "1.2.1",
+    "candidate_build": 350,
+    "candidate_build_id": "e2cd180b-7f21-4a69-8a68-42307cb8d504",
+    "candidate_processing": "VALID",
+    "candidate_store_state": "PENDING_DEVELOPER_RELEASE",
+    "release_type": "MANUAL",
+    "internal_beta": "IN_BETA_TESTING"
+  },
+  "android_independent": {
+    "public_storefront": "HTTP_404",
+    "highest_used_version_code": null,
+    "inventory_status": "UNAVAILABLE",
+    "inventory_blockers": [
+      "No local Play service-account JSON",
+      "Play Console browser session requires owner login"
+    ],
+    "last_github_internal_upload": 305,
+    "next_upload_candidate": null
+  },
+  "android_owner_report_2026_12_28": {
+    "alpha_draft": 307,
+    "internal": 305,
+    "public": false,
+    "independently_verified": false
+  },
+  "physical_ios": {
+    "udid": "[device-id-redacted]",
+    "installed_version": "1.2.1",
+    "installed_build": 350,
+    "launch_observation": "NOT_RUN_DEVICE_LOCKED",
+    "matrix": "NOT_PASS"
+  },
+  "physical_android": {
+    "adb_devices": [],
+    "matrix": "BLOCKED"
+  },
+  "forbidden": [
+    "Do not hardcode next Android candidate 306",
+    "Do not re-upload Play artifacts",
+    "Do not merge, deploy, or submit stores from this reconcile",
+    "Do not treat simulator evidence as physical QA"
+  ]
+}

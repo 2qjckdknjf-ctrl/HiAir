@@ -1,34 +1,33 @@
 # CURRENT_STATE — HiAir autonomous
 
-Updated: 2026-12-26 Europe/Madrid  
-Worktree: `/Users/alex/Projects/HIAir-main`  
+Updated: 2026-12-28 Europe/Madrid  
+Worktree: `local release-reconcile worktree`  
 **production API:** `fab427f6808acbb26c396470a60e319bfee00b4c`  
-**main at API deploy:** `fab427f6808acbb26c396470a60e319bfee00b4c`  
-**TestFlight:** 1.2.1 (348) VALID / READY_FOR_BETA_TESTING  
-**device install:** last observation 1.2 (347); 2026-12-26 iPhone unavailable
+**main:** `a34bb7b043c80ff5ee3104304c0094d3c6d2d7cc`  
+**approved iOS candidate:** 1.2.1 (350) PENDING_DEVELOPER_RELEASE / MANUAL  
+**public App Store:** 1.2 (347)  
+**physical iPhone install readback:** 1.2.1 (350); launch observation NOT RUN, device locked
 
 ## Verified this session
 
 | Surface | Fact |
 |---|---|
-| Live App Store | 1.2 READY_FOR_SALE (ASC 2026-12-26) |
-| TestFlight 1.2.1 (348) | VALID via ASC `a059f23f-18a9-4482-add8-3f4b31783eaa` |
-| Production deploy | `backend-deploy-production` 51930928274 PASS |
-| Auth fail-closed | signup 410; invalid token exactly Invalid Supabase token |
-| Live AI smoke | PASS `llm_success_count=2` after live recompute-risk |
-| Website | hiair.io Version 1.2; terms/privacy 200 |
-| Feature / health / subscription smokes | PASS on fab427f6 |
-| Fingerprint | `ff665c92` matches local `application_source_digest()` |
-| Play Internal | 1.2.0 (305) upload SUCCESS run 51931495258 |
-| Play public | HTTP 404; production re-upload of 305 failed, version code already used |
-| Physical iPhone 2026-12-26 | CoreDevice unavailable |
-| EXT | 4/8, 4/8, 7/9; evidence INCOMPLETE |
-| Android | emulator store 9/9; no physical device; local unit tests PASS |
-| External readiness | MISSING=0, BLOCKED=1; 3 PASS / 30 unresolved |
+| ASC public | 1.2 (347) READY_FOR_SALE |
+| ASC candidate | 1.2.1 (350) VALID / PENDING_DEVELOPER_RELEASE / MANUAL / IN_BETA_TESTING |
+| iTunes lookup | version 1.2 |
+| Physical iPhone app list | HiAir 1.2.1 / 350 installed |
+| Physical launch | Denied: device locked |
+| PR #160 | OPEN `1be3607a`; not merged |
+| Play public | HTTP 404 |
+| Play independent inventory | UNAVAILABLE |
+| Android owner report | 307 Alpha draft; 305 Internal |
+| Next Android candidate | not named |
+| Simulator vs physical | kept separate |
 
 ## Active queue
 
-1. Owner install 1.2.1 (348) + HITL Sandbox restore/purchase  
-2. EXT / Android device  
-3. Play Console promotion of Internal 305 and public listing 200  
-4. Public App Store 1.2.1 submit only after owner device verification  
+1. Physical matrix on installed 350  
+2. HITL Sandbox restore/purchase outside XCTest  
+3. Independent Play highest-used inventory  
+4. Physical Android 307  
+5. Owner manual release of 1.2.1 only after explicit instruction  
